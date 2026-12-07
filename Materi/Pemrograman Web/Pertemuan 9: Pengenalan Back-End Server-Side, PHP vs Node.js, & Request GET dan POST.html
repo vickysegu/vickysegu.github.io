@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pertemuan 9: Pengenalan Back-End Server-Side, PHP vs Node.js, &amp; Request GET/POST</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                            mono: ['"JetBrains Mono"', 'monospace']
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        .tech-term {
+            color: #4f46e5;
+            font-weight: 700;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+            text-underline-offset: 3px;
+            cursor: pointer;
+            transition: color 0.15s ease, opacity 0.15s ease;
+        }
+        .dark .tech-term { color: #818cf8; }
+        .tech-term:hover { color: #3730a3; opacity: 0.85; }
+        .dark .tech-term:hover { color: #a5b4fc; }
+
+        #slideViewport, #slideViewport p, #slideViewport span, #slideViewport div,
+        #slideViewport h2, #slideViewport h3, #slideViewport h4, #slideViewport button {
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+        }
+
+        .slide-enter { animation: fadeSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #334155; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors duration-200">
+
+    <!-- Header Navigasi Atas -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+        <div class="w-full h-1 bg-slate-100 dark:bg-slate-800">
+            <div id="topProgressBar" class="h-full bg-indigo-600 dark:bg-indigo-500 transition-all duration-300" style="width: 6%;"></div>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" onclick="toggleSlideDrawer()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-2 text-xs sm:text-sm font-bold shrink-0">
+                    <i class="fa-solid fa-bars-staggered text-indigo-600 dark:text-indigo-400"></i>
+                    <span class="hidden sm:inline">Alur Materi</span>
+                    <span id="slideCounterBadge" class="px-2 py-0.5 text-xs rounded-lg bg-indigo-600 text-white font-bold">1 / 18</span>
+                </button>
+
+                <div class="hidden md:flex items-center gap-2.5 min-w-0">
+                    <span id="slideCategoryPill" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 shrink-0">
+                        Pengantar
+                    </span>
+                    <h1 id="headerSlideTitle" class="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
+                        Pengenalan Back-End Server-Side, PHP vs Node.js, &amp; Request GET/POST
+                    </h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="openGlossaryIndex()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold flex items-center gap-2 transition">
+                    <i class="fa-solid fa-book-open text-indigo-600 dark:text-indigo-400"></i>
+                    <span>Kamus Istilah</span>
+                </button>
+
+                <button type="button" onclick="toggleTheme()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition" title="Ganti Tema Layar">
+                    <i id="themeIcon" class="fa-solid fa-moon text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Drawer Daftar Slide -->
+    <div id="slideDrawerBackdrop" onclick="toggleSlideDrawer()" class="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-40 hidden opacity-0 transition-opacity duration-200"></div>
+    <aside id="slideDrawer" class="fixed top-0 left-0 bottom-0 w-80 sm:w-96 bg-white dark:bg-slate-900 z-50 shadow-2xl border-r border-slate-200 dark:border-slate-800 transform -translate-x-full transition-transform duration-200 flex flex-col">
+        <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Pertemuan 9 • Pemrograman Web Dasar</span>
+                <h2 class="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">Alur Cerita 18 Slide Pertemuan 9</h2>
+            </div>
+            <button type="button" onclick="toggleSlideDrawer()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div id="drawerSlideList" class="p-3.5 overflow-y-auto space-y-1 flex-1"></div>
+        <div class="p-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
+            <span>Gunakan tombol panah Kiri / Kanan</span>
+            <span class="font-bold">18 Slide Interaktif</span>
+        </div>
+    </aside>
+
+    <!-- Area Utama Slide -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 flex flex-col justify-center">
+        <div id="slideViewport" class="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl shadow-xs border border-slate-200/80 dark:border-slate-800 p-4 sm:p-8 lg:p-10 min-h-[540px] flex flex-col justify-between relative">
+            <div class="py-12 text-center text-sm text-slate-500">Memuat materi perkuliahan Pertemuan 9...</div>
+        </div>
+    </main>
+
+    <!-- Footer Navigasi Bawah -->
+    <footer class="sticky bottom-0 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 py-3 px-4 sm:px-6">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+            <button type="button" id="prevSlideBtn" onclick="changeSlide(-1)" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+                <i class="fa-solid fa-arrow-left text-xs"></i>
+                <span>Sebelumnya</span>
+            </button>
+
+            <div id="slideDotsContainer" class="hidden md:flex items-center gap-1.5 flex-wrap justify-center"></div>
+
+            <div class="md:hidden text-xs font-bold text-slate-500 dark:text-slate-400" id="mobileFooterCounter">1 / 18</div>
+
+            <button type="button" id="nextSlideBtn" onclick="changeSlide(1)" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+                <span id="nextBtnText">Selanjutnya</span>
+                <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Modal Penjelasan Istilah -->
+    <div id="termModalBackdrop" onclick="closeTermModal()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl slide-enter max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-4 mb-4">
+                <div>
+                    <span id="termCategoryBadge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">Kategori</span>
+                    <h3 id="termTitle" class="text-xl font-extrabold text-slate-900 dark:text-white mt-1.5">Nama Istilah</h3>
+                </div>
+                <button type="button" onclick="closeTermModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <p id="termMainDesc" class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-700/70"></p>
+                <div class="p-3.5 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/70">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Konteks Penerapan pada Website UMKM:</div>
+                    <p id="termDetailDesc" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs px-1">
+                    <span id="termSourceName" class="font-semibold text-slate-400">Referensi</span>
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="closeTermModal(); openGlossaryIndex();" class="font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1">
+                            <i class="fa-solid fa-book-open text-[10px]"></i>
+                            <span>Buka Kamus Lengkap</span>
+                        </button>
+                        <a id="termSourceUrl" href="#" target="_blank" rel="noopener noreferrer" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
+                            <span>Referensi Web</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Kamus Istilah Lengkap -->
+    <div id="glossaryModalBackdrop" onclick="closeGlossaryIndex()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden slide-enter">
+            <div class="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Kamus Istilah Pertemuan 9: Back-End Server-Side, PHP, &amp; HTTP</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Klik pada istilah mana pun untuk membaca arti dan penerapannya pada web UMKM.</p>
+                </div>
+                <button type="button" onclick="closeGlossaryIndex()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                    <input id="glossarySearchInput" oninput="renderGlossaryList(this.value)" type="text" placeholder="Cari istilah seperti Client-Server, PHP, Node.js, HTTP GET, POST, Superglobal, XSS, htmlspecialchars, require_once..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
+            <div id="glossaryListGrid" class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // DATABASE KAMUS ISTILAH PERTEMUAN 9
+        // =========================================================================
+        const GLOSSARY_DB = {
+            client_server: {
+                title: "Arsitektur Client-Server",
+                category: "Fondasi Back-End",
+                main: "Model kerja web di mana Browser (Client) mengirim permintaan (HTTP Request) melalui jaringan ke Komputer Server, lalu Server memproses logika/data dan mengembalikan respon HTML (HTTP Response).",
+                detail: "Memungkinkan pesanan dari puluhan HP pelanggan UMKM berbeda masuk ke satu dapur server yang sama, tidak lagi terisolasi di localStorage satu perangkat.",
+                source: "MDN Web Docs",
+                url: "https://developer.mozilla.org/en-US/docs/Learn/Server-side/First_steps/Client-Server_overview"
+            },
+            server_side: {
+                title: "Server-Side Scripting (PHP / Node.js)",
+                category: "Fondasi Back-End",
+                main: "Kode program yang dieksekusi di dalam mesin server sebelum halaman dikirim ke browser. Pengunjung tidak pernah bisa melihat kode aslinya melalui View Source (Ctrl+U).",
+                detail: "Di sinilah nanti kredensial database MySQL (Pertemuan 10), perhitungan harga resmi toko, dan validasi transaksi disimpan secara aman.",
+                source: "MDN Web Docs",
+                url: "https://developer.mozilla.org/en-US/docs/Learn/Server-side/First_steps/Introduction"
+            },
+            web_server: {
+                title: "Web Server Lokal (XAMPP / Laragon / Apache)",
+                category: "Lingkungan Kerja",
+                main: "Perangkat lunak yang mengubah laptop Anda menjadi server lokal (http://localhost/) agar mesin PHP dan database MySQL dapat berjalan tanpa perlu menyewa hosting dulu.",
+                detail: "File .php WAJIB diletakkan di folder htdocs/ (XAMPP) atau www/ (Laragon) dan diakses lewat http://localhost/, bukan diklik ganda lewat file:///.",
+                source: "Apache Friends",
+                url: "https://www.apachefriends.org/"
+            },
+            superglobal: {
+                title: "Superglobal PHP ($_GET, $_POST, $_SERVER)",
+                category: "Sintaks PHP",
+                main: "Variabel array khusus bawaan PHP yang otomatis tersedia di mana saja untuk menangkap data masuk dari URL ($_GET), isi body form ($_POST), dan informasi permintaan server ($_SERVER).",
+                detail: "Menjadi jembatan utama antara formulir HTML Front-End Anda dengan logika pengolahan data di Back-End.",
+                source: "PHP.net Manual",
+                url: "https://www.php.net/manual/en/language.variables.superglobals.php"
+            },
+            http_get: {
+                title: "HTTP Method GET & Query String",
+                category: "Komunikasi HTTP",
+                main: "Metode pengiriman data yang menempelkan parameter secara terbuka di alamat URL setelah tanda tanya (?), contoh: cari.php?q=kopi&kategori=minuman.",
+                detail: "Sangat cocok untuk kotak pencarian produk, filter kategori, dan tautan detail menu yang ingin dibagikan atau di-bookmark.",
+                source: "MDN Web Docs",
+                url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/GET"
+            },
+            http_post: {
+                title: "HTTP Method POST & Request Body",
+                category: "Komunikasi HTTP",
+                main: "Metode pengiriman data yang membungkus isian formulir di dalam badan paket HTTP (Request Body) sehingga tidak terlihat pada address bar browser.",
+                detail: "Wajib digunakan untuk formulir pemesanan UMKM, pengiriman alamat/nomor HP, login admin, serta penambahan/perubahan data database.",
+                source: "MDN Web Docs",
+                url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/POST"
+            },
+            null_coalescing: {
+                title: "Null Coalescing Operator (??) & isset()",
+                category: "Keamanan Kode PHP",
+                main: "Operator pengaman PHP modern ($a = $_GET['q'] ?? '';) yang memberikan nilai cadangan apabila kunci array belum dikirim, sehingga mencegah pesan Warning 'Undefined array key'.",
+                detail: "Selalu pasang ?? '' saat membaca $_GET atau $_POST agar halaman tidak memunculkan error saat dibuka langsung tanpa parameter.",
+                source: "PHP.net Manual",
+                url: "https://www.php.net/manual/en/migration70.new-features.php"
+            },
+            xss: {
+                title: "XSS (Cross-Site Scripting) & htmlspecialchars()",
+                category: "Keamanan Web",
+                main: "Serangan penyisipan kode HTML/JavaScript berbahaya (seperti tag script) melalui kolom input. Dicegah dengan membungkus output memakai htmlspecialchars($teks, ENT_QUOTES, 'UTF-8').",
+                detail: "Fungsi htmlspecialchars() mengubah simbol '<' menjadi '&lt;' sehingga input nakal pada kolom Nama Pembeli hanya tampil sebagai teks biasa yang aman.",
+                source: "OWASP Foundation",
+                url: "https://owasp.org/www-community/attacks/xss/"
+            },
+            modular_php: {
+                title: "Modularisasi (include vs require_once)",
+                category: "Arsitektur Kode",
+                main: "Teknik memecah kode bersama (seperti konfigurasi toko & koneksi database di config.php) ke file terpisah agar tidak diketik berulang-ulang di setiap halaman.",
+                detail: "Gunakan require_once untuk file vital (config.php / db.php) agar server langsung berhenti bila file hilang; gunakan include untuk komponen tampilan non-kritis.",
+                source: "PHP.net Manual",
+                url: "https://www.php.net/manual/en/function.require-once.php"
+            }
+        };
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function term(key, customLabel) {
+            const item = GLOSSARY_DB[key];
+            if (!item) return customLabel || key;
+            const label = customLabel || item.title.split(' (')[0];
+            return '<span class="tech-term" onclick="showTerm(\'' + key + '\')">' + label + '</span>';
+        }
+
+        function slideBridgeTop(prevHookText) {
+            return '<div class="px-3.5 py-2 rounded-2xl bg-slate-100/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-300">' +
+                '<span class="px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-extrabold text-[10px] uppercase shrink-0">🔗 Sambungan Cerita</span>' +
+                '<span class="font-medium leading-snug">' + prevHookText + '</span>' +
+                '</div>';
+        }
+
+        function slideBridgeNext(nextTeaserText) {
+            return '<div class="px-4 py-2.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/35 border border-indigo-200/80 dark:border-indigo-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-200">' +
+                '<div class="flex items-center gap-2">' +
+                '<span class="text-indigo-600 dark:text-indigo-400 font-extrabold shrink-0">👉 Selanjutnya:</span>' +
+                '<span class="font-semibold leading-snug">' + nextTeaserText + '</span>' +
+                '</div>' +
+                '<button type="button" onclick="changeSlide(1)" class="self-start sm:self-center px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-[11px] shrink-0 transition">Lanjut Slide Berikutnya &rarr;</button>' +
+                '</div>';
+        }
+
+        // =========================================================================
+        // STATE INTERAKTIF 18 SLIDE PERTEMUAN 9
+        // =========================================================================
+        let currentSlideIndex = 0;
+        const TOTAL_SLIDES = 18;
+
+        let s6Stack = 'php';       // 'php' | 'node'
+        let s6Nama = 'Rina';
+        let s9Method = 'GET';      // 'GET' | 'POST'
+        let s9Produk = 'Kopi Gayo';
+        let s9Qty = 2;
+        let s13EscapeOn = true;    // true | false
+        let s13PayloadIdx = 0;     // 0 | 1 | 2
+        let s14Directive = 'require_once'; // 'require_once' | 'include'
+        let s14FileExists = false;
+
+        let openReflectionKey = { 1: false, 2: false, 3: false };
+        let activeEvalTab = 'refleksi'; // 'refleksi' | 'kasus' | 'kuis'
+        let bizChoices = {};
+        let tfChoices = {};
+
+        const BIZ_CASES = [
+            {
+                id: 1,
+                badge: "🎯 Kasus Back-End 1 · Memilih HTTP Method yang Tepat",
+                title: "Sebuah website UMKM ingin membuat dua fitur: (1) kolom pencarian menu di halaman katalog agar link hasil pencarian bisa dibagikan ke WhatsApp, dan (2) formulir checkout pesanan yang berisi nama, nomor HP, dan alamat rumah pembeli. Kombinasi metode HTTP mana yang tepat?",
+                opts: [
+                    { ltr: "A", text: "Pencarian memakai GET (data terlihat di URL & mudah dibagikan), sedangkan Checkout Pesanan wajib memakai POST (data pribadi terlindung di Request Body).", correct: true, explain: "Tepat sekali! GET ideal untuk membaca/mencari data yang aman dibagikan lewat URL, sedangkan POST wajib untuk mengirim data pribadi atau mengubah data di server." },
+                    { ltr: "B", text: "Keduanya memakai GET saja supaya kita gampang melihat alamat rumah pelanggan di address bar browser.", correct: false, explain: "Keliru dan berbahaya! Data pribadi seperti alamat dan nomor HP tidak boleh terekspos di URL karena akan tersimpan di riwayat browser dan log server." }
+                ]
+            },
+            {
+                id: 2,
+                badge: "🎯 Kasus Back-End 2 · Misteri $_POST Selalu Kosong",
+                title: "Dina membuat form HTML: <input type=\"text\" id=\"pemesan\" placeholder=\"Nama...\"> lalu mengirimnya via method=\"POST\" ke proses_pesan.php. Namun di PHP, $_POST['pemesan'] selalu bernilai kosong! Apa penyebab utamanya?",
+                opts: [
+                    { ltr: "A", text: "Elemen <input> hanya memiliki atribut id=\"pemesan\" dan LUPA menambahkan atribut name=\"pemesan\". Browser hanya mengirim field yang memiliki atribut name.", correct: true, explain: "Sangat tepat! Ingat perbedaan pentingnya: id dibaca oleh CSS dan JavaScript Front-End, sedangkan atribut name adalah kunci yang dikirim ke $_GET/$_POST di PHP." },
+                    { ltr: "B", text: "PHP tidak mendukung elemen <input type=\"text\"> dan hanya mau membaca <textarea>.", correct: false, explain: "Salah. PHP bisa membaca semua jenis elemen form (<input>, <select>, <textarea>) selama memiliki atribut name." }
+                ]
+            },
+            {
+                id: 3,
+                badge: "🎯 Kasus Back-End 3 · Menghentikan Serangan XSS",
+                title: "Pada halaman buku tamu / pesanan UMKM, seorang pengguna nakal mengisi kolom Nama dengan: <script>alert('Retas!')<\/script>. Ketika admin membuka halaman daftar pesanan, popup tersebut langsung muncul di layar admin! Bagaimana cara mencegahnya di PHP?",
+                opts: [
+                    { ltr: "A", text: "Selalu bungkus setiap output data masukan pengguna memakai htmlspecialchars($nama, ENT_QUOTES, 'UTF-8') sebelum dicetak dengan echo.", correct: true, explain: "Benar! htmlspecialchars() mengubah tanda '<' dan '>' menjadi entitas HTML aman (&lt; dan &gt;) sehingga browser menampilkannya sebagai teks biasa, bukan kode skrip." },
+                    { ltr: "B", text: "Cukup tambahkan atribut required pada tag <input> di HTML agar kode skrip tidak bisa diketik.", correct: false, explain: "Keliru. Atribut required hanya memastikan kolom tidak kosong, sama sekali tidak menyaring karakter HTML/JavaScript berbahaya." }
+                ]
+            },
+            {
+                id: 4,
+                badge: "🎯 Kasus Back-End 4 · Modularisasi config.php (include vs require_once)",
+                title: "Pada Pertemuan 10 nanti, file config.php akan berisi pengaturan koneksi ke database MySQL toko UMKM. Perintah pemanggilan mana yang paling aman dipasang di baris paling atas proses_pesan.php?",
+                opts: [
+                    { ltr: "A", text: "require_once 'config.php'; — karena jika file konfigurasi hilang atau salah ketik, server langsung berhenti rapi (Fatal Error) dan tidak memproses pesanan secara rusak.", correct: true, explain: "Tepat! require_once menjamin file vital dimuat tepat satu kali dan menghentikan eksekusi bila gagal, mencegah bug berantai." },
+                    { ltr: "B", text: "include 'config.php'; — supaya meskipun koneksi database gagal, halaman tetap lanjut berjalan dan menampilkan error berantakan ke pelanggan.", correct: false, explain: "Kurang tepat. include lebih cocok untuk potongan UI non-kritis (seperti banner promo), bukan untuk file konfigurasi inti atau koneksi database." }
+                ]
+            }
+        ];
+
+        const TF_QUIZ = [
+            { id: 1, text: "File berakhiran .php cukup diklik ganda dari File Explorer (membuka alamat file:///) agar kode PHP-nya langsung dieksekusi oleh browser.", answer: "false", explain: "Salah! Browser tidak memiliki mesin PHP. File .php wajib ditaruh di folder server lokal (htdocs/ atau www/) dan dibuka melalui http://localhost/." },
+            { id: 2, text: "Kode sumber PHP yang berjalan di server tidak akan terlihat oleh pengunjung meskipun mereka menekan Ctrl+U (View Page Source) di browser.", answer: "true", explain: "Benar! Server mengeksekusi PHP terlebih dahulu lalu hanya mengirimkan hasil teks HTML matangnya ke browser." },
+            { id: 3, text: "Di bahasa PHP, operator untuk menggabungkan dua teks (string concatenation) adalah tanda titik (.), bukan tanda tambah (+).", answer: "true", explain: "Benar! Contoh: echo 'Toko: ' . $namaToko;. Memakai tanda '+' di PHP akan memaksa teks diubah menjadi angka (dan bisa memicu TypeError di PHP 8)." },
+            { id: 4, text: "Jika kita sudah memasang validasi JavaScript di Front-End, maka kita tidak perlu lagi melakukan validasi data pada skrip $_POST di sisi server PHP.", answer: "false", explain: "Salah! Validasi JavaScript di browser mudah dilewati lewat DevTools. Server Back-End wajib selalu memvalidasi ulang data yang masuk." },
+            { id: 5, text: "Menulis $q = $_GET['q'] ?? ''; mencegah munculnya Warning 'Undefined array key' ketika halaman dibuka tanpa parameter ?q=... di URL.", answer: "true", explain: "Benar! Null Coalescing Operator (??) secara otomatis memberikan nilai cadangan string kosong '' jika parameter URL belum dikirim." }
+        ];
+
+        // =========================================================================
+        // RENDER SLIDE 1 S/D SLIDE 9
+        // =========================================================================
+        function renderSlide1() {
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-5">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center my-auto">
+                        <div class="lg:col-span-7 space-y-4">
+                            <div class="inline-flex flex-wrap items-center gap-2">
+                                <span class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 text-xs font-bold border border-indigo-200/60 dark:border-indigo-800/60">Pertemuan 9 • Pembuka Paruh Pasca-UTS</span>
+                                <span class="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 text-xs font-bold border border-emerald-200/60 dark:border-emerald-800/60">Pemrograman Web Dasar • Back-End Server-Side</span>
+                            </div>
+
+                            <h2 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white leading-tight tracking-tight">
+                                Pengenalan <span class="text-indigo-600 dark:text-indigo-400">Back-End Server-Side</span>, PHP vs Node.js, &amp; <span class="text-emerald-600 dark:text-emerald-400">Request GET/POST</span>
+                            </h2>
+
+                            <p class="text-xs sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Selamat! Di paruh pertama hingga UTS (Pertemuan 1–8), Anda telah menuntaskan sisi <strong>Front-End</strong> website UMKM (HTML5, CSS Responsif, Katalog Array, Keranjang, &amp; Checkout WhatsApp). Mulai hari ini kita melangkah ke belakang layar—dunia ${term('client_server', 'Client-Server')} dan ${term('server_side', 'Server-Side Scripting')}—agar website Anda bisa memproses pesanan secara terpusat di server dan siap tersambung ke <strong>Database MySQL di Pertemuan 10</strong>.
+                            </p>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-extrabold">Arsitektur &amp; PHP</span>
+                                        <span class="text-xs font-bold text-slate-500">Client &harr; Server</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">Memahami perbedaan peran browser vs server, PHP vs Node.js, serta jembatan sintaks dari JavaScript ke PHP.</p>
+                                </div>
+                                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-extrabold">GET, POST &amp; XSS</span>
+                                        <span class="text-xs font-bold text-slate-500">Aman &amp; Modular</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">Menangkap data form dengan <code>$_GET</code>/<code>$_POST</code>, melindungi web dari serangan XSS, dan memecah <code>config.php</code>.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5">
+                            <div class="p-5 sm:p-6 rounded-3xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-3">
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Alur Cerita 5 Babak (18 Slide)</span>
+                                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">Klik Babak untuk Melompat</h3>
+                                </div>
+                                <div class="space-y-2 text-xs">
+                                    <button type="button" onclick="goToSlide(1)" class="w-full text-left flex items-start gap-3 p-3 rounded-2xl bg-white hover:bg-indigo-50/50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 transition">
+                                        <span class="w-7 h-7 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center shrink-0">B1</span>
+                                        <div><strong class="text-slate-900 dark:text-white block">Babak 1: Arsitektur Client-Server (Slide 2–4)</strong><span class="text-slate-500">Batas localStorage, siklus Request-Response, PHP vs Node.js.</span></div>
+                                    </button>
+                                    <button type="button" onclick="goToSlide(4)" class="w-full text-left flex items-start gap-3 p-3 rounded-2xl bg-white hover:bg-indigo-50/50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 transition">
+                                        <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white font-extrabold flex items-center justify-center shrink-0">B2</span>
+                                        <div><strong class="text-slate-900 dark:text-white block">Babak 2: Sintaks PHP &amp; X-Ray Server (Slide 5–7)</strong><span class="text-slate-500">Jembatan JS ke PHP, simulasi View Source &amp; fungsi inti UMKM.</span></div>
+                                    </button>
+                                    <button type="button" onclick="goToSlide(7)" class="w-full text-left flex items-start gap-3 p-3 rounded-2xl bg-white hover:bg-indigo-50/50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 transition">
+                                        <span class="w-7 h-7 rounded-xl bg-amber-600 text-white font-extrabold flex items-center justify-center shrink-0">B3</span>
+                                        <div><strong class="text-slate-900 dark:text-white block">Babak 3: HTTP GET, POST &amp; Form (Slide 8–11)</strong><span class="text-slate-500">Analogi GET vs POST, HTTP Inspector, atribut name &amp; Status Code.</span></div>
+                                    </button>
+                                    <button type="button" onclick="goToSlide(11)" class="w-full text-left flex items-start gap-3 p-3 rounded-2xl bg-white hover:bg-indigo-50/50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 transition">
+                                        <span class="w-7 h-7 rounded-xl bg-rose-600 text-white font-extrabold flex items-center justify-center shrink-0">B4</span>
+                                        <div><strong class="text-slate-900 dark:text-white block">Babak 4: Keamanan XSS &amp; Modular (Slide 12–15)</strong><span class="text-slate-500">Simulator XSS, htmlspecialchars(), include vs require_once &amp; 4 jebakan.</span></div>
+                                    </button>
+                                    <button type="button" onclick="goToSlide(15)" class="w-full text-left flex items-start gap-3 p-3 rounded-2xl bg-white hover:bg-indigo-50/50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 transition">
+                                        <span class="w-7 h-7 rounded-xl bg-purple-600 text-white font-extrabold flex items-center justify-center shrink-0">B5</span>
+                                        <div><strong class="text-slate-900 dark:text-white block">Babak 5: Evaluasi 3 Mode &amp; Panduan LKM 09 (Slide 16–18)</strong><span class="text-slate-500">Refleksi, 4 kasus Back-End, kuis kilat &amp; peta praktik XAMPP.</span></div>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Kita mulai di Slide 2 dengan menjawab pertanyaan paling mendasar: kalau web UTS kita sudah bisa keranjang & localStorage, mengapa kita masih butuh Back-End?")}
+                </div>
+            `;
+        }
+
+        function renderSlide2() {
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Saat UTS (Pertemuan 8), website UMKM Anda sudah punya katalog dinamis, keranjang, dan riwayat pesanan di localStorage. Lalu di mana keterbatasannya?")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Babak 1 • Mengapa Front-End Saja Tidak Cukup?</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Batas Dunia Browser (<code>localStorage</code>) vs Kekuatan Server Back-End</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Bayangkan 3 pelanggan memesan kopi secara bersamaan dari HP mereka masing-masing. Perhatikan perbedaan nasib data pesanan pada dua arsitektur berikut:
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs my-auto">
+                        <div class="p-4 sm:p-5 rounded-3xl bg-rose-50/70 dark:bg-rose-950/25 border-2 border-rose-400 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-extrabold">HANYA FRONT-END (PRA-UTS)</span>
+                                <span class="font-mono font-bold text-rose-600">Data Terisolasi</span>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 space-y-2">
+                                <div class="flex items-center justify-around text-center font-bold py-1">
+                                    <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800"><i class="fa-solid fa-mobile-screen text-base text-slate-600"></i><div class="text-[10px] mt-0.5">HP Pembeli A<br><span class="text-rose-600">LS Lokal A</span></div></div>
+                                    <span class="text-rose-500 font-extrabold">✕</span>
+                                    <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800"><i class="fa-solid fa-laptop text-base text-slate-600"></i><div class="text-[10px] mt-0.5">Laptop Kasir<br><span class="text-rose-600">Kosong!</span></div></div>
+                                </div>
+                                <ul class="list-disc pl-4 space-y-1 text-[11.5px] text-slate-600 dark:text-slate-300">
+                                    <li><strong>Data terjebak di 1 perangkat:</strong> Riwayat pesanan di HP Pembeli A tidak pernah bisa dilihat oleh kasir UMKM.</li>
+                                    <li><strong>Stok tidak sinkron:</strong> Jika 10 orang membeli stok terakhir, browser masing-masing tidak saling tahu.</li>
+                                    <li><strong>Kode terbuka:</strong> Siapa pun bisa menekan <em>Inspect Element</em> dan mengubah harga produk jadi Rp 1!</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="p-4 sm:p-5 rounded-3xl bg-emerald-50/70 dark:bg-emerald-950/25 border-2 border-emerald-500 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-extrabold">DENGAN BACK-END SERVER (PASCA-UTS)</span>
+                                <span class="font-mono font-bold text-emerald-700 dark:text-emerald-300">Terpusat &amp; Aman</span>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 space-y-2">
+                                <div class="flex items-center justify-around text-center font-bold py-1">
+                                    <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800"><i class="fa-solid fa-users text-base text-indigo-600"></i><div class="text-[10px] mt-0.5">Semua Pembeli</div></div>
+                                    <span class="text-emerald-600 font-extrabold">&rarr;</span>
+                                    <div class="p-2 rounded-xl bg-emerald-100 dark:bg-emerald-950 border border-emerald-400"><i class="fa-solid fa-server text-base text-emerald-700 dark:text-emerald-400"></i><div class="text-[10px] mt-0.5">Server PHP + DB</div></div>
+                                    <span class="text-emerald-600 font-extrabold">&rarr;</span>
+                                    <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800"><i class="fa-solid fa-cash-register text-base text-emerald-600"></i><div class="text-[10px] mt-0.5">Dashboard Kasir</div></div>
+                                </div>
+                                <ul class="list-disc pl-4 space-y-1 text-[11.5px] text-slate-600 dark:text-slate-300">
+                                    <li><strong>Satu sumber kebenaran:</strong> Pesanan dari semua HP masuk ke server yang sama dan langsung muncul di kasir.</li>
+                                    <li><strong>Perhitungan &amp; validasi aman:</strong> Harga, diskon, dan stok dicek oleh server sehingga tidak bisa diakali browser.</li>
+                                    <li><strong>Siap bertumbuh:</strong> Fondasi wajib untuk login admin, laporan omzet, dan database MySQL (P10–P14).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${slideBridgeNext("Bagaimana tepatnya browser dan server saling berbicara di balik layar setiap kali kita membuka alamat web? Kita bedah siklusnya di Slide 3.")}
+                </div>
+            `;
+        }
+
+        function renderSlide3() {
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Kita sudah tahu mengapa website UMKM membutuhkan server terpusat. Sekarang mari kita lihat perjalanan 4 langkah setiap kali pengunjung menekan Enter di browser.")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Babak 1 • Anatomi ${term('client_server', 'Arsitektur Client-Server')}</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Analogi Restoran: Siklus HTTP Request &rarr; Server PHP &rarr; Response</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Bayangkan website seperti sebuah restoran: <strong>Browser adalah meja tamu</strong>, <strong>HTTP adalah pelayan pembawa catatan</strong>, dan <strong>Server PHP adalah dapur tertutup</strong> tempat koki memasak pesanan.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 my-auto text-xs">
+                        <div class="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2 flex flex-col justify-between">
+                            <div class="space-y-1.5">
+                                <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-extrabold text-[11px] inline-block">1. CLIENT (BROWSER)</span>
+                                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Pengguna Mengirim Aksi</h3>
+                                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Pelanggan mengetik alamat <code>http://localhost/kopi/cari.php?q=gayo</code> atau menekan tombol <strong>Kirim Pesanan</strong> pada form.</p>
+                            </div>
+                            <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-[10.5px] text-indigo-600 dark:text-indigo-400">Chrome / Edge / Safari</div>
+                        </div>
+
+                        <div class="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2 flex flex-col justify-between">
+                            <div class="space-y-1.5">
+                                <span class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-extrabold text-[11px] inline-block">2. HTTP REQUEST</span>
+                                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Paket Pesanan Meluncur</h3>
+                                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Browser membungkus permintaan dalam format protokol <strong>HTTP</strong> lengkap dengan metodenya (<code>GET</code> atau <code>POST</code>) dan data isian form.</p>
+                            </div>
+                            <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-[10.5px] text-sky-600 dark:text-sky-400">GET /cari.php?q=gayo</div>
+                        </div>
+
+                        <div class="p-4 rounded-3xl bg-purple-50/70 dark:bg-purple-950/30 border-2 border-purple-500 space-y-2 flex flex-col justify-between">
+                            <div class="space-y-1.5">
+                                <span class="px-2.5 py-1 rounded-lg bg-purple-600 text-white font-extrabold text-[11px] inline-block">3. WEB SERVER + PHP</span>
+                                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Dapur Memasak Kode</h3>
+                                <p class="text-slate-600 dark:text-slate-300 leading-relaxed"><strong>Apache</strong> menyerahkan file <code>.php</code> ke mesin PHP. Kode PHP menghitung total, mengecek syarat, (dan nanti mengambil data MySQL) lalu menyusun teks HTML.</p>
+                            </div>
+                            <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-purple-300 dark:border-purple-800 font-mono text-[10.5px] text-purple-700 dark:text-purple-300">&lt;?php echo $hasil; ?&gt;</div>
+                        </div>
+
+                        <div class="p-4 rounded-3xl bg-emerald-50/70 dark:bg-emerald-950/30 border-2 border-emerald-500 space-y-2 flex flex-col justify-between">
+                            <div class="space-y-1.5">
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-extrabold text-[11px] inline-block">4. HTTP RESPONSE</span>
+                                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">HTML Matang Tampil</h3>
+                                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Server mengirim kode status (<code>200 OK</code>) beserta dokumen <strong>HTML jadi</strong>. Browser menampilkannya—tanpa pernah melihat 1 baris pun kode PHP aslinya!</p>
+                            </div>
+                            <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-800 font-mono text-[10.5px] text-emerald-700 dark:text-emerald-300">200 OK &rarr; &lt;h1&gt;Nota&lt;/h1&gt;</div>
+                        </div>
+                    </div>
+
+                    ${slideBridgeNext("Di dunia nyata, dapur server bisa menggunakan PHP atau Node.js. Apa bedanya dan mengapa praktikum kita memakai XAMPP/Laragon? Kita bahas di Slide 4.")}
+                </div>
+            `;
+        }
+
+        function renderSlide4() {
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Sudah terbayang alur 4 langkah Client-Server di Slide 3? Sekarang mari kita bandingkan dua teknologi Back-End paling populer: PHP vs Node.js.")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Babak 1 • Ekosistem ${term('server_side', 'PHP vs Node.js')} &amp; ${term('web_server', 'XAMPP / Laragon')}</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Perbandingan PHP vs Node.js &amp; Aturan Wajib <code>http://localhost/</code></h2>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Keduanya sama-sama memproses HTTP Request di sisi server, namun memiliki ekosistem dan kasus penggunaan yang sedikit berbeda:
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-auto text-xs">
+                        <div class="p-4 sm:p-5 rounded-3xl bg-purple-50/70 dark:bg-purple-950/25 border-2 border-purple-500 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-lg bg-purple-600 text-white font-extrabold"><i class="fa-brands fa-php mr-1"></i>PHP (Fokus Praktikum P9–P14)</span>
+                                <span class="text-[11px] font-bold text-purple-700 dark:text-purple-300">Apache + MySQL</span>
+                            </div>
+                            <ul class="list-disc pl-4 space-y-1.5 text-slate-700 dark:text-slate-200 leading-relaxed">
+                                <li><strong>Menyatu dengan HTML:</strong> Bisa langsung disisipkan ke file web UMKM buatan kita dan langsung jalan di <strong>XAMPP / Laragon</strong>.</li>
+                                <li><strong>Sangat ekonomis untuk UMKM:</strong> Hampir semua <em>shared hosting</em> murah di Indonesia (Rp 15–30 ribu/bulan) mendukung PHP &amp; MySQL secara bawaan.</li>
+                                <li><strong>Ekosistem nyata:</strong> Menggerakkan WordPress, WooCommerce, dan framework bisnis modern seperti <strong>Laravel</strong>.</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-4 sm:p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-extrabold"><i class="fa-brands fa-node-js mr-1"></i>Node.js (Wawasan Industri)</span>
+                                <span class="text-[11px] font-bold text-slate-500">JavaScript Runtime</span>
+                            </div>
+                            <ul class="list-disc pl-4 space-y-1.5 text-slate-700 dark:text-slate-200 leading-relaxed">
+                                <li><strong>Satu bahasa (Full-Stack JS):</strong> Menggunakan JavaScript baik di browser maupun di server (populer dengan Express.js / Next.js).</li>
+                                <li><strong>Unggul di real-time &amp; API:</strong> Sangat cepat menangani aplikasi chat langsung, notifikasi real-time, dan layanan <em>microservices</em>.</li>
+                                <li><strong>Konsep HTTP sama persis:</strong> Pemahaman <code>GET</code>, <code>POST</code>, status code, dan keamanan XSS hari ini berlaku identik di PHP maupun Node.js!</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs text-amber-950 dark:text-amber-100 flex items-start gap-2.5">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 shrink-0"></i>
+                        <div><strong>Aturan Emas Server Lokal:</strong> Mulai Pertemuan 9, file <code>.php</code> <strong>tidak bisa lagi dibuka dengan klik ganda</strong> (<code>file:///C:/...</code>). Simpan proyek di <code>C:&#92;xampp&#92;htdocs&#92;proyek-umkm&#92;</code> (atau <code>C:&#92;laragon&#92;www&#92;</code>), nyalakan Apache, lalu buka lewat <strong><code>http://localhost/proyek-umkm/</code></strong>!</div>
+                    </div>
+                    ${slideBridgeNext("Babak 1 selesai! Di Babak 2 (Slide 5), mari kita terjemahkan ilmu JavaScript Anda dari Pra-UTS menjadi sintaks PHP hanya dalam 1 layar perbandingan!")}
+                </div>
+            `;
+        }
+
+        function renderSlide5() {
+            const rows = [
+                { konsep: "Pembungkus Kode", js: "<script> ... <\/script>", php: "<?php ... ?>", note: "File disimpan berakhiran .php (bukan .html)." },
+                { konsep: "Deklarasi Variabel", js: "const toko = 'Kopi';\nlet qty = 2;", php: "$toko = 'Kopi';\n$qty = 2;", note: "Semua variabel PHP WAJIB diawali tanda dolar ($)." },
+                { konsep: "Gabung Teks (Concat)", js: "'Halo ' + toko", php: "'Halo ' . $toko", note: "PHP memakai TITIK (.), BUKAN tanda tambah (+)." },
+                { konsep: "Sisip Variabel di String", js: "`Total: ${total}`", php: "\"Total: $total\"", note: "Kutip ganda (\") otomatis membaca $var; kutip tunggal (') tidak." },
+                { konsep: "Cetak Output", js: "el.textContent = ...;", php: "echo \"<h1>$toko</h1>\";", note: "echo mencetak teks HTML langsung ke respon browser." }
+            ];
+            const tableRows = rows.map(function (r) {
+                return '<tr class="border-t border-slate-200 dark:border-slate-700">' +
+                    '<td class="p-2.5 font-extrabold text-slate-900 dark:text-white">' + r.konsep + '</td>' +
+                    '<td class="p-2.5 font-mono text-[11px] text-amber-700 dark:text-amber-300 whitespace-pre-line">' + escapeHtml(r.js) + '</td>' +
+                    '<td class="p-2.5 font-mono text-[11px] font-bold text-purple-700 dark:text-purple-300 bg-purple-50/50 dark:bg-purple-950/30 whitespace-pre-line">' + escapeHtml(r.php) + '</td>' +
+                    '<td class="p-2.5 text-[11px] text-slate-600 dark:text-slate-300">' + r.note + '</td>' +
+                    '</tr>';
+            }).join('');
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Anda sudah menguasai JavaScript di Pertemuan 5–7. Kabar baiknya, logika if/else, operator matematika, dan array di PHP sangat mirip dengan JavaScript!")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Babak 2 • Jembatan Kognitif: Dari JavaScript ke PHP</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Lima Perbedaan Sintaks Inti: JavaScript vs PHP</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">Cukup hafalkan 5 penyesuaian kecil berikut agar Anda langsung lancar membaca dan menulis skrip PHP:</p>
+                    </div>
+
+                    <div class="rounded-2xl border border-slate-200 dark:border-slate-700 overflow-x-auto my-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                                <tr>
+                                    <th class="p-2.5 w-[20%]">Konsep</th>
+                                    <th class="p-2.5 w-[24%]">JavaScript (P5–P7)</th>
+                                    <th class="p-2.5 w-[26%]">PHP (P9–P14)</th>
+                                    <th class="p-2.5 w-[30%]">Catatan Penting</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white dark:bg-slate-900">${tableRows}</tbody>
+                        </table>
+                    </div>
+
+                    ${slideBridgeNext("Mari kita buktikan sendiri lewat Simulasi X-Ray di Slide 6: apa yang dikerjakan di server vs apa yang benar-benar diterima oleh browser!")}
+                </div>
+            `;
+        }
+
+        function renderSlide6() {
+            const tahun = new Date().getFullYear();
+            const isPhp = s6Stack === 'php';
+            const serverCode = isPhp
+                ? `<?php\n// File: profil.php (DI SERVER APACHE)\n$rahasiaDB = "pass_mysql_super_aman"; // Tidak dikirim ke browser!\n$namaToko  = "Roastery Kopi Lereng Gunung";\n$tamu      = "${s6Nama}";\n$tahun     = date("Y");\n\necho "<h3>Halo, $tamu! Selamat datang di $namaToko</h3>";\necho "<p>Jam Server Aktif • Tahun $tahun</p>";\n?>`
+                : `// File: server.js (DI SERVER NODE.JS + EXPRESS)\nconst rahasiaDB = "pass_mysql_super_aman"; // Aman di server!\napp.get('/profil', (req, res) => {\n  const tahun = new Date().getFullYear();\n  res.send(\`<h3>Halo, ${s6Nama}! Selamat datang di Roastery Kopi Lereng Gunung</h3>\n    <p>Jam Server Aktif • Tahun \${tahun}</p>\`);\n});`;
+            const htmlResponse = `<h3>Halo, ${escapeHtml(s6Nama)}! Selamat datang di Roastery Kopi Lereng Gunung</h3>\n<p>Jam Server Aktif • Tahun ${tahun}</p>`;
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Perhatikan variabel $rahasiaDB di kotak kiri: meski ada di dalam kode server, variabel itu sama sekali tidak bocor ke View Page Source (kotak kanan)!")}
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">Simulasi Interaktif 1 • X-Ray Client-Server</span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Apa yang Berjalan di Server vs Apa yang Diterima Browser</h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-extrabold">
+                                <button type="button" onclick="setS6Stack('php')" class="px-3 py-1 rounded-lg transition ${isPhp ? 'bg-purple-600 text-white' : 'text-slate-600 dark:text-slate-300'}">PHP (Apache)</button>
+                                <button type="button" onclick="setS6Stack('node')" class="px-3 py-1 rounded-lg transition ${!isPhp ? 'bg-emerald-600 text-white' : 'text-slate-600 dark:text-slate-300'}">Node.js</button>
+                            </div>
+                            <input type="text" value="${escapeHtml(s6Nama)}" oninput="setS6Nama(this.value)" placeholder="Ubah nama tamu..." class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold w-36 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch my-auto text-xs">
+                        <div class="lg:col-span-6 p-4 rounded-3xl bg-slate-950 text-slate-100 border border-slate-800 space-y-2 flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-2.5 py-0.5 rounded bg-purple-600 text-white text-[10px] font-extrabold uppercase"><i class="fa-solid fa-lock mr-1"></i>1. Kode Asli di Server</span>
+                                    <span class="font-mono text-[10px] text-slate-400">Tersembunyi dari Publik</span>
+                                </div>
+                                <pre class="p-3 rounded-2xl bg-slate-900 text-purple-200 font-mono text-[11.5px] overflow-x-auto whitespace-pre-wrap leading-relaxed">${escapeHtml(serverCode)}</pre>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-purple-950/60 border border-purple-800 text-[11px] text-purple-200">
+                                Server memproses <code>date("Y")</code> dan menyisipkan variabel <code>$tamu</code>, lalu hanya meneruskan hasil <code>echo</code> ke browser.
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6 p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3 flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <span class="px-2.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold uppercase"><i class="fa-solid fa-code mr-1"></i>2. View Page Source di Browser (Ctrl+U)</span>
+                                <pre class="p-3 rounded-2xl bg-slate-900 text-emerald-300 font-mono text-[11.5px] overflow-x-auto whitespace-pre-wrap">${escapeHtml(htmlResponse)}</pre>
+                            </div>
+                            <div class="space-y-1.5">
+                                <span class="text-[10px] font-extrabold uppercase text-slate-500">3. Tampilan Visual di Layar Pengunjung:</span>
+                                <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-emerald-400">
+                                    <div class="text-sm font-extrabold text-indigo-900 dark:text-indigo-300">Halo, ${escapeHtml(s6Nama || 'Tamu')}! Selamat datang di Roastery Kopi Lereng Gunung</div>
+                                    <div class="text-xs text-slate-600 dark:text-slate-300 mt-1">Jam Server Aktif • Tahun ${tahun}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Selain echo dan variabel $, apa saja fungsi bawaan PHP yang paling sering dipakai untuk membangun web UMKM? Kita bedah 4 fungsi wajib di Slide 7.")}
+                </div>
+            `;
+        }
+
+        function renderSlide7() {
+            const fns = [
+                {
+                    code: "date('d-m-Y H:i')",
+                    tag: "Waktu Server",
+                    desc: "Mengambil tanggal & jam langsung dari jam server (bukan jam HP pembeli yang bisa diubah-ubah manual). Sangat penting untuk mencatat waktu pesanan & tahun hak cipta otomatis.",
+                    ex: "$tahun = date('Y');\n$waktuNota = date('d-m-Y H:i');"
+                },
+                {
+                    code: "number_format($angka, 0, ',', '.')",
+                    tag: "Format Rupiah",
+                    desc: "Padanan PHP dari .toLocaleString('id-ID') di JavaScript. Mengubah angka murni 130000 menjadi string rapi '130.000' tanpa merusak angka aslinya.",
+                    ex: "$total = 65000 * 2;\necho 'Rp ' . number_format($total, 0, ',', '.');\n// Hasil: Rp 130.000"
+                },
+                {
+                    code: "trim($teks)",
+                    tag: "Bersihkan Spasi",
+                    desc: "Menghapus spasi kosong di awal dan akhir input. Mencegah pelanggan lolos validasi hanya dengan mengetik spasi '   ' pada kolom nama.",
+                    ex: "$nama = trim($_POST['nama'] ?? '');\nif ($nama === '') { echo 'Nama kosong!'; }"
+                },
+                {
+                    code: "$_GET['q'] ?? ''",
+                    tag: "Pengaman Nilai Null",
+                    desc: "Operator Null Coalescing (??) memeriksa apakah kunci 'q' ada. Jika belum dikirim, otomatis memberi string kosong '' tanpa memunculkan pesan Warning merah.",
+                    ex: "$cari = trim($_GET['q'] ?? '');\n$qty  = (int) ($_POST['jumlah'] ?? 0);"
+                }
+            ];
+            const cardsHtml = fns.map(function (f) {
+                return '<div class="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col justify-between gap-2.5">' +
+                    '<div class="space-y-1.5">' +
+                    '<div class="flex items-center justify-between gap-2"><span class="font-mono font-extrabold text-xs text-indigo-700 dark:text-indigo-300">' + escapeHtml(f.code) + '</span><span class="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold shrink-0">' + f.tag + '</span></div>' +
+                    '<p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">' + f.desc + '</p>' +
+                    '</div>' +
+                    '<pre class="p-2.5 rounded-xl bg-slate-900 text-purple-200 font-mono text-[11px] overflow-x-auto">' + escapeHtml(f.ex) + '</pre>' +
+                    '</div>';
+            }).join('');
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Melengkapi dasar sintaks di Slide 5–6, empat fungsi bawaan PHP berikut akan Anda pakai terus-menerus di Pertemuan 9 hingga 14.")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Babak 2 • Kotak Perkakas PHP untuk Bisnis UMKM (${term('null_coalescing', 'Operator ??')})</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Empat Fungsi Bawaan PHP yang Wajib Dikuasai</h2>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 my-auto">${cardsHtml}</div>
+                    ${slideBridgeNext("Babak 2 tuntas! Sekarang kita masuk ke Babak 3 (Slide 8): bagaimana data dari browser dikirim ke server lewat HTTP GET dan POST?")}
+                </div>
+            `;
+        }
+
+        function renderSlide8() {
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Memasuki Babak 3, kita bedah dua cara utama browser mengirim data ke server PHP: metode GET dan metode POST.")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Babak 3 • Komunikasi Web: ${term('http_get', 'HTTP GET')} vs ${term('http_post', 'HTTP POST')}</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Analogi Kartu Pos (<code>GET</code>) vs Amplop Tertutup (<code>POST</code>)</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Perbedaan <code>GET</code> dan <code>POST</code> bukan sekadar nama, melainkan <strong>di mana data diletakkan</strong> dan <strong>untuk tujuan apa data dikirim</strong>:
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-auto text-xs">
+                        <div class="p-5 rounded-3xl bg-sky-50/70 dark:bg-sky-950/25 border-2 border-sky-500 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-extrabold">POSTCARD: METHOD GET</span>
+                                <span class="font-mono font-bold text-sky-700 dark:text-sky-300">$_GET['kunci']</span>
+                            </div>
+                            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Data Menempel Terbuka di Alamat URL</h3>
+                            <div class="p-2.5 rounded-xl bg-slate-900 text-sky-300 font-mono text-[11px] break-all">
+                                http://localhost/umkm/cari.php<span class="text-amber-300 font-extrabold">?q=kopi&amp;kategori=minuman</span>
+                            </div>
+                            <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-200 leading-relaxed">
+                                <li><strong>Tujuan:</strong> Meminta / membaca / menyaring data (tidak mengubah isi database).</li>
+                                <li><strong>Kelebihan:</strong> URL hasil pencarian bisa di-<em>bookmark</em> atau dikirim lewat chat WhatsApp.</li>
+                                <li><strong>Pantangan:</strong> Dilarang keras untuk password, login, atau data sensitif pembeli!</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-5 rounded-3xl bg-emerald-50/70 dark:bg-emerald-950/25 border-2 border-emerald-500 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-extrabold">AMPLOP: METHOD POST</span>
+                                <span class="font-mono font-bold text-emerald-700 dark:text-emerald-300">$_POST['kunci']</span>
+                            </div>
+                            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Data Terbungkus di Dalam Body Request</h3>
+                            <div class="p-2.5 rounded-xl bg-slate-900 text-emerald-300 font-mono text-[11px] break-all">
+                                URL bersih: http://localhost/umkm/proses_pesan.php<br>
+                                <span class="text-slate-400">Body: nama=Budi&amp;jumlah=2&amp;alamat=...</span>
+                            </div>
+                            <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-200 leading-relaxed">
+                                <li><strong>Tujuan:</strong> Mengirim, menyimpan, atau memodifikasi data di server (checkout, registrasi, upload foto).</li>
+                                <li><strong>Kelebihan:</strong> Tidak tampil di address bar browser, kapasitas data jauh lebih besar, dan tidak ter-<em>cache</em> sembarangan.</li>
+                                <li><strong>Wajib dipakai:</strong> Untuk seluruh form transaksi UMKM &amp; login admin.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Mari kita intip paket HTTP mentah dan isi array Superglobal PHP secara langsung melalui Simulator HTTP Inspector di Slide 9!")}
+                </div>
+            `;
+        }
+
+        function renderSlide9() {
+            const isGet = s9Method === 'GET';
+            const qs = 'produk=' + encodeURIComponent(s9Produk) + '&jumlah=' + encodeURIComponent(s9Qty);
+            const rawHttp = isGet
+                ? `GET /umkm/proses.php?${qs} HTTP/1.1\nHost: localhost\nUser-Agent: Chrome/130\n\n(Request Body kosong — semua data terbaca di baris URL!)`
+                : `POST /umkm/proses.php HTTP/1.1\nHost: localhost\nContent-Type: application/x-www-form-urlencoded\nContent-Length: ${qs.length}\n\n${qs}`;
+            const phpSuperglobal = isGet
+                ? `$_SERVER['REQUEST_METHOD'] === 'GET'\n\n$_GET = [\n  'produk' => '${s9Produk}',\n  'jumlah' => '${s9Qty}'\n];\n$_POST = []; // Kosong!`
+                : `$_SERVER['REQUEST_METHOD'] === 'POST'\n\n$_GET = []; // Kosong!\n$_POST = [\n  'produk' => '${s9Produk}',\n  'jumlah' => '${s9Qty}'\n];`;
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Klik tombol HTTP GET dan HTTP POST di bawah ini, lalu ubah nama produk atau jumlah untuk melihat pergeseran letak datanya!")}
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">Simulasi Interaktif 2 • HTTP Inspector &amp; ${term('superglobal', 'Superglobal PHP')}</span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Mengintip Paket HTTP &amp; Isi <code>$_GET</code> vs <code>$_POST</code></h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-extrabold">
+                                <button type="button" onclick="setS9Method('GET')" class="px-3 py-1 rounded-lg transition ${isGet ? 'bg-sky-600 text-white' : 'text-slate-600 dark:text-slate-300'}">Method GET</button>
+                                <button type="button" onclick="setS9Method('POST')" class="px-3 py-1 rounded-lg transition ${!isGet ? 'bg-emerald-600 text-white' : 'text-slate-600 dark:text-slate-300'}">Method POST</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center gap-3 text-xs">
+                        <span class="font-extrabold text-slate-600 dark:text-slate-300">Data Form Uji:</span>
+                        <input type="text" value="${escapeHtml(s9Produk)}" oninput="setS9Produk(this.value)" placeholder="Nama produk..." class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold w-44">
+                        <label class="inline-flex items-center gap-1.5 font-bold">
+                            <span>Jumlah:</span>
+                            <input type="number" min="1" max="99" value="${s9Qty}" oninput="setS9Qty(this.value)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono w-16">
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch my-auto text-xs">
+                        <div class="lg:col-span-7 p-4 rounded-3xl bg-slate-950 text-slate-100 border border-slate-800 space-y-2 flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <span class="px-2.5 py-0.5 rounded ${isGet ? 'bg-sky-600' : 'bg-emerald-600'} text-white text-[10px] font-extrabold uppercase">Paket HTTP Request Mentah (Browser &rarr; Server)</span>
+                                <pre class="p-3.5 rounded-2xl bg-slate-900 text-sky-300 font-mono text-[11.5px] overflow-x-auto whitespace-pre-wrap leading-relaxed">${escapeHtml(rawHttp)}</pre>
+                            </div>
+                            <div class="text-[11px] text-slate-400">
+                                Perhatikan: saat berpindah ke <strong>POST</strong>, baris URL menjadi bersih (<code>/umkm/proses.php</code>) dan seluruh parameter pindah ke bagian paling bawah (Request Body).
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5 p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2 flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <span class="px-2.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-extrabold uppercase">Yang Terbaca di Skrip PHP</span>
+                                <pre class="p-3.5 rounded-2xl bg-slate-900 text-amber-200 font-mono text-[11.5px] overflow-x-auto whitespace-pre-wrap leading-relaxed">${escapeHtml(phpSuperglobal)}</pre>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 text-[11px] text-indigo-900 dark:text-indigo-200">
+                                <strong>Penting!</strong> Semua nilai yang masuk ke <code>$_GET</code> dan <code>$_POST</code> selalu bertipe <strong>String</strong> (lihat <code>'${s9Qty}'</code> berkutip). Konversi dulu dengan <code>(int)</code> sebelum dihitung!
+                            </div>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Bagaimana cara memastikan tag <form> di HTML kita benar-benar mengirimkan datanya ke $_GET atau $_POST? Kita bedah rahasia atribut name di Slide 10.")}
+                </div>
+            `;
+        }
+
+        // ====== AKHIR BAGIAN 1/2 (TEMPEL BAGIAN 2/2 TEPAT DI BAWAH BARIS INI) ======
+        // =========================================================================
+        // RENDER SLIDE 10 S/D SLIDE 18
+        // =========================================================================
+        function renderSlide10() {
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Di Slide 9 kita melihat data masuk ke $_GET dan $_POST. Tapi bagaimana browser tahu nama kunci apa yang harus dikirim dari formulir HTML?")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Babak 3 • Jembatan HTML Form &rarr; PHP (${term('superglobal', 'Atribut name')})</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Tiga Kunci Wajib <code>&lt;form&gt;</code> &amp; Jebakan <code>id</code> vs <code>name</code></h2>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Ini adalah sumber bug nomor satu mahasiswa yang baru berpindah dari JavaScript ke PHP: di Front-End kita terbiasa memakai <code>id</code>, padahal <strong>server PHP hanya mengenal atribut <code>name</code></strong>!
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch my-auto text-xs">
+                        <div class="lg:col-span-7 p-4 sm:p-5 rounded-3xl bg-slate-950 text-slate-100 border border-slate-800 space-y-3 flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <span class="px-2.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold uppercase">Anatomi Form HTML Siap Back-End</span>
+                                <pre class="p-3.5 rounded-2xl bg-slate-900 text-emerald-300 font-mono text-[11.5px] overflow-x-auto whitespace-pre-wrap leading-relaxed">&lt;form <span class="text-amber-300 font-extrabold">action="proses_pesan.php"</span> <span class="text-sky-300 font-extrabold">method="POST"</span>&gt;
+  &lt;label for="namaPembeli"&gt;Nama Pemesan:&lt;/label&gt;
+  &lt;input type="text" id="namaPembeli" <span class="text-purple-300 font-extrabold">name="nama"</span> required&gt;
+
+  &lt;label for="qtyBeli"&gt;Jumlah:&lt;/label&gt;
+  &lt;input type="number" id="qtyBeli" <span class="text-purple-300 font-extrabold">name="jumlah"</span> value="1"&gt;
+
+  &lt;button type="submit"&gt;Kirim Pesanan&lt;/button&gt;
+&lt;/form&gt;</pre>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 text-[11px]">
+                                <div class="p-2 rounded-xl bg-amber-950/60 border border-amber-800 text-amber-200"><strong class="block">1. action="..."</strong>File PHP tujuan yang akan memproses data.</div>
+                                <div class="p-2 rounded-xl bg-sky-950/60 border border-sky-800 text-sky-200"><strong class="block">2. method="..."</strong>Cara kirim: <code>GET</code> (URL) atau <code>POST</code> (Body).</div>
+                                <div class="p-2 rounded-xl bg-purple-950/60 border border-purple-800 text-purple-200"><strong class="block">3. name="..."</strong>Kunci array di <code>$_POST['nama']</code> &amp; <code>$_POST['jumlah']</code>.</div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5 p-4 sm:p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3 flex flex-col justify-between">
+                            <div class="space-y-2.5">
+                                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Perbandingan <code>id</code> vs <code>name</code></h3>
+                                <div class="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-300 dark:border-rose-800 space-y-1">
+                                    <div class="font-extrabold text-rose-700 dark:text-rose-300"><i class="fa-solid fa-circle-xmark mr-1"></i>Hanya Pasang <code>id="nama"</code></div>
+                                    <p class="text-[11px] text-slate-700 dark:text-slate-300">Dibaca oleh CSS (<code>#nama</code>) &amp; JS (<code>querySelector('#nama')</code>), tetapi <strong>DIABAIKAN saat dikirim ke PHP</strong> (<code>$_POST['nama']</code> kosong!).</p>
+                                </div>
+                                <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 space-y-1">
+                                    <div class="font-extrabold text-emerald-700 dark:text-emerald-300"><i class="fa-solid fa-circle-check mr-1"></i>Pasang <code>id</code> + <code>name="nama"</code></div>
+                                    <p class="text-[11px] text-slate-700 dark:text-slate-300">Bekerja sempurna di dua sisi sekaligus: label &amp; JS mengenali <code>id</code>, sementara server PHP langsung menangkap <code>$_POST['nama']</code>.</p>
+                                </div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-[11px] text-purple-700 dark:text-purple-300">
+                                name="nama" &nbsp;&rarr;&nbsp; $_POST['nama']
+                            </div>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Setelah form terkirim ke server PHP, server selalu membalas dengan sebuah angka 3 digit yang disebut HTTP Status Code. Apa arti 200, 302, 400, 404, dan 500? Kita lihat di Slide 11.")}
+                </div>
+            `;
+        }
+
+        function renderSlide11() {
+            const codes = [
+                { code: "200", name: "OK (Berhasil)", desc: "Permintaan sukses diproses server dan dokumen HTML/data berhasil dikirim ke browser.", ex: "Halaman profil.php atau hasil pencarian tampil normal.", cls: "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 text-emerald-900 dark:text-emerald-200" },
+                { code: "302", name: "Found / Redirect", desc: "Server mengarahkan browser pindah otomatis ke halaman lain (misal setelah simpan data).", ex: "header('Location: terima_kasih.php');", cls: "bg-sky-50 dark:bg-sky-950/40 border-sky-400 text-sky-900 dark:text-sky-200" },
+                { code: "400", name: "Bad Request", desc: "Permintaan ditolak karena input dari pengguna tidak valid, kosong, atau formatnya keliru.", ex: "Pelanggan mengirim jumlah = -5 atau nama kosong.", cls: "bg-amber-50 dark:bg-amber-950/40 border-amber-400 text-amber-900 dark:text-amber-200" },
+                { code: "404", name: "Not Found", desc: "File atau alamat tujuan yang ditulis pada URL / action=\"...\" tidak ditemukan di server.", ex: "Salah ketik action=\"prosses_pesan.php\" (dobel huruf s).", cls: "bg-orange-50 dark:bg-orange-950/40 border-orange-400 text-orange-900 dark:text-orange-200" },
+                { code: "500", name: "Server Error", desc: "Terjadi kesalahan fatal di dalam kode PHP server (sintaks error, lupa titik koma, atau file require hilang).", ex: "Lupa titik koma (;) atau require_once file yang salah nama.", cls: "bg-rose-50 dark:bg-rose-950/40 border-2 border-rose-500 text-rose-900 dark:text-rose-200" }
+            ];
+            const cardsHtml = codes.map(function (c) {
+                return '<div class="p-3.5 rounded-2xl border ' + c.cls + ' flex flex-col justify-between space-y-2">' +
+                    '<div class="space-y-1">' +
+                    '<span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-mono font-extrabold text-sm inline-block">' + c.code + '</span>' +
+                    '<h3 class="font-extrabold text-xs pt-1">' + c.name + '</h3>' +
+                    '<p class="text-[11px] opacity-90 leading-relaxed">' + c.desc + '</p>' +
+                    '</div>' +
+                    '<div class="pt-2 border-t border-current/20 text-[10.5px] font-semibold">' + c.ex + '</div>' +
+                    '</div>';
+            }).join('');
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Saat menguji file PHP di XAMPP/Laragon lalu terjadi kendala, tab Network di DevTools browser selalu menampilkan 3 digit HTTP Status Code sebagai petunjuk.")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Babak 3 • Bahasa Respon Server (HTTP Status Codes)</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Lima Kode Status HTTP yang Wajib Dikenali Developer Web</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Pola cepat menghafalnya: <strong>2xx = Sukses</strong>, <strong>3xx = Dialihkan</strong>, <strong>4xx = Salah di sisi Client/URL</strong>, dan <strong>5xx = Rusak di kode Server PHP</strong>:
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 my-auto text-xs">${cardsHtml}</div>
+                    ${slideBridgeNext("Babak 3 selesai! Sekarang kita masuk ke Babak 4 (Slide 12): bagaimana cara mengamankan skrip $_POST dari akses langsung dan serangan berbahaya XSS?")}
+                </div>
+            `;
+        }
+
+        function renderSlide12() {
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Memasuki Babak 4 (Keamanan & Modularisasi), prinsip emas Back-End yang wajib diingat sepanjang karier adalah: 'Never Trust User Input'!")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Babak 4 • Benteng Server &amp; ${term('xss', 'Keamanan XSS')}</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Validasi Ulang di Server &amp; Mengapa ${term('xss', 'XSS')} Berbahaya</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Mengapa kita masih harus memvalidasi data di PHP padahal di HTML sudah ada <code>required</code> dan di JavaScript (P5) sudah ada validasi? Karena pengunjung bisa membuka <em>Inspect Element</em> dan menghapus validasi browser dalam 3 detik!
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-auto text-xs">
+                        <div class="p-4 sm:p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5 flex flex-col justify-between">
+                            <div class="space-y-1.5">
+                                <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-extrabold text-[11px] inline-block">LAPIS 1 • CEK METODE</span>
+                                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Tolak Akses Langsung (GET)</h3>
+                                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Cegah pengguna membuka <code>proses_pesan.php</code> langsung dari address bar tanpa mengisi formulir terlebih dahulu.</p>
+                            </div>
+                            <pre class="p-2.5 rounded-xl bg-slate-900 text-purple-200 font-mono text-[10.5px] overflow-x-auto">if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+  echo 'Akses ditolak!';
+  exit;
+}</pre>
+                        </div>
+
+                        <div class="p-4 sm:p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5 flex flex-col justify-between">
+                            <div class="space-y-1.5">
+                                <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-[11px] inline-block">LAPIS 2 • VALIDASI &amp; TIPE</span>
+                                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Bersihkan &amp; Paksa Angka</h3>
+                                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Hapus spasi liar dengan <code>trim()</code>, pastikan nama tidak kosong, dan paksa harga/jumlah menjadi integer <code>(int)</code> minimal 1.</p>
+                            </div>
+                            <pre class="p-2.5 rounded-xl bg-slate-900 text-amber-200 font-mono text-[10.5px] overflow-x-auto">$nama = trim($_POST['nama'] ?? '');
+$qty  = (int) ($_POST['jumlah'] ?? 0);
+if ($nama === '' || $qty &lt; 1) { exit; }</pre>
+                        </div>
+
+                        <div class="p-4 sm:p-5 rounded-3xl bg-rose-50/70 dark:bg-rose-950/25 border-2 border-rose-500 space-y-2.5 flex flex-col justify-between">
+                            <div class="space-y-1.5">
+                                <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-extrabold text-[11px] inline-block">LAPIS 3 • ANTI-XSS</span>
+                                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Escape dengan <code>htmlspecialchars()</code></h3>
+                                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Ubah karakter khusus HTML (<code>&lt;</code>, <code>&gt;</code>, <code>"</code>, <code>'</code>) menjadi teks biasa agar input berisi kode skrip tidak tereksekusi.</p>
+                            </div>
+                            <pre class="p-2.5 rounded-xl bg-slate-900 text-emerald-300 font-mono text-[10.5px] overflow-x-auto">$namaAman = htmlspecialchars(
+  $nama, ENT_QUOTES, 'UTF-8'
+);
+echo "&lt;p&gt;Pemesan: $namaAman&lt;/p&gt;";</pre>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Seperti apa jadinya jika Lapis 3 (htmlspecialchars) kita matikan saat ada serangan XSS? Mari uji secara aman di Simulator XSS Slide 13!")}
+                </div>
+            `;
+        }
+
+        function renderSlide13() {
+            const payloads = [
+                { label: "Payload 1: Tag <script>", raw: "<script>alert('Akun Admin Diretas!')<\/script>Budi", effect: "Popup JavaScript berbahaya langsung dieksekusi di browser admin UMKM (berisiko mencuri cookie/sesi login)!" },
+                { label: "Payload 2: Tag <img> onerror", raw: "<img src=\"x\" onerror=\"alert('XSS')\">Andi", effect: "Gambar rusak sengaja memicu event onerror=\"...\" yang menjalankan kode JavaScript tersembunyi!" },
+                { label: "Payload 3: Manipulasi HTML", raw: "<h1 style=\"color:red\">TOKO TUTUP!</h1>", effect: "Tampilan halaman pesanan langsung dirusak oleh kode HTML sisipan dari kolom Nama Pembeli!" }
+            ];
+            const cur = payloads[s13PayloadIdx];
+            const phpSnippet = s13EscapeOn
+                ? `$nama = trim($_POST['nama'] ?? '');\n$aman = htmlspecialchars($nama, ENT_QUOTES, 'UTF-8');\necho "<p>Pemesan: $aman</p>";`
+                : `// BAHAYA! Mencetak input mentah tanpa htmlspecialchars():\n$nama = trim($_POST['nama'] ?? '');\necho "<p>Pemesan: " . $nama . "</p>";`;
+            const htmlSent = s13EscapeOn
+                ? '<p>Pemesan: ' + escapeHtml(cur.raw) + '</p>'
+                : '<p>Pemesan: ' + cur.raw + '</p>';
+
+            const payloadBtns = payloads.map(function (p, idx) {
+                const cls = s13PayloadIdx === idx
+                    ? 'bg-indigo-600 text-white border-indigo-600'
+                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700';
+                return '<button type="button" onclick="setS13Payload(' + idx + ')" class="px-3 py-1.5 rounded-xl border text-xs font-extrabold transition ' + cls + '">' + escapeHtml(p.label) + '</button>';
+            }).join('');
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Uji tombol ON/OFF htmlspecialchars() di bawah ini dan pilih 3 jenis serangan XSS untuk melihat bagaimana tameng ini bekerja.")}
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">Simulasi Interaktif 3 • Laboratorium Aman ${term('xss', 'Serangan XSS')}</span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Uji Serangan XSS vs Tameng <code>htmlspecialchars()</code></h2>
+                        </div>
+                        <button type="button" onclick="setS13Escape(!s13EscapeOn)" class="px-4 py-2 rounded-xl text-xs font-extrabold transition shrink-0 ${s13EscapeOn ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-rose-600 hover:bg-rose-700 text-white'}">
+                            <i class="fa-solid ${s13EscapeOn ? 'fa-shield-halved' : 'fa-skull-crossbones'} mr-1.5"></i>${s13EscapeOn ? 'htmlspecialchars(): AKTIF (Aman)' : 'htmlspecialchars(): MATI (Rentan!)'}
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-extrabold text-slate-500">Pilih Input Penyerang:</span>
+                        ${payloadBtns}
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch my-auto text-xs">
+                        <div class="lg:col-span-6 p-4 rounded-3xl bg-slate-950 text-slate-100 border border-slate-800 space-y-3 flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <div class="text-[10.5px] font-extrabold uppercase text-purple-300">1. Kode PHP yang Berjalan di Server:</div>
+                                <pre class="p-3 rounded-2xl bg-slate-900 text-purple-200 font-mono text-[11px] overflow-x-auto whitespace-pre-wrap">${escapeHtml(phpSnippet)}</pre>
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="text-[10.5px] font-extrabold uppercase text-sky-300">2. Sumber HTML yang Dikirim ke Browser:</div>
+                                <pre class="p-3 rounded-2xl bg-slate-900 ${s13EscapeOn ? 'text-emerald-300' : 'text-rose-300'} font-mono text-[11px] overflow-x-auto whitespace-pre-wrap">${escapeHtml(htmlSent)}</pre>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6 p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3 flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <span class="px-2.5 py-0.5 rounded ${s13EscapeOn ? 'bg-emerald-600' : 'bg-rose-600'} text-white text-[10px] font-extrabold uppercase">3. Hasil Akhir di Layar Admin UMKM</span>
+                                ${s13EscapeOn ? `
+                                    <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-500 space-y-2">
+                                        <div class="font-extrabold text-emerald-800 dark:text-emerald-300"><i class="fa-solid fa-circle-check mr-1.5"></i>SERANGAN GAGAL (AMAN 100%)</div>
+                                        <p class="text-slate-700 dark:text-slate-200">Simbol <code>&lt;</code> telah diubah menjadi entitas <code>&amp;lt;</code> sehingga browser hanya mencetaknya sebagai teks mati biasa:</p>
+                                        <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-300 font-mono text-xs break-all">Pemesan: ${escapeHtml(cur.raw)}</div>
+                                    </div>
+                                ` : `
+                                    <div class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border-2 border-rose-500 space-y-2">
+                                        <div class="font-extrabold text-rose-800 dark:text-rose-200"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i>SERANGAN XSS TEREKSEKUSI!</div>
+                                        <p class="text-rose-900 dark:text-rose-100 leading-relaxed">${escapeHtml(cur.effect)}</p>
+                                        <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-rose-300 text-[11px] text-slate-600 dark:text-slate-300">
+                                            Klik tombol <strong>AKTIFKAN htmlspecialchars()</strong> di kanan atas untuk langsung melihat perbedaannya!
+                                        </div>
+                                    </div>
+                                `}
+                            </div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                                <strong>Aturan Baku:</strong> Jangan pernah menulis <code>echo $_GET[...]</code> atau <code>echo $_POST[...]</code> secara telanjang tanpa <code>htmlspecialchars()</code>.
+                            </div>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Keamanan selesai! Bagaimana agar nama toko, nomor WA, dan koneksi database (P10) tidak diketik ulang di setiap file PHP? Kita pelajari Modularisasi di Slide 14.")}
+                </div>
+            `;
+        }
+
+        function renderSlide14() {
+            const isReq = s14Directive === 'require_once';
+            const phpCode = `<?php\n// File: proses_pesan.php\n${s14Directive} 'config.php'; // Memuat pengaturan pusat toko\n\necho "<h1>" . $namaToko . "</h1>";\necho "<p>Ongkir Standar: Rp " . number_format($ongkirDefault, 0, ',', '.') . "</p>";\n?>`;
+
+            let serverResHtml = '';
+            if (s14FileExists) {
+                serverResHtml = `
+                    <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-500 space-y-2">
+                        <div class="font-mono font-extrabold text-emerald-700 dark:text-emerald-300">HTTP 200 OK — config.php Berhasil Dimuat!</div>
+                        <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-emerald-300 text-slate-800 dark:text-slate-100">
+                            <div class="text-sm font-extrabold text-indigo-900 dark:text-indigo-300">Roastery Kopi Lereng Gunung</div>
+                            <div class="text-xs mt-0.5">Ongkir Standar: Rp 10.000</div>
+                        </div>
+                        <p class="text-[11px] text-emerald-900 dark:text-emerald-200">Jika suatu hari ongkir naik jadi Rp 12.000, Anda cukup mengedit <strong>1 file <code>config.php</code></strong> dan seluruh halaman otomatis ikut berubah!</p>
+                    </div>`;
+            } else if (isReq) {
+                serverResHtml = `
+                    <div class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border-2 border-rose-500 space-y-2">
+                        <div class="font-mono font-extrabold text-rose-700 dark:text-rose-300">HTTP 500 — Fatal Error (Skrip Langsung Dihentikan!)</div>
+                        <pre class="p-2.5 rounded-xl bg-slate-900 text-rose-300 font-mono text-[10.5px] whitespace-pre-wrap">Fatal error: Failed opening required 'config.php' in proses_pesan.php on line 3</pre>
+                        <p class="text-[11px] text-rose-900 dark:text-rose-200"><strong>Mengapa ini BAGUS untuk file vital?</strong> Karena baris transaksi di bawahnya <strong>tidak dipaksa jalan</strong> dalam kondisi konfigurasi/database rusak!</p>
+                    </div>`;
+            } else {
+                serverResHtml = `
+                    <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border-2 border-amber-500 space-y-2">
+                        <div class="font-mono font-extrabold text-amber-800 dark:text-amber-300">HTTP 200 — Warning (Skrip Tetap Memaksa Lanjut!)</div>
+                        <pre class="p-2.5 rounded-xl bg-slate-900 text-amber-300 font-mono text-[10.5px] whitespace-pre-wrap">Warning: include(config.php): Failed to open stream.\nWarning: Undefined variable $namaToko\nOutput rusak: &lt;h1&gt;&lt;/h1&gt;&lt;p&gt;Ongkir Standar: Rp 0&lt;/p&gt;</pre>
+                        <p class="text-[11px] text-amber-950 dark:text-amber-200"><strong>Bahaya jika dipakai untuk config/DB:</strong> Halaman tetap jalan dengan variabel kosong (ongkir jadi Rp 0!). Gunakan <code>include</code> hanya untuk potongan UI non-kritis (seperti footer).</p>
+                    </div>`;
+            }
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Bandingkan reaksi server PHP saat file config.php hilang atau salah ketik antara perintah require_once vs include di bawah ini!")}
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">Simulasi Interaktif 4 • ${term('modular_php', 'Modularisasi PHP')}</span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Perbedaan <code>require_once</code> vs <code>include</code> Saat File Hilang</h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-extrabold">
+                                <button type="button" onclick="setS14Dir('require_once')" class="px-3 py-1 rounded-lg transition ${isReq ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'}">require_once</button>
+                                <button type="button" onclick="setS14Dir('include')" class="px-3 py-1 rounded-lg transition ${!isReq ? 'bg-amber-500 text-slate-950' : 'text-slate-600 dark:text-slate-300'}">include</button>
+                            </div>
+                            <button type="button" onclick="setS14File(!s14FileExists)" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${s14FileExists ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+                                ${s14FileExists ? 'config.php: ADA' : 'config.php: HILANG'}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch my-auto text-xs">
+                        <div class="lg:col-span-6 p-4 rounded-3xl bg-slate-950 text-slate-100 border border-slate-800 space-y-3 flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <span class="px-2.5 py-0.5 rounded bg-purple-600 text-white text-[10px] font-extrabold uppercase">Kode di proses_pesan.php</span>
+                                <pre class="p-3.5 rounded-2xl bg-slate-900 text-purple-200 font-mono text-[11.5px] overflow-x-auto whitespace-pre-wrap leading-relaxed">${escapeHtml(phpCode)}</pre>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-indigo-950/60 border border-indigo-800 text-[11px] text-indigo-100 leading-relaxed">
+                                <strong>Mengapa ada akhiran <code>_once</code>?</strong> <code>require_once</code> memastikan file <code>config.php</code> hanya dimuat <strong>tepat satu kali</strong> meski dipanggil dari beberapa file berbeda, sehingga bebas error deklarasi ganda.
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6 p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 flex flex-col justify-center">
+                            ${serverResHtml}
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Sebagai penutup Babak 4, mari kita rangkum 4 kesalahan paling sering membuat mahasiswa macet di pertemuan pertama PHP (Slide 15).")}
+                </div>
+            `;
+        }
+
+        function renderSlide15() {
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Hampir semua error pertama saat praktikum PHP di XAMPP/Laragon berasal dari 4 jebakan sederhana ini. Kenali dulu agar tidak panik di lab!")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Babak 4 • Daftar Periksa Anti-Error Back-End</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Empat Kesalahan Paling Umum Pemula PHP &amp; Solusinya</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-auto text-xs sm:text-sm">
+                        <div class="p-4 sm:p-5 rounded-3xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-800 space-y-2">
+                            <div class="font-extrabold text-rose-700 dark:text-rose-300"><i class="fa-solid fa-circle-xmark mr-1.5"></i>1. Membuka File <code>.php</code> Lewat Klik Ganda (<code>file:///</code>)</div>
+                            <p class="text-slate-600 dark:text-slate-300 leading-relaxed text-xs">
+                                Browser akan menampilkan kode mentah <code>&lt;?php ... ?&gt;</code> atau malah mengunduh file tersebut. <strong>Solusi:</strong> Taruh di <code>htdocs/</code> (XAMPP) atau <code>www/</code> (Laragon), nyalakan Apache, lalu buka <code>http://localhost/...</code>.
+                            </p>
+                        </div>
+
+                        <div class="p-4 sm:p-5 rounded-3xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-800 space-y-2">
+                            <div class="font-extrabold text-rose-700 dark:text-rose-300"><i class="fa-solid fa-circle-xmark mr-1.5"></i>2. Lupa Menambahkan Atribut <code>name="..."</code> pada Input Form</div>
+                            <p class="text-slate-600 dark:text-slate-300 leading-relaxed text-xs">
+                                Hanya memasang <code>id="nama"</code> membuat <code>$_POST['nama']</code> selalu kosong. <strong>Solusi:</strong> Pastikan setiap <code>&lt;input&gt;</code>, <code>&lt;select&gt;</code>, dan <code>&lt;textarea&gt;</code> memiliki atribut <code>name="..."</code> yang persis sama dengan kunci PHP-nya.
+                            </p>
+                        </div>
+
+                        <div class="p-4 sm:p-5 rounded-3xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 space-y-2">
+                            <div class="font-extrabold text-amber-800 dark:text-amber-300"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i>3. Terbawa Kebiasaan JS (Lupa <code>$</code>, Lupa <code>;</code>, &amp; Pakai <code>+</code>)</div>
+                            <p class="text-slate-600 dark:text-slate-300 leading-relaxed text-xs">
+                                Menulis <code>'Halo ' + $nama</code> atau lupa titik koma di akhir baris langsung memicu HTTP 500 Parse Error. <strong>Solusi:</strong> Selalu awali variabel dengan <code>$</code>, gabung string pakai titik (<code>.</code>), dan tutup setiap perintah dengan <code>;</code>.
+                            </p>
+                        </div>
+
+                        <div class="p-4 sm:p-5 rounded-3xl bg-indigo-50/60 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-800 space-y-2">
+                            <div class="font-extrabold text-indigo-700 dark:text-indigo-300"><i class="fa-solid fa-shield-virus mr-1.5"></i>4. Langsung <code>echo $_GET['q']</code> Tanpa <code>?? ''</code> &amp; <code>htmlspecialchars()</code></div>
+                            <p class="text-slate-600 dark:text-slate-300 leading-relaxed text-xs">
+                                Memicu Warning saat URL kosong dan membuka celah serangan XSS. <strong>Solusi:</strong> Jadikan kebiasaan menulis <code>$q = htmlspecialchars(trim($_GET['q'] ?? ''), ENT_QUOTES, 'UTF-8');</code>.
+                            </p>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Babak 4 selesai! Sekarang uji pemahaman Back-End Anda melalui Evaluasi Interaktif 3 Mode di Slide 16.")}
+                </div>
+            `;
+        }
+
+        function renderSlide16() {
+            let tabBodyHtml = '';
+
+            if (activeEvalTab === 'refleksi') {
+                const questions = [
+                    {
+                        id: 1,
+                        title: "1. Mengapa Website UMKM Harus Naik ke Server Back-End?",
+                        question: "Apa kelemahan utama jika transaksi pesanan UMKM hanya mengandalkan localStorage di browser Front-End saja?",
+                        answer: "Data localStorage terisolasi di satu perangkat saja sehingga kasir tidak bisa menerima pesanan dari HP pelanggan lain, stok antar pembeli tidak sinkron, dan harga di browser mudah dimanipulasi lewat Inspect Element."
+                    },
+                    {
+                        id: 2,
+                        title: "2. Kapan Pakai HTTP GET dan Kapan Wajib HTTP POST?",
+                        question: "Berikan contoh nyata di website UMKM Anda untuk fitur yang cocok memakai GET vs fitur yang wajib memakai POST!",
+                        answer: "GET cocok untuk fitur pencarian produk (cari.php?q=kopi) dan filter kategori karena aman terlihat di URL serta bisa dibagikan. POST wajib untuk form pemesanan, pengiriman alamat/nomor HP, dan login admin karena data terbungkus di Body Request."
+                    },
+                    {
+                        id: 3,
+                        title: "3. Apa Hubungan LKM 09 dengan Pertemuan 10 (MySQL)?",
+                        question: "Mengapa kita membuat file config.php modular (require_once) dan validasi $_POST hari ini sebelum belajar database?",
+                        answer: "Pada Pertemuan 10 nanti, kredensial koneksi MySQL akan ditaruh di config.php (dipanggil lewat require_once), dan data bersih dari $_POST pada proses_pesan.php akan langsung disimpan ke tabel database (INSERT INTO)."
+                    }
+                ];
+
+                let cardsHtml = '';
+                for (let i = 0; i < questions.length; i++) {
+                    const q = questions[i];
+                    const isOpen = openReflectionKey[q.id];
+                    cardsHtml += '<div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-3">' +
+                        '<div class="space-y-1.5">' +
+                        '<div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">' + q.title + '</div>' +
+                        '<p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">' + q.question + '</p>' +
+                        '</div>' +
+                        '<div class="pt-2 border-t border-slate-200/70 dark:border-slate-700/70">' +
+                        '<button type="button" onclick="toggleReflectionAnswer(' + q.id + ')" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1.5">' +
+                        '<i class="fa-regular ' + (isOpen ? 'fa-eye-slash' : 'fa-lightbulb') + '"></i>' +
+                        '<span>' + (isOpen ? 'Sembunyikan Kunci Konsep' : 'Lihat Kunci Konsep') + '</span>' +
+                        '</button>' +
+                        (isOpen ? '<div class="mt-2.5 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">' + q.answer + '</div>' : '') +
+                        '</div></div>';
+                }
+                tabBodyHtml = '<div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-auto">' + cardsHtml + '</div>';
+            } else if (activeEvalTab === 'kasus') {
+                let cardsHtml = '';
+                for (let i = 0; i < BIZ_CASES.length; i++) {
+                    const sc = BIZ_CASES[i];
+                    const chosenIdx = bizChoices[sc.id];
+                    const hasAnswered = chosenIdx !== undefined;
+                    let optsHtml = '';
+                    for (let j = 0; j < sc.opts.length; j++) {
+                        const o = sc.opts[j];
+                        let btnCls = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-indigo-500';
+                        let badgeCls = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+                        if (hasAnswered) {
+                            if (o.correct) { btnCls = 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-900 dark:text-emerald-200'; badgeCls = 'bg-emerald-600 text-white'; }
+                            else if (chosenIdx === j) { btnCls = 'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-900 dark:text-rose-200'; badgeCls = 'bg-rose-600 text-white'; }
+                            else { btnCls = 'opacity-60 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'; }
+                        }
+                        optsHtml += '<button type="button" ' + (hasAnswered ? 'disabled' : '') + ' onclick="chooseBizCase(' + sc.id + ', ' + j + ')" class="w-full text-left p-2.5 rounded-xl border-2 font-semibold text-xs flex items-start gap-2.5 transition ' + btnCls + '"><span class="w-5 h-5 rounded-md font-mono text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5 ' + badgeCls + '">' + o.ltr + '</span><span>' + escapeHtml(o.text) + '</span></button>';
+                    }
+                    let fbHtml = '';
+                    if (hasAnswered) {
+                        const sel = sc.opts[chosenIdx];
+                        const fbCls = sel.correct ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-900 dark:text-emerald-200' : 'bg-rose-50 dark:bg-rose-950/50 border-rose-500 text-rose-900 dark:text-rose-200';
+                        fbHtml = '<div class="p-2 rounded-xl border-l-4 ' + fbCls + ' text-[11px] leading-relaxed">' + escapeHtml(sel.explain) + '</div>';
+                    }
+                    cardsHtml += '<div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-2"><div class="space-y-1"><span class="inline-block px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950 text-orange-800 dark:text-orange-300 text-[10px] font-extrabold uppercase">' + sc.badge + '</span><p class="text-xs font-bold text-slate-900 dark:text-white leading-snug">' + escapeHtml(sc.title) + '</p></div><div class="space-y-1.5">' + optsHtml + fbHtml + '</div></div>';
+                }
+                tabBodyHtml = '<div class="grid grid-cols-1 lg:grid-cols-2 gap-3 my-auto">' + cardsHtml + '</div>';
+            } else {
+                let itemsHtml = '';
+                for (let i = 0; i < TF_QUIZ.length; i++) {
+                    const q = TF_QUIZ[i];
+                    const chosen = tfChoices[q.id];
+                    const hasAns = chosen !== undefined;
+                    const isCorrect = chosen === q.answer;
+                    let rowCls = 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800';
+                    let numCls = 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200';
+                    if (hasAns) {
+                        rowCls = isCorrect ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-500' : 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-500';
+                        numCls = isCorrect ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white';
+                    }
+                    const btnStyle = function (val) {
+                        if (!hasAns) return 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 hover:border-indigo-500';
+                        if (chosen === val) return isCorrect ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-rose-600 border-rose-600 text-white';
+                        if (q.answer === val) return 'bg-emerald-100 dark:bg-emerald-950 border-emerald-500 text-emerald-800 dark:text-emerald-300';
+                        return 'opacity-50 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800';
+                    };
+                    itemsHtml += '<div class="p-3 rounded-2xl border ' + rowCls + ' space-y-1.5 transition"><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"><div class="flex items-start gap-2.5 text-xs font-bold text-slate-900 dark:text-white"><span class="w-5 h-5 rounded-md font-mono text-[11px] flex items-center justify-center shrink-0 ' + numCls + '">' + q.id + '</span><span>' + escapeHtml(q.text) + '</span></div><div class="flex gap-1.5 shrink-0"><button type="button" ' + (hasAns ? 'disabled' : '') + ' onclick="answerTf(' + q.id + ', \'true\')" class="px-3 py-1 rounded-xl border font-extrabold text-xs transition ' + btnStyle('true') + '">Benar</button><button type="button" ' + (hasAns ? 'disabled' : '') + ' onclick="answerTf(' + q.id + ', \'false\')" class="px-3 py-1 rounded-xl border font-extrabold text-xs transition ' + btnStyle('false') + '">Salah</button></div></div>' + (hasAns ? '<div class="p-2 rounded-xl bg-white/80 dark:bg-slate-900/80 border-l-4 ' + (isCorrect ? 'border-emerald-600' : 'border-rose-600') + ' text-[11px] text-slate-700 dark:text-slate-200">' + escapeHtml(q.explain) + '</div>' : '') + '</div>';
+                }
+                tabBodyHtml = '<div class="space-y-2 my-auto">' + itemsHtml + '</div>';
+            }
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Babak 5 • Evaluasi Pemahaman Back-End</span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Refleksi Konsep, 4 Kasus Back-End, &amp; Kuis Kilat</h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                <button type="button" onclick="activeEvalTab='refleksi';renderCurrentSlide();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${activeEvalTab === 'refleksi' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'}">💡 3 Refleksi Konsep</button>
+                                <button type="button" onclick="activeEvalTab='kasus';renderCurrentSlide();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${activeEvalTab === 'kasus' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'}">🎯 4 Kasus Back-End</button>
+                                <button type="button" onclick="activeEvalTab='kuis';renderCurrentSlide();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${activeEvalTab === 'kuis' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'}">⚡ 5 Kuis Benar/Salah</button>
+                            </div>
+                            <button type="button" onclick="bizChoices={};tfChoices={};openReflectionKey={1:false,2:false,3:false};renderCurrentSlide();" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 transition">Reset</button>
+                        </div>
+                    </div>
+                    ${tabBodyHtml}
+                    ${slideBridgeNext("Selanjutnya di Slide 17: rangkuman 5 poin kunci Pertemuan 9 dan daftar referensi teknis utama.")}
+                </div>
+            `;
+        }
+
+        function renderSlide17() {
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Setelah menguji pemahaman di Slide 16, mari kita rangkum 5 prinsip inti Back-End Server-Side sebelum masuk ke praktikum LKM 09.")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Babak 5 • Rangkuman &amp; Referensi Teknis</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Lima Poin Kunci Pertemuan 9 &amp; Daftar Referensi Utama</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 my-auto">
+                        <div class="lg:col-span-6 p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-3">
+                            <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider"><i class="fa-solid fa-list-check text-indigo-600 mr-1.5"></i>5 Poin Kunci Pertemuan 9</h3>
+                            <ol class="space-y-2 text-xs text-slate-700 dark:text-slate-300 list-decimal list-inside leading-relaxed">
+                                <li><strong>Client-Server &amp; <code>localhost</code>:</strong> Kode <code>.php</code> dieksekusi di server Apache (XAMPP/Laragon) lewat <code>http://localhost/</code> dan hanya mengirimkan HTML jadi ke browser.</li>
+                                <li><strong>Sintaks Inti PHP:</strong> Bungkus dengan <code>&lt;?php ... ?&gt;</code>, awali semua variabel dengan <code>$</code>, gabungkan teks dengan titik (<code>.</code>), dan cetak dengan <code>echo</code>.</li>
+                                <li><strong>HTTP <code>GET</code> vs <code>POST</code>:</strong> Gunakan <code>GET</code> (<code>$_GET</code>) untuk pencarian/filter terbuka di URL; wajib gunakan <code>POST</code> (<code>$_POST</code>) untuk transaksi &amp; data pribadi.</li>
+                                <li><strong>Atribut <code>name</code> &amp; Keamanan XSS:</strong> Pastikan setiap input form memiliki atribut <code>name="..."</code>, baca dengan pengaman <code>?? ''</code>, cek <code>REQUEST_METHOD</code>, dan bungkus output dengan <code>htmlspecialchars()</code>.</li>
+                                <li><strong>Modularisasi <code>require_once</code>:</strong> Pisahkan konfigurasi toko ke <code>config.php</code> dan panggil dengan <code>require_once</code> agar siap menampung koneksi MySQL di Pertemuan 10.</li>
+                            </ol>
+                        </div>
+
+                        <div class="lg:col-span-6 p-5 rounded-3xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 space-y-3">
+                            <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider"><i class="fa-solid fa-book-open text-indigo-600 mr-1.5"></i>Daftar Referensi Utama</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><strong class="text-indigo-700 dark:text-indigo-300">MDN Web Docs</strong><br><em>Server-Side Website Programming &amp; HTTP Request Methods.</em> developer.mozilla.org.</div>
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><strong class="text-indigo-700 dark:text-indigo-300">PHP Documentation Group</strong><br><em>PHP Manual: Superglobals, htmlspecialchars &amp; require_once.</em> php.net/manual.</div>
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><strong class="text-indigo-700 dark:text-indigo-300">Nixon, R. (2021)</strong><br><em>Learning PHP, MySQL &amp; JavaScript (6th ed.).</em> O'Reilly Media.</div>
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><strong class="text-indigo-700 dark:text-indigo-300">OWASP Foundation</strong><br><em>Cross-Site Scripting (XSS) Prevention Cheat Sheet.</em> cheatsheetseries.owasp.org.</div>
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><strong class="text-indigo-700 dark:text-indigo-300">Welling, L., &amp; Thomson, L.</strong><br><em>PHP and MySQL Web Development (5th ed.).</em> Addison-Wesley.</div>
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><strong class="text-indigo-700 dark:text-indigo-300">W3Schools PHP &amp; HTTP</strong><br><em>PHP Form Handling, Validation &amp; Include Files.</em> w3schools.com/php.</div>
+                            </div>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Terakhir di Slide 18: panduan 4 langkah kerja mengerjakan LKM 09 dan menyiapkan proyek PHP Anda di XAMPP/Laragon!")}
+                </div>
+            `;
+        }
+
+        function renderSlide18() {
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Seluruh konsep dasar Back-End Pertemuan 9 sudah Anda kuasai! Sekarang saatnya mempraktikkannya pada proyek UMKM Anda.")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Babak 5 • Eksekusi Praktikum LKM 09</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Empat Langkah Kerja Praktikum Back-End UMKM (LKM 09)</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                            Buka <strong>Workspace Praktikum LKM 09</strong> (atau VS Code + XAMPP/Laragon di komputer lab) dan selesaikan 4 file PHP berikut secara berurutan:
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 my-auto text-xs">
+                        <div class="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-2">
+                            <span class="w-7 h-7 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center">1</span>
+                            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Buat <code>profil.php</code></h3>
+                            <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Deklarasikan variabel profil UMKM (<code>$namaUmkm</code>, <code>$bidang</code>, <code>$jamBuka</code>) dan waktu server <code>date('Y')</code>, lalu cetak ke HTML memakai <code>echo</code>.
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-2">
+                            <span class="w-7 h-7 rounded-xl bg-sky-600 text-white font-extrabold flex items-center justify-center">2</span>
+                            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Buat <code>cari.php</code> (<code>$_GET</code>)</h3>
+                            <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Tangkap parameter <code>$_GET['q']</code> &amp; <code>$_GET['kategori']</code> memakai <code>?? ''</code>, <code>trim()</code>, dan <code>htmlspecialchars()</code>, lalu tampilkan hasil sesuai kata kunci.
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-2">
+                            <span class="w-7 h-7 rounded-xl bg-rose-600 text-white font-extrabold flex items-center justify-center">3</span>
+                            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Buat <code>proses_pesan.php</code></h3>
+                            <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Cek <code>REQUEST_METHOD === 'POST'</code>, validasi kolom kosong, konversi <code>(int)</code>, hitung <code>$total</code> dengan <code>number_format()</code>, dan lindungi semua teks dari XSS!
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-3xl bg-emerald-50/80 dark:bg-emerald-950/30 border-2 border-emerald-500 space-y-2">
+                            <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white font-extrabold flex items-center justify-center">4</span>
+                            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white"><code>config.php</code> &amp; Uji <code>localhost</code></h3>
+                            <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Buat <code>config.php</code> modular, panggil via <code>require_once</code>, lengkapi atribut <code>action</code>/<code>method</code>/<code>name</code> pada <code>index.html</code>, lalu uji di XAMPP &amp; unduh Laporan PDF A4!
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-emerald-600 text-white text-center">
+                        <p class="text-xs sm:text-sm font-bold"><i class="fa-solid fa-database mr-1.5"></i>Pertemuan Berikutnya (Pertemuan 10): Perancangan Basis Data MySQL, Koneksi PHP–MySQL (PDO/MySQLi), &amp; Menyimpan Pesanan UMKM secara Permanen!</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // DAFTAR 18 SLIDE PERTEMUAN 9
+        // =========================================================================
+        const SLIDES = [
+            { id: 1,  category: "Pengantar",                   title: "Pengantar Pertemuan 9: Gerbang Back-End & Peta 5 Babak",            render: renderSlide1 },
+            { id: 2,  category: "Babak 1 · Batas Front-End",   title: "Mengapa localStorage Saja Tidak Cukup untuk Website UMKM?",         render: renderSlide2 },
+            { id: 3,  category: "Babak 1 · Client-Server",     title: "Analogi Restoran: Siklus HTTP Request -> Server PHP -> Response",   render: renderSlide3 },
+            { id: 4,  category: "Babak 1 · PHP vs Node.js",    title: "Perbandingan PHP vs Node.js & Aturan Wajib http://localhost/",      render: renderSlide4 },
+            { id: 5,  category: "Babak 2 · Jembatan Sintaks",  title: "Lima Perbedaan Sintaks Inti: Dari JavaScript (P5–P7) ke PHP",       render: renderSlide5 },
+            { id: 6,  category: "Simulasi Interaktif 1",       title: "X-Ray Client-Server: Kode di Server vs View Source di Browser",     render: renderSlide6 },
+            { id: 7,  category: "Babak 2 · Perkakas PHP",      title: "Empat Fungsi Bawaan PHP Wajib untuk Bisnis UMKM (date, ??, trim)",  render: renderSlide7 },
+            { id: 8,  category: "Babak 3 · HTTP GET vs POST",  title: "Analogi Kartu Pos (GET) vs Amplop Tertutup (POST)",                 render: renderSlide8 },
+            { id: 9,  category: "Simulasi Interaktif 2",       title: "HTTP Inspector: Mengintip Paket HTTP & Isi $_GET vs $_POST",        render: renderSlide9 },
+            { id: 10, category: "Babak 3 · Form HTML -> PHP",  title: "Tiga Kunci Wajib Tag <form> & Perbedaan id vs name",                render: renderSlide10 },
+            { id: 11, category: "Babak 3 · Status HTTP",       title: "Lima Kode Status HTTP Wajib (200, 302, 400, 404, 500)",             render: renderSlide11 },
+            { id: 12, category: "Babak 4 · Validasi & XSS",    title: "Validasi Ulang di Server & Mengapa Serangan XSS Berbahaya",         render: renderSlide12 },
+            { id: 13, category: "Simulasi Interaktif 3",       title: "Laboratorium Aman: Uji Serangan XSS vs Tameng htmlspecialchars()",  render: renderSlide13 },
+            { id: 14, category: "Simulasi Interaktif 4",       title: "Modularisasi config.php: Perbedaan require_once vs include",        render: renderSlide14 },
+            { id: 15, category: "Babak 4 · Anti-Error",        title: "Empat Kesalahan Paling Umum Pemula PHP & Solusinya",                render: renderSlide15 },
+            { id: 16, category: "Babak 5 · Evaluasi 3 Mode",   title: "Refleksi Konsep, 4 Kasus Back-End, & 5 Kuis Benar/Salah",           render: renderSlide16 },
+            { id: 17, category: "Babak 5 · Rangkuman",         title: "Lima Poin Kunci Pertemuan 9 & Daftar Referensi Utama",              render: renderSlide17 },
+            { id: 18, category: "Babak 5 · Panduan LKM 09",    title: "Empat Langkah Kerja Praktikum Back-End UMKM (LKM 09)",              render: renderSlide18 }
+        ];
+
+        // =========================================================================
+        // NAVIGASI UTAMA & HANDLER INTERAKSI
+        // =========================================================================
+        function renderCurrentSlide() {
+            const slide = SLIDES[currentSlideIndex];
+            const viewport = document.getElementById('slideViewport');
+            if (!viewport || !slide) return;
+            viewport.innerHTML = slide.render();
+
+            const pct = Math.round(((currentSlideIndex + 1) / TOTAL_SLIDES) * 100);
+            document.getElementById('topProgressBar').style.width = pct + '%';
+            document.getElementById('slideCounterBadge').textContent = (currentSlideIndex + 1) + ' / ' + TOTAL_SLIDES;
+            document.getElementById('mobileFooterCounter').textContent = (currentSlideIndex + 1) + ' / ' + TOTAL_SLIDES;
+            document.getElementById('slideCategoryPill').textContent = slide.category;
+            document.getElementById('headerSlideTitle').textContent = slide.title;
+
+            const prevBtn = document.getElementById('prevSlideBtn');
+            const nextBtn = document.getElementById('nextSlideBtn');
+            const nextBtnText = document.getElementById('nextBtnText');
+
+            prevBtn.disabled = currentSlideIndex === 0;
+            if (currentSlideIndex === TOTAL_SLIDES - 1) {
+                nextBtnText.textContent = "Selesai";
+                nextBtn.disabled = true;
+            } else {
+                nextBtnText.textContent = "Selanjutnya";
+                nextBtn.disabled = false;
+            }
+            renderDotsAndDrawer();
+        }
+
+        function renderDotsAndDrawer() {
+            const dotsContainer = document.getElementById('slideDotsContainer');
+            let dotsHtml = '';
+            let drawerHtml = '';
+            for (let idx = 0; idx < SLIDES.length; idx++) {
+                const s = SLIDES[idx];
+                const isActive = idx === currentSlideIndex;
+                const isSim = s.category.indexOf('Simulasi') !== -1 || s.category.indexOf('Evaluasi') !== -1;
+                const dotClass = isActive
+                    ? 'w-6 bg-indigo-600 dark:bg-indigo-400'
+                    : isSim
+                    ? 'w-2.5 bg-amber-400 dark:bg-amber-500 hover:bg-amber-600'
+                    : 'w-1.5 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400';
+                dotsHtml += '<button type="button" onclick="goToSlide(' + idx + ')" title="' + escapeHtml(s.title) + '" class="h-2 rounded-full transition-all ' + dotClass + '"></button>';
+
+                const itemClass = isActive ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 font-bold' : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300';
+                const badgeClass = isActive
+                    ? 'bg-indigo-600 text-white'
+                    : isSim
+                    ? 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500';
+                drawerHtml += '<button type="button" onclick="selectSlideFromDrawer(' + idx + ')" class="w-full text-left p-3 rounded-xl transition flex items-start gap-3 ' + itemClass + '"><span class="w-6 h-6 rounded-lg text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5 ' + badgeClass + '">' + s.id + '</span><div class="min-w-0 flex-1"><div class="text-[10px] uppercase tracking-wider opacity-75">' + escapeHtml(s.category) + '</div><div class="text-xs sm:text-sm leading-snug break-words">' + escapeHtml(s.title) + '</div></div></button>';
+            }
+            if (dotsContainer) dotsContainer.innerHTML = dotsHtml;
+            const drawerList = document.getElementById('drawerSlideList');
+            if (drawerList) drawerList.innerHTML = drawerHtml;
+        }
+
+        function selectSlideFromDrawer(index) {
+            goToSlide(index);
+            toggleSlideDrawer();
+        }
+
+        function changeSlide(direction) {
+            const nextIdx = currentSlideIndex + direction;
+            if (nextIdx >= 0 && nextIdx < TOTAL_SLIDES) {
+                currentSlideIndex = nextIdx;
+                renderCurrentSlide();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function goToSlide(index) {
+            if (index >= 0 && index < TOTAL_SLIDES) {
+                currentSlideIndex = index;
+                renderCurrentSlide();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function toggleSlideDrawer() {
+            const drawer = document.getElementById('slideDrawer');
+            const backdrop = document.getElementById('slideDrawerBackdrop');
+            const isClosed = drawer.classList.contains('-translate-x-full');
+            if (isClosed) {
+                backdrop.classList.remove('hidden');
+                setTimeout(function () { backdrop.classList.remove('opacity-0'); }, 10);
+                drawer.classList.remove('-translate-x-full');
+            } else {
+                backdrop.classList.add('opacity-0');
+                drawer.classList.add('-translate-x-full');
+                setTimeout(function () { backdrop.classList.add('hidden'); }, 200);
+            }
+        }
+
+        // Helper agar input teks di Simulator tidak kehilangan fokus kursor saat re-render
+        function rerenderKeepFocus(selector) {
+            const active = document.activeElement;
+            const pos = (active && active.selectionStart !== undefined) ? active.selectionStart : null;
+            renderCurrentSlide();
+            const el = document.querySelector(selector);
+            if (el) {
+                el.focus();
+                if (pos !== null && el.type === 'text') {
+                    try { el.setSelectionRange(pos, pos); } catch (e) {}
+                }
+            }
+        }
+
+        function setS6Stack(val) { s6Stack = val; renderCurrentSlide(); }
+        function setS6Nama(val) { s6Nama = val; rerenderKeepFocus('input[oninput*="setS6Nama"]'); }
+        function setS9Method(val) { s9Method = val; renderCurrentSlide(); }
+        function setS9Produk(val) { s9Produk = val; rerenderKeepFocus('input[oninput*="setS9Produk"]'); }
+        function setS9Qty(val) { s9Qty = Math.max(1, Number(val) || 1); rerenderKeepFocus('input[oninput*="setS9Qty"]'); }
+        function setS13Escape(val) { s13EscapeOn = Boolean(val); renderCurrentSlide(); }
+        function setS13Payload(idx) { s13PayloadIdx = idx; renderCurrentSlide(); }
+        function setS14Dir(val) { s14Directive = val; renderCurrentSlide(); }
+        function setS14File(val) { s14FileExists = Boolean(val); renderCurrentSlide(); }
+
+        function toggleReflectionAnswer(id) { openReflectionKey[id] = !openReflectionKey[id]; renderCurrentSlide(); }
+        function chooseBizCase(id, idx) { bizChoices[id] = idx; renderCurrentSlide(); }
+        function answerTf(id, val) { tfChoices[id] = val; renderCurrentSlide(); }
+
+        // =========================================================================
+        // MODAL PENJELASAN ISTILAH & KAMUS
+        // =========================================================================
+        function showTerm(key) {
+            const item = GLOSSARY_DB[key];
+            if (!item) return;
+            document.getElementById('termCategoryBadge').textContent = item.category;
+            document.getElementById('termTitle').textContent = item.title;
+            document.getElementById('termMainDesc').textContent = item.main;
+            document.getElementById('termDetailDesc').textContent = item.detail;
+            document.getElementById('termSourceName').textContent = "Sumber: " + item.source;
+            document.getElementById('termSourceUrl').href = item.url;
+            const modal = document.getElementById('termModalBackdrop');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeTermModal() {
+            const modal = document.getElementById('termModalBackdrop');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openGlossaryIndex() {
+            document.getElementById('glossarySearchInput').value = '';
+            renderGlossaryList('');
+            const modal = document.getElementById('glossaryModalBackdrop');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeGlossaryIndex() {
+            const modal = document.getElementById('glossaryModalBackdrop');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function selectGlossaryTerm(key) {
+            closeGlossaryIndex();
+            showTerm(key);
+        }
+
+        function renderGlossaryList(query) {
+            const q = String(query || '').trim().toLowerCase();
+            const allKeys = Object.keys(GLOSSARY_DB);
+            const matchedKeys = [];
+            for (let i = 0; i < allKeys.length; i++) {
+                const k = allKeys[i];
+                const item = GLOSSARY_DB[k];
+                if (item.title.toLowerCase().indexOf(q) !== -1 || item.category.toLowerCase().indexOf(q) !== -1 || item.main.toLowerCase().indexOf(q) !== -1) {
+                    matchedKeys.push(k);
+                }
+            }
+            const container = document.getElementById('glossaryListGrid');
+            if (matchedKeys.length === 0) {
+                container.innerHTML = '<div class="col-span-2 text-center py-8 text-xs text-slate-500">Istilah tidak ditemukan.</div>';
+                return;
+            }
+            let html = '';
+            for (let i = 0; i < matchedKeys.length; i++) {
+                const k = matchedKeys[i];
+                const item = GLOSSARY_DB[k];
+                html += '<button type="button" onclick="selectGlossaryTerm(\'' + k + '\')" class="text-left p-4 rounded-2xl bg-slate-50 hover:bg-indigo-50/60 dark:bg-slate-800/50 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 transition space-y-1"><div class="flex items-center justify-between"><span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">' + escapeHtml(item.category) + '</span><span class="text-[10px] text-slate-400">' + escapeHtml(item.source) + '</span></div><div class="text-sm font-extrabold text-slate-900 dark:text-white leading-snug">' + escapeHtml(item.title) + '</div><p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">' + escapeHtml(item.main) + '</p></button>';
+            }
+            container.innerHTML = html;
+        }
+
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            htmlEl.classList.toggle('dark');
+            const isDark = htmlEl.classList.contains('dark');
+            icon.className = isDark ? 'fa-solid fa-sun text-amber-400 text-sm' : 'fa-solid fa-moon text-sm';
+        }
+
+        document.addEventListener('keydown', function (e) {
+            const activeTag = document.activeElement && document.activeElement.tagName ? document.activeElement.tagName.toLowerCase() : '';
+            if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') return;
+            if (e.key === 'ArrowRight') changeSlide(1);
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+            if (e.key === 'Escape') { closeTermModal(); closeGlossaryIndex(); }
+        });
+
+        renderCurrentSlide();
+    </script>
+</body>
+</html>
