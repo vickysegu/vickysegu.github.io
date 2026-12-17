@@ -1,0 +1,3431 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Pertemuan 9: Perulangan PHP (for, while, do-while) &amp; LKM 09 — BD1205</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'monospace']
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+    code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
+    button, a, label { touch-action: manipulation; }
+
+    @media (max-width: 640px) {
+      input[type="text"], input[type="number"], select, textarea { font-size: 16px !important; }
+      .cli-inline-input, .cli-shell-input { font-size: 15px !important; }
+      .php-code-ta, .php-gutter { font-size: 13.5px !important; }
+    }
+
+    .safe-bottom { padding-bottom: max(0.65rem, env(safe-area-inset-bottom)); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Istilah klik interaktif bergaya Kamus */
+    .tech-term {
+      color: #0284c7;
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      transition: color 0.15s ease, opacity 0.15s ease;
+    }
+    .dark .tech-term { color: #38bdf8; }
+    .tech-term:hover { color: #0369a1; opacity: 0.85; }
+    .dark .tech-term:hover { color: #7dd3fc; }
+
+    /* Inline Highlight Variabel, Sintaks, & Nilai */
+    .hl-var {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.88em;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #312e81;
+      border: 1px solid #c7d2fe;
+    }
+    .dark .hl-var {
+      background: rgba(99, 102, 241, 0.22);
+      color: #c7d2fe;
+      border-color: rgba(129, 140, 248, 0.35);
+    }
+    .hl-code {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      font-size: 0.86em;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: #fef3c7;
+      color: #78350f;
+      border: 1px solid #fde68a;
+    }
+    .dark .hl-code {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.3);
+    }
+    .hl-val {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.86em;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: #dcfce7;
+      color: #14532d;
+      border: 1px solid #bbf7d0;
+    }
+    .dark .hl-val {
+      background: rgba(16, 185, 129, 0.2);
+      color: #a7f3d0;
+      border-color: rgba(52, 211, 153, 0.3);
+    }
+
+    #slideViewport, #slideViewport p, #slideViewport span, #slideViewport div,
+    #slideViewport h2, #slideViewport h3, #slideViewport button {
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+
+    .slide-enter { animation: fadeSlide 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pop-in { animation: popIn 0.28s ease-out; }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(14, 165, 233, 0); }
+    }
+    .pulse-glow { animation: pulseGlow 1.9s ease-in-out infinite; }
+
+    /* Code Editor + Line Number Gutter */
+    .php-editor-wrap {
+      display: flex;
+      background: #020617;
+      min-height: 300px;
+      height: 370px;
+      overflow: hidden;
+    }
+    .php-gutter {
+      width: 40px;
+      padding: 12px 6px 12px 4px;
+      background: #0f172a;
+      color: #64748b;
+      border-right: 1px solid #1e293b;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      text-align: right;
+      user-select: none;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .php-code-ta {
+      flex: 1;
+      padding: 12px;
+      background: #020617;
+      color: #f1f5f9;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      outline: none;
+      border: none;
+      resize: none;
+      white-space: pre;
+      overflow: auto;
+      tab-size: 4;
+    }
+
+    /* Terminal CLI */
+    .cli-screen {
+      background: #0b1120;
+      color: #e2e8f0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      -webkit-overflow-scrolling: touch;
+    }
+    .cli-inline-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #38bdf8;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      caret-color: #22c55e;
+      min-width: 100px;
+      flex: 1;
+    }
+    .cli-shell-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #f8fafc;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      caret-color: #22c55e;
+      width: 100%;
+    }
+
+    /* Highlight Baris Kode Step-Visualizer */
+    .viz-line {
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      border-left: 3px solid transparent;
+    }
+    .viz-line-active {
+      background: rgba(14, 165, 233, 0.22);
+      border-left-color: #38bdf8;
+      color: #ffffff !important;
+      font-weight: 700;
+    }
+
+    /* A4 Sheet Preview & Print */
+    .a4-sheet {
+      width: 794px;
+      max-width: 100%;
+      margin: 0 auto;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 38px 40px;
+      box-shadow: 0 10px 35px rgba(15, 23, 42, 0.18);
+      font-size: 11.5px;
+      line-height: 1.5;
+      box-sizing: border-box;
+    }
+    @media (max-width: 640px) { .a4-sheet { padding: 16px 14px; font-size: 11px; } }
+    .a4-sheet table { width: 100%; border-collapse: collapse; }
+    .a4-sheet th, .a4-sheet td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      vertical-align: top;
+      text-align: left;
+      word-break: break-word;
+    }
+    .a4-sheet th { background: #f1f5f9; font-weight: 700; }
+    .a4-section-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f172a;
+      border-bottom: 2px solid #0284c7;
+      padding-bottom: 4px;
+      margin-top: 16px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .avoid-break { page-break-inside: avoid; break-inside: avoid; }
+
+    #printContainer { display: none; }
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      #appHeader, #appMain, #appFooter, #slideDrawerBackdrop, #slideDrawer,
+      #termModalBackdrop, #glossaryModalBackdrop, #taskSheetModal, #reviewModal, #toastContainer {
+        display: none !important;
+      }
+      #printContainer { display: block !important; }
+      #printContainer .a4-sheet { box-shadow: none !important; padding: 0 !important; width: 100% !important; }
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-[100dvh] flex flex-col justify-between transition-colors duration-200">
+
+  <!-- ==================== HEADER NAVIGASI ATAS ==================== -->
+  <header id="appHeader" class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800">
+    <div class="w-full h-1 bg-slate-100 dark:bg-slate-800">
+      <div id="topProgressBar" class="h-full bg-gradient-to-r from-sky-600 to-emerald-500 transition-all duration-300" style="width: 7%;"></div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" onclick="toggleSlideDrawer()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-2 text-xs sm:text-sm font-bold shrink-0">
+          <i class="fa-solid fa-bars-staggered text-sky-600 dark:text-sky-400"></i>
+          <span class="hidden sm:inline">Slide</span>
+          <span id="slideCounterBadge" class="px-2 py-0.5 text-[11px] rounded-lg bg-sky-600 text-white font-mono font-extrabold">1 / 14</span>
+        </button>
+
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="slideCategoryPill" class="hidden md:inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300 shrink-0">
+            Sampul · P9
+          </span>
+          <h1 id="headerSlideTitle" class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
+            Perulangan PHP (for, while, do-while) &amp; LKM 09
+          </h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <span id="saveStatus" class="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 rounded-full">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Tersimpan
+        </span>
+        <button type="button" onclick="openGlossaryIndex()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-book-open text-sky-600 dark:text-sky-400"></i>
+          <span>Kamus</span>
+        </button>
+        <button type="button" onclick="toggleTheme()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition" title="Mode Terang / Gelap">
+          <i id="themeIcon" class="fa-solid fa-moon text-sm"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== DRAWER DAFTAR SLIDE ==================== -->
+  <div id="slideDrawerBackdrop" onclick="toggleSlideDrawer(false)" class="fixed inset-0 bg-slate-950/50 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-200"></div>
+  <aside id="slideDrawer" class="fixed top-0 left-0 bottom-0 w-80 sm:w-96 max-w-[88vw] bg-white dark:bg-slate-900 z-50 shadow-2xl border-r border-slate-200 dark:border-slate-800 transform -translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div>
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">Dasar Pemrograman 1 (BD1205)</span>
+        <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white mt-0.5">Pertemuan 9: Perulangan PHP</h2>
+      </div>
+      <button type="button" onclick="toggleSlideDrawer(false)" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div id="drawerSlideList" class="p-3 overflow-y-auto space-y-1 flex-1"></div>
+    <div class="p-3 border-t border-slate-200 dark:border-slate-800 space-y-2 bg-slate-50 dark:bg-slate-800/40 safe-bottom">
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="exportDraftJson()" class="py-2 px-2.5 rounded-xl text-[11px] font-bold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 transition">
+          💾 Simpan Draft
+        </button>
+        <button type="button" onclick="document.getElementById('draftFileInput').click()" class="py-2 px-2.5 rounded-xl text-[11px] font-bold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 transition">
+          📂 Muat Draft
+        </button>
+        <input id="draftFileInput" type="file" accept=".json,application/json" class="hidden" onchange="importDraftJson(event)" />
+      </div>
+      <button type="button" onclick="confirmResetAll()" class="w-full py-2 px-3 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
+        Reset Progres &amp; Jawaban LKM 09
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== AREA SLIDE UTAMA ==================== -->
+  <main id="appMain" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 flex flex-col justify-center">
+    <div id="slideViewport" class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/90 dark:border-slate-800 p-4 sm:p-7 lg:p-8 min-h-[530px] flex flex-col justify-between relative overflow-hidden">
+      <div class="py-12 text-center text-sm text-slate-500">Memuat materi &amp; praktikum Pertemuan 9...</div>
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER NAVIGASI BAWAH ==================== -->
+  <footer id="appFooter" class="sticky bottom-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-t border-slate-200 dark:border-slate-800 pt-2.5 px-3 sm:px-6 safe-bottom">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+      <button type="button" id="prevSlideBtn" onclick="changeSlide(-1)" class="px-3.5 sm:px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none">
+        <i class="fa-solid fa-arrow-left text-xs"></i>
+        <span>Kembali</span>
+      </button>
+
+      <div id="slideDotsContainer" class="hidden md:flex items-center gap-1.5 flex-wrap justify-center"></div>
+      <div id="mobileFooterCounter" class="md:hidden text-xs font-mono font-extrabold text-slate-500 dark:text-slate-400">1 / 14</div>
+
+      <button type="button" id="nextSlideBtn" onclick="changeSlide(1)" class="px-4 sm:px-5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-sky-600 hover:bg-sky-700 text-white transition flex items-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none">
+        <span id="nextBtnText">Lanjut</span>
+        <i class="fa-solid fa-arrow-right text-xs"></i>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL PENJELASAN ISTILAH ==================== -->
+  <div id="termModalBackdrop" onclick="closeTermModal()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center sm:p-4">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-7 shadow-2xl slide-enter safe-bottom">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <span id="termCategoryBadge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300">Kategori</span>
+          <h3 id="termTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-1.5">Istilah</h3>
+        </div>
+        <button type="button" onclick="closeTermModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="space-y-3.5">
+        <p id="termMainDesc" class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-700/70"></p>
+        <div class="p-3.5 rounded-2xl bg-sky-50/60 dark:bg-sky-950/40 border border-sky-200/70 dark:border-sky-800/70">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 mb-1">Contoh Penerapan di PHP UMKM:</div>
+          <p id="termDetailDesc" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+        </div>
+        <div class="flex items-center justify-between pt-2.5 border-t border-slate-200 dark:border-slate-800 text-xs">
+          <span id="termSourceName" class="font-semibold text-slate-400">Referensi</span>
+          <button type="button" onclick="closeTermModal(); openGlossaryIndex();" class="font-bold text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-1.5">
+            <span>Buka Kamus Lengkap</span>
+            <i class="fa-solid fa-book-open text-[10px]"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KAMUS LENGKAP ==================== -->
+  <div id="glossaryModalBackdrop" onclick="closeGlossaryIndex()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center sm:p-4">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl max-w-4xl w-full max-h-[85dvh] flex flex-col shadow-2xl overflow-hidden slide-enter">
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+        <div>
+          <h3 class="text-base sm:text-xl font-extrabold text-slate-900 dark:text-white">Kamus Perulangan PHP — Pertemuan 9</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Klik istilah mana saja untuk melihat penjelasan sederhana dan contohnya.</p>
+        </div>
+        <button type="button" onclick="closeGlossaryIndex()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+          <input id="glossarySearchInput" oninput="renderGlossaryList(this.value)" type="text" placeholder="Cari istilah: Counter, Accumulator, Infinite Loop, Off-by-One, Sentinel, break..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+      </div>
+      <div id="glossaryListGrid" class="p-4 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3 safe-bottom"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL SOAL & VARIABEL PRAKTIKUM (ANTI-SESAK MOBILE) ==================== -->
+  <div id="taskSheetModal" onclick="if(event.target===this) closeTaskSheetModal()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-700 rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-2xl max-h-[86dvh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/60">
+        <div>
+          <h3 id="taskSheetTitle" class="font-extrabold text-sm text-slate-900 dark:text-white">Soal Praktikum</h3>
+          <p class="text-[11px] text-slate-500">Bisa dibuka kapan saja selama menulis kode</p>
+        </div>
+        <button type="button" onclick="closeTaskSheetModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-bold">✕</button>
+      </div>
+      <div id="taskSheetBody" class="p-4 sm:p-5 overflow-y-auto space-y-4 safe-bottom"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL REVIEW A4 & EXPORT PDF LKM 09 ==================== -->
+  <div id="reviewModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex-col">
+    <div class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="closeReviewModal()" class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">← Kembali</button>
+        <h3 class="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white">Review LKM 09 (Format A4)</h3>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="printFallbackA4()" class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Cetak / Print</button>
+        <button type="button" id="btnDownloadPdfNow" onclick="downloadPdfDocument()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">Unduh PDF (.pdf)</button>
+      </div>
+    </div>
+    <div class="flex-1 overflow-y-auto p-3 sm:p-8 bg-slate-200/85 dark:bg-slate-950/90">
+      <div id="reviewA4Content"></div>
+    </div>
+  </div>
+
+  <div id="printContainer"></div>
+  <div id="toastContainer" class="fixed bottom-16 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none w-[90vw] sm:w-auto max-w-sm"></div>
+
+  <script>
+    // =========================================================================
+    // BAGIAN 1: KAMUS ISTILAH, DATA PRAKTIKUM A & B, DISKUSI, KUIS, & STATE
+    // =========================================================================
+    const STORAGE_KEY = 'upertis_bd1205_p9_lkm_v1';
+    const TOTAL_SLIDES = 14;
+
+    const GLOSSARY_DB = {
+      iterasi: {
+        title: 'Iterasi (Putaran Perulangan)',
+        category: 'Konsep Dasar Loop',
+        main: 'Satu kali pelaksanaan utuh dari seluruh instruksi yang berada di dalam blok perulangan ({ ... }).',
+        detail: 'Jika kasir melayani 4 pelanggan memakai perulangan, berarti terjadi 4 iterasi: iterasi ke-1 sampai iterasi ke-4.',
+        source: 'Slide 2 & 3'
+      },
+      counter: {
+        title: 'Counter / Variabel Pencacah ($i)',
+        category: 'Struktur for',
+        main: 'Variabel angka yang menghitung sudah berapa kali perulangan berjalan, sekaligus mengontrol kapan loop berhenti.',
+        detail: 'Pada for ($i = 1; $i <= $jumlahHari; $i++), variabel $i adalah counter yang naik dari 1, 2, 3, hingga $jumlahHari.',
+        source: 'Slide 3 & 4'
+      },
+      loop_for: {
+        title: 'Perulangan for (Jumlah Pasti)',
+        category: 'Jenis Loop PHP',
+        main: 'Struktur perulangan paling ringkas ketika banyaknya putaran sudah diketahui pasti sebelum loop dimulai.',
+        detail: 'Ideal untuk merekap penjualan selama N hari (mis. 5 hari) atau mencetak tabel cicilan 12 bulan.',
+        source: 'Slide 3, 4 & 9'
+      },
+      loop_while: {
+        title: 'Perulangan while (Pre-Test / Cek di Awal)',
+        category: 'Jenis Loop PHP',
+        main: 'Perulangan yang mengecek syarat TERLEBIH DAHULU sebelum masuk ke badan loop. Jika sejak awal syarat False, isinya bisa 0 kali dijalankan.',
+        detail: 'Sangat tepat untuk validasi input berulang: while ($jumlah <= 0) { ... minta input ulang ... } sehingga program tidak langsung exit.',
+        source: 'Slide 5, 6 & 11'
+      },
+      loop_dowhile: {
+        title: 'Perulangan do-while (Post-Test / Cek di Akhir)',
+        category: 'Jenis Loop PHP',
+        main: 'Perulangan yang menjalankan isi blok MINIMAL 1 KALI dulu, baru mengecek syarat pengulangan di bagian bawah.',
+        detail: 'Ideal untuk kasir multi-pelanggan: layani 1 pelanggan dulu, lalu di akhir tanya "Ada pelanggan lagi? (y/t)".',
+        source: 'Slide 5, 6 & 11'
+      },
+      accumulator: {
+        title: 'Accumulator / Akumulator (+=)',
+        category: 'Pola Rekap Data',
+        main: 'Variabel penampung yang nilai awalnya di-set 0 SEBELUM loop, lalu nilainya terus ditambahkan di setiap iterasi.',
+        detail: '$totalOmzet = 0; di luar loop, lalu di dalam loop ditulis $totalOmzet += $totalBayar; untuk menjumlahkan seluruh transaksi.',
+        source: 'Slide 7 & 8'
+      },
+      sentinel: {
+        title: 'Sentinel (Nilai Penanda Berhenti)',
+        category: 'Kontrol Dinamis',
+        main: 'Nilai input khusus yang disepakati sebagai sinyal bahwa pengguna ingin mengakhiri perulangan.',
+        detail: 'Misalnya kasir mengetik "t" saat ditanya lanjut transaksi, atau mengetik "selesai" pada input nama menu.',
+        source: 'Slide 5 & 7'
+      },
+      break_continue: {
+        title: 'break vs continue',
+        category: 'Kontrol Alur Loop',
+        main: 'break langsung menghentikan dan keluar dari seluruh perulangan; sedangkan continue hanya melewati sisa iterasi saat ini dan lanjut ke putaran berikutnya.',
+        detail: 'Dipakai saat ingin melewati data tidak valid tanpa mematikan program (continue), atau keluar cepat saat ketik "selesai" (break).',
+        source: 'Slide 7'
+      },
+      infinite_loop: {
+        title: 'Infinite Loop (Perulangan Tak Berujung)',
+        category: 'Bug Klasik',
+        main: 'Kesalahan logika ketika syarat perulangan selalu bernilai True sehingga program berputar selamanya tanpa pernah berhenti.',
+        detail: 'Paling sering terjadi karena lupa mengubah variabel counter ($i++) di dalam loop while.',
+        source: 'Slide 8'
+      },
+      off_by_one: {
+        title: 'Off-by-One Error (< vs <=)',
+        category: 'Bug Klasik',
+        main: 'Kesalahan jumlah putaran meleset 1 kali (kurang 1 atau lebih 1) akibat keliru memilih operator batas atau nilai awal.',
+        detail: 'Mulai dari $i = 1 tetapi syaratnya $i < 5 hanya menjalankan 4 putaran (1..4), seharusnya $i <= 5 agar genap 5 putaran.',
+        source: 'Slide 8'
+      }
+    };
+
+    const PHP_QUICK_KEYS = [
+      { label: 'Tab', insert: '    ', move: 0 },
+      { label: '$', insert: '$', move: 0 },
+      { label: ';', insert: ';', move: 0 },
+      { label: '{ }', insert: '{\n    \n}', move: -2 },
+      { label: '( )', insert: '()', move: -1 },
+      { label: '" "', insert: '""', move: -1 },
+      { label: '\\n', insert: '\\n', move: 0 },
+      { label: '++', insert: '++', move: 0 },
+      { label: '+=', insert: ' += ', move: 0 },
+      { label: '<=', insert: ' <= ', move: 0 },
+      { label: '>=', insert: ' >= ', move: 0 },
+      { label: '==', insert: ' == ', move: 0 },
+      { label: '.', insert: ' . ', move: 0 }
+    ];
+
+    const PRACTICUM_CASES = {
+      A: {
+        id: 'A',
+        file: 'latihan_a_rekap_hari.php',
+        title: 'Studi Kasus A — Rekap Penjualan N Hari UMKM (for)',
+        shortTitle: 'Praktikum A (for)',
+        summary: 'Merekap omzet penjualan toko selama N hari menggunakan perulangan for, menghitung total omzet, rata-rata omzet harian, serta berapa hari yang berhasil mencapai target penjualan minimal Rp 500.000.',
+        varsInfo: [
+          { name: '$jumlahHari', role: 'Input (int)', desc: 'Banyaknya hari yang akan direkap (batas akhir loop for).' },
+          { name: '$i', role: 'Counter Loop', desc: 'Nomor hari ke-1 sampai $jumlahHari di dalam for.' },
+          { name: '$omzetHarian', role: 'Input (float)', desc: 'Nominal omzet pada hari ke-$i yang diketik di terminal.' },
+          { name: '$totalOmzet', role: 'Accumulator', desc: 'Penampung jumlah seluruh omzet (wajib diawali 0 di luar loop).' },
+          { name: '$hariTarget', role: 'Counter Kondisi', desc: 'Penghitung berapa hari yang omzetnya >= 500000 (diawali 0).' },
+          { name: '$rataRata', role: 'Output (float)', desc: 'Rata-rata omzet per hari ($totalOmzet / $jumlahHari).' }
+        ],
+        rulesHtml: `
+          <ol class="list-decimal pl-5 space-y-2 text-xs sm:text-sm leading-relaxed">
+            <li>Minta input <span class="hl-var">$jumlahHari</span> (<span class="hl-code">(int) trim(fgets(STDIN))</span>). Jika <span class="hl-code">$jumlahHari &lt;= 0</span>, tampilkan pesan error lalu <span class="hl-code">exit;</span>.</li>
+            <li>Siapkan akumulator di <strong>luar loop</strong>: <span class="hl-var">$totalOmzet</span> = <span class="hl-val">0</span> dan <span class="hl-var">$hariTarget</span> = <span class="hl-val">0</span>.</li>
+            <li>Buat perulangan <span class="hl-code">for ($i = 1; $i &lt;= $jumlahHari; $i++)</span>.</li>
+            <li>Di dalam loop, minta input <span class="hl-var">$omzetHarian</span> untuk Hari ke-<span class="hl-var">$i</span>.</li>
+            <li>Tambahkan ke total: <span class="hl-code">$totalOmzet += $omzetHarian;</span>.</li>
+            <li>Jika <span class="hl-code">$omzetHarian &gt;= 500000</span>, naikkan penghitung target: <span class="hl-code">$hariTarget++;</span>.</li>
+            <li>Setelah loop selesai, hitung <span class="hl-var">$rataRata</span> = <span class="hl-code">$totalOmzet / $jumlahHari</span>, lalu cetak laporan rapi (Total Omzet, Rata-rata Harian, dan Jumlah Hari Capai Target) memakai <span class="hl-code">number_format(..., 0, ',', '.')</span>.</li>
+          </ol>
+        `,
+        testScenario: 'Coba jalankan dengan 3 hari: Hari 1 = 400000, Hari 2 = 650000, Hari 3 = 750000. Pastikan Total = Rp 1.800.000, Rata-rata = Rp 600.000, dan Hari Capai Target = 2 hari.'
+      },
+      B: {
+        id: 'B',
+        file: 'latihan_b_kasir_kopi.php',
+        title: 'Studi Kasus B — Kasir Kedai Kopi Multi-Pelanggan (do-while + while)',
+        shortTitle: 'Praktikum B (do-while & while)',
+        summary: 'Meningkatkan program kasir UTS menjadi kasir multi-pelanggan: melayani antrean berulang (do-while tanya y/t), menolak jumlah beli <= 0 dengan minta input ulang (while, bukan exit), lalu mencetak Rekap Harian.',
+        varsInfo: [
+          { name: '$menu', role: 'Input (string)', desc: 'Pilihan menu ("kopi", "teh", atau "matcha") huruf kecil.' },
+          { name: '$jumlah', role: 'Input (int)', desc: 'Jumlah gelas; divalidasi ulang pakai while jika <= 0.' },
+          { name: '$harga', role: 'Proses (int)', desc: 'Harga satuan hasil switch-case: kopi=18000, teh=10000, matcha=22000.' },
+          { name: '$totalBayar', role: 'Proses (int)', desc: 'Total belanja pelanggan saat ini ($harga * $jumlah).' },
+          { name: '$totalOmzet', role: 'Accumulator', desc: 'Akumulasi total omzet semua pelanggan (awal 0 di luar loop).' },
+          { name: '$jumlahTransaksi', role: 'Counter', desc: 'Banyaknya pelanggan yang berhasil dilayani (awal 0, naik ++).' },
+          { name: '$lanjut', role: 'Sentinel', desc: 'Jawaban kasir "y" atau "t" untuk syarat while($lanjut == "y").' }
+        ],
+        rulesHtml: `
+          <ol class="list-decimal pl-5 space-y-2 text-xs sm:text-sm leading-relaxed">
+            <li>Awali di <strong>luar loop</strong>: <span class="hl-var">$totalOmzet</span> = <span class="hl-val">0</span> dan <span class="hl-var">$jumlahTransaksi</span> = <span class="hl-val">0</span>.</li>
+            <li>Bungkus seluruh alur layanan 1 pelanggan di dalam <span class="hl-code">do { ... } while ($lanjut == "y");</span>.</li>
+            <li>Di dalam <span class="hl-code">do</span>, minta input <span class="hl-var">$menu</span> (<span class="hl-val">"kopi"</span> / <span class="hl-val">"teh"</span> / <span class="hl-val">"matcha"</span>) dan tentukan <span class="hl-var">$harga</span> pakai <span class="hl-code">switch-case</span>: kopi = <span class="hl-val">18000</span>, teh = <span class="hl-val">10000</span>, matcha = <span class="hl-val">22000</span> (default <span class="hl-val">10000</span>).</li>
+            <li>Minta input <span class="hl-var">$jumlah</span>. <strong>Validasi pakai <span class="hl-code">while ($jumlah &lt;= 0)</span></strong>: tampilkan peringatan lalu minta input <span class="hl-var">$jumlah</span> ulang sampai lebih dari 0 (jangan pakai <span class="hl-code">exit;</span>!).</li>
+            <li>Hitung <span class="hl-var">$totalBayar</span> = <span class="hl-code">$harga * $jumlah</span>, cetak struk pelanggan, lalu perbarui <span class="hl-code">$totalOmzet += $totalBayar;</span> dan <span class="hl-code">$jumlahTransaksi++;</span>.</li>
+            <li>Tanya kasir: <em>"Layani pelanggan lagi? (y/t): "</em> ke <span class="hl-var">$lanjut</span> (<span class="hl-code">strtolower(trim(fgets(STDIN)))</span>).</li>
+            <li>Setelah kasir ketik <span class="hl-val">"t"</span> (keluar loop), cetak <strong>Laporan Rekap Harian</strong>: Total Pelanggan (<span class="hl-var">$jumlahTransaksi</span>) dan Total Omzet (<span class="hl-var">$totalOmzet</span>).</li>
+          </ol>
+        `,
+        testScenario: 'Coba layani 2 pelanggan: (1) menu "kopi", coba dulu jumlah 0 (pastikan diminta ulang!), lalu masukkan 2 → Rp 36.000, ketik "y"; (2) menu "matcha", jumlah 1 → Rp 22.000, ketik "t". Rekap akhir: 2 pelanggan, Total Omzet Rp 58.000.'
+      }
+    };
+
+    const OPEN_QUESTIONS_P9 = [
+      {
+        id: 1,
+        badge: '💬 Diskusi 1 · Memilih Loop yang Tepat',
+        q: 'Jika kamu diminta membuat fitur kasir toko yang jumlah pembelinya setiap hari tidak bisa ditebak di pagi hari, mengapa do-while atau while jauh lebih cocok dibanding for?',
+        points: 'Karena for membutuhkan batas akhir yang pasti sejak awal (misal 10 pelanggan). Di kasir nyata, jumlah pembeli bersifat dinamis—kasir cukup mengulang selama masih ada antrean (sentinel "y"/"t") lalu berhenti saat toko tutup.'
+      },
+      {
+        id: 2,
+        badge: '💬 Diskusi 2 · Validasi while vs exit;',
+        q: 'Saat UTS kemarin, jika kasir salah ketik jumlah = 0 program langsung berhenti dengan exit;. Mengapa pada sistem kasir sungguhan lebih baik memakai perulangan while untuk meminta input ulang?',
+        points: 'Jika program langsung exit;, kasir harus menjalankan ulang skrip dari awal dan data antrean/akumulator omzet yang sudah terkumpul di memori akan ikut hilang. Dengan while ($jumlah <= 0), kesalahan input cukup diulang di baris itu saja tanpa memutus sesi kasir.'
+      }
+    ];
+
+    const QUIZ_P9 = [
+      {
+        id: 1, tag: 'Anatomi for',
+        q: 'Berapa kali teks "Halo" dicetak oleh kode: for ($i = 1; $i <= 4; $i++) { echo "Halo\\n"; } ?',
+        opts: [
+          { k: 'A', t: '3 kali (karena berhenti sebelum 4)' },
+          { k: 'B', t: '4 kali (saat $i bernilai 1, 2, 3, dan 4)' }
+        ],
+        ans: 'B',
+        exp: 'Tepat! Dimulai dari 1 dengan syarat <= 4 dan kenaikan ++ menghasilkan tepat 4 iterasi.'
+      },
+      {
+        id: 2, tag: 'while vs do-while',
+        q: 'Jika $x = 10;, apa perbedaan hasil antara while ($x < 5) { echo $x; } dibandingkan do { echo $x; } while ($x < 5); ?',
+        opts: [
+          { k: 'A', t: 'while tidak mencetak apa pun (0x), sedangkan do-while tetap mencetak 10 sekali sebelum cek syarat.' },
+          { k: 'B', t: 'Keduanya sama-sama mencetak 10 sebanyak 1 kali.' }
+        ],
+        ans: 'A',
+        exp: 'Benar! while mengecek syarat di awal (Pre-Test), sedangkan do-while mengecek syarat di akhir (Post-Test).'
+      },
+      {
+        id: 3, tag: 'Akumulator',
+        q: 'Apa akibatnya jika baris $totalOmzet = 0; secara tidak sengaja diletakkan DI DALAM blok perulangan for?',
+        opts: [
+          { k: 'A', t: 'Terjadi Syntax Error karena variabel tidak boleh di-nolkan di dalam loop.' },
+          { k: 'B', t: 'Nilai $totalOmzet selalu ter-reset jadi 0 di setiap putaran, sehingga di akhir hanya tersisa nilai iterasi terakhir.' }
+        ],
+        ans: 'B',
+        exp: 'Akumulator wajib diinisialisasi 0 di LUAR (sebelum) loop agar nilainya terus terakumulasi.'
+      },
+      {
+        id: 4, tag: 'Infinite Loop',
+        q: 'Pada loop $i = 1; while ($i <= 5) { echo $i; }, baris apa yang hilang sehingga menyebabkan Infinite Loop?',
+        opts: [
+          { k: 'A', t: 'Baris pengubah counter seperti $i++; di dalam badan while.' },
+          { k: 'B', t: 'Pernyataan break; tepat di baris pertama while.' }
+        ],
+        ans: 'A',
+        exp: 'Tanpa $i++, nilai $i akan selamanya 1 sehingga syarat $i <= 5 selalu True.'
+      },
+      {
+        id: 5, tag: 'break vs continue',
+        q: 'Di dalam loop rekap 10 transaksi, kamu ingin MELEWATI transaksi bernilai 0 tanpa menghentikan transaksi berikutnya. Perintah apa yang tepat?',
+        opts: [
+          { k: 'A', t: 'break;' },
+          { k: 'B', t: 'continue;' }
+        ],
+        ans: 'B',
+        exp: 'continue; melompati sisa iterasi saat ini dan lanjut ke putaran berikutnya, sedangkan break; langsung keluar dari seluruh loop.'
+      }
+    ];
+
+    function createDefaultState() {
+      return {
+        currentSlide: 0,
+        theme: 'light',
+        identity: { nama: '', nim: '', kelas: '' },
+        theoryOpen: { s3: true, s5: true, s7: true },
+        // Animasi & Simulator State
+        animForStep: 0,
+        simInstallMonths: 6,
+        simInstallTotal: 1200000,
+        animWhileMode: 'while', // 'while' | 'dowhile'
+        animWhileStep: 0,
+        simKasirQty: 2,
+        simKasirLog: ['🟢 Kasir siap. Coba masukkan jumlah <= 0 untuk melihat validasi while!'],
+        simKasirCount: 0,
+        simKasirOmzet: 0,
+        simKasirOpen: true,
+        animAccMode: 'acc', // 'acc' | 'continue' | 'break'
+        animAccStep: 0,
+        // Klinik 3 Jebakan Loop (Saklar ON/OFF)
+        trapBugInc: true,      // true = aman ($i++ ada), false = lupa $i++ (Infinite Loop!)
+        trapBugReset: true,    // true = aman ($total=0 di luar), false = salah taruh di dalam loop
+        trapBugBound: true,    // true = aman (<= 3), false = off-by-one (< 3)
+        // Praktikum A & B
+        labAStep: 'code', // 'code' | 'run'
+        labACode: '',
+        labARun: null,    // { codeHash, timestamp, status, lines }
+        labBStep: 'code',
+        labBCode: '',
+        labBRun: null,
+        // Diskusi & Kuis
+        s13Tab: 'quiz', // 'diskusi' | 'quiz'
+        quizAns: {}
+      };
+    }
+
+    let p9State = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          identity: { ...def.identity, ...(parsed.identity || {}) },
+          theoryOpen: { ...def.theoryOpen, ...(parsed.theoryOpen || {}) },
+          quizAns: parsed.quizAns || {}
+        };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    let saveTimer = null;
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(p9State));
+        const el = document.getElementById('saveStatus');
+        if (el) {
+          el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Menyimpan...';
+          clearTimeout(saveTimer);
+          saveTimer = setTimeout(() => {
+            el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Tersimpan';
+          }, 420);
+        }
+      } catch (e) {
+        console.warn('Gagal menyimpan state:', e);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function term(key, customLabel) {
+      const item = GLOSSARY_DB[key];
+      if (!item) return customLabel || key;
+      const label = customLabel || item.title.split(' (')[0];
+      return `<span class="tech-term" onclick="showTerm('${key}')">${escapeHtml(label)}</span>`;
+    }
+
+    function formatRp(angka) {
+      return 'Rp ' + Math.round(Number(angka || 0)).toLocaleString('id-ID');
+    }
+
+    function hashCode(str) {
+      const normalized = String(str || '').replace(/\r\n/g, '\n').trim();
+      let h = 0x811c9dc5;
+      for (let i = 0; i < normalized.length; i++) {
+        h ^= normalized.charCodeAt(i);
+        h = Math.imul(h, 0x01000193);
+      }
+      return (h >>> 0).toString(16).padStart(8, '0');
+    }
+
+    function getAutoFileNames() {
+      const nimClean = String(p9State.identity.nim || '').replace(/\D/g, '') || 'NIM';
+      const namaClean = String(p9State.identity.nama || 'NamaMahasiswa')
+        .trim().replace(/[^a-zA-Z0-9\s]/g, '').replace(/\s+/g, '_') || 'NamaMahasiswa';
+      return {
+        pdfFile: `LKM09_Perulangan_PHP_${nimClean}_${namaClean}.pdf`,
+        draftFile: `DRAFT_LKM09_${nimClean}.json`
+      };
+    }
+
+    function isRunStale(runObj, codeStr) {
+      if (!runObj || !runObj.codeHash) return false;
+      return runObj.codeHash !== hashCode(codeStr);
+    }
+
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toastContainer');
+      if (!wrap) return;
+      const colors = {
+        info: 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900',
+        success: 'bg-emerald-600 text-white',
+        warn: 'bg-amber-600 text-white',
+        error: 'bg-rose-600 text-white'
+      };
+      const div = document.createElement('div');
+      div.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-lg text-center sm:text-left transition-all duration-200 ${colors[type] || colors.info}`;
+      div.textContent = msg;
+      wrap.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transform = 'translateY(8px)';
+        setTimeout(() => div.remove(), 220);
+      }, 2500);
+    }
+
+    function slideHeader(eyebrow, titleHtml, subtitleHtml, eyebrowColor) {
+      const clr = eyebrowColor || 'text-sky-600 dark:text-sky-400';
+      return `
+        <div class="space-y-1">
+          <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider ${clr}">${eyebrow}</span>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-tight">${titleHtml}</h2>
+          ${subtitleHtml ? `<p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-4xl">${subtitleHtml}</p>` : ''}
+        </div>
+      `;
+    }
+
+    function thinkFirstBox(promptHtml) {
+      return `
+        <div class="px-3.5 py-2 rounded-2xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-300/80 dark:border-amber-800 text-xs text-amber-950 dark:text-amber-200 flex items-start gap-2">
+          <span class="font-extrabold shrink-0">💭 Pikirkan Dulu:</span>
+          <span class="leading-relaxed">${promptHtml}</span>
+        </div>
+      `;
+    }
+
+    function slideTransitionNote(nextHint) {
+      return `
+        <div class="pt-3 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+          <span><strong class="text-sky-600 dark:text-sky-400">Berikutnya &rarr;</strong> ${nextHint}</span>
+          <button type="button" onclick="changeSlide(1)" class="text-sky-600 dark:text-sky-400 font-extrabold hover:underline shrink-0">Lanjut</button>
+        </div>
+      `;
+    }
+
+    function renderStepControls(stepKey, currentStep, maxStep, accentCls) {
+      let pills = '';
+      for (let i = 0; i <= maxStep; i++) {
+        const isCur = i === currentStep;
+        const isPast = i < currentStep;
+        const pillCls = isCur
+          ? (accentCls + ' text-white shadow-sm')
+          : (isPast ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800' : 'bg-white dark:bg-slate-900 text-slate-400 border-slate-200 dark:border-slate-700');
+        pills += `<button type="button" onclick="setAnimStep('${stepKey}', ${i})" class="px-2 py-1 rounded-lg border text-[11px] font-mono font-extrabold transition ${pillCls}">${i === 0 ? 'Awal' : i}</button>`;
+      }
+      const nextLabel = currentStep < maxStep
+        ? `▶ Tahap ${currentStep + 1}/${maxStep} (Spasi)`
+        : '🔄 Ulangi (Spasi)';
+      const nextVal = currentStep < maxStep ? currentStep + 1 : 0;
+
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-2xl bg-slate-100/90 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <div class="flex flex-wrap items-center gap-1">${pills}</div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" ${currentStep === 0 ? 'disabled' : ''} onclick="setAnimStep('${stepKey}', ${Math.max(0, currentStep - 1)})" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-200 disabled:opacity-40 transition">
+              <i class="fa-solid fa-backward-step mr-1"></i>Mundur
+            </button>
+            <button type="button" onclick="setAnimStep('${stepKey}', ${nextVal})" class="px-3 py-1.5 rounded-xl ${accentCls} hover:opacity-95 text-white text-xs font-extrabold shadow-sm transition">
+              ${nextLabel}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNarratorBox(stepNum, maxStep, title, explanation, borderColorCls) {
+      const isInit = stepNum === 0;
+      const boxBg = isInit ? 'bg-amber-50/90 dark:bg-amber-950/40 border-amber-500' : ('bg-white dark:bg-slate-900 ' + borderColorCls);
+      const labelTxt = isInit ? '💭 Pikirkan Dulu Sebelum Menjalankan' : '📢 Yang Sedang Terjadi di Tahap Ini';
+      const labelClr = isInit ? 'text-amber-800 dark:text-amber-300' : 'text-slate-500 dark:text-slate-400';
+      return `
+        <div class="p-3.5 rounded-2xl border-l-4 ${boxBg} shadow-sm space-y-1 pop-in">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-[10.5px] font-extrabold uppercase tracking-wider ${labelClr}">${labelTxt}</span>
+            <span class="font-mono text-[10.5px] font-extrabold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${isInit ? 'AWAL (0/' + maxStep + ')' : 'TAHAP ' + stepNum + ' / ' + maxStep}</span>
+          </div>
+          <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">${title}</div>
+          <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${explanation}</p>
+        </div>
+      `;
+    }
+
+    function renderCollapsibleTheory(key, labelText, innerHtml) {
+      const isOpen = !!p9State.theoryOpen[key];
+      return `
+        <div class="space-y-1.5">
+          <button type="button" onclick="toggleTheoryBox('${key}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-[11px] font-extrabold text-slate-700 dark:text-slate-200 transition">
+            <i class="fa-solid ${isOpen ? 'fa-chevron-down' : 'fa-chevron-right'} text-[10px] text-sky-600 dark:text-sky-400"></i>
+            <span>📖 ${escapeHtml(labelText)}</span>
+            <span class="text-[10px] font-semibold text-slate-400">(${isOpen ? 'Lipat' : 'Buka'})</span>
+          </button>
+          ${isOpen ? innerHtml : ''}
+        </div>
+      `;
+    }
+
+    function openTaskSheetModal(caseKey) {
+      const c = PRACTICUM_CASES[caseKey];
+      if (!c) return;
+      const modal = document.getElementById('taskSheetModal');
+      document.getElementById('taskSheetTitle').textContent = c.title;
+      document.getElementById('taskSheetBody').innerHTML = `
+        <div class="space-y-2.5">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-400">Aturan Praktikum</div>
+          ${c.rulesHtml}
+          <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-900 dark:text-emerald-200">
+            <strong>🎯 Target Uji Coba:</strong> ${escapeHtml(c.testScenario)}
+          </div>
+        </div>
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">Daftar Variabel (${c.varsInfo.length})</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse min-w-[400px]">
+              <thead><tr class="bg-slate-100 dark:bg-slate-800 text-left"><th class="p-2 border border-slate-200 dark:border-slate-700">Variabel</th><th class="p-2 border border-slate-200 dark:border-slate-700">Peran</th><th class="p-2 border border-slate-200 dark:border-slate-700">Fungsi</th></tr></thead>
+              <tbody>
+                ${c.varsInfo.map(v => `
+                  <tr>
+                    <td class="p-2 border border-slate-200 dark:border-slate-700"><span class="hl-var">${escapeHtml(v.name)}</span></td>
+                    <td class="p-2 border border-slate-200 dark:border-slate-700 font-semibold">${escapeHtml(v.role)}</td>
+                    <td class="p-2 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">${escapeHtml(v.desc)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTaskSheetModal() {
+      const m = document.getElementById('taskSheetModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function exportDraftJson() {
+      const fn = getAutoFileNames().draftFile;
+      const blob = new Blob([JSON.stringify(p9State, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = fn;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Draft LKM 09 disimpan', 'success');
+    }
+
+    function importDraftJson(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (!parsed || typeof parsed !== 'object' || !parsed.identity) throw new Error('File draft tidak valid.');
+          const def = createDefaultState();
+          p9State = {
+            ...def, ...parsed,
+            identity: { ...def.identity, ...(parsed.identity || {}) },
+            theoryOpen: { ...def.theoryOpen, ...(parsed.theoryOpen || {}) },
+            quizAns: parsed.quizAns || {}
+          };
+          saveState();
+          applyTheme();
+          toggleSlideDrawer(false);
+          renderCurrentSlide();
+          showToast('Draft LKM 09 berhasil dimuat!', 'success');
+        } catch (err) {
+          showToast('Gagal memuat draft: ' + err.message, 'error');
+        }
+        ev.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmResetAll() {
+      if (!confirm('Yakin ingin menghapus seluruh progres, jawaban kuis, dan kode Praktikum A & B?')) return;
+      stopAllCli();
+      clearAllTimers();
+      localStorage.removeItem(STORAGE_KEY);
+      const keepTheme = p9State.theme;
+      p9State = createDefaultState();
+      p9State.theme = keepTheme;
+      saveState();
+      toggleSlideDrawer(false);
+      renderCurrentSlide();
+      showToast('Data Pertemuan 9 direset', 'info');
+    }
+
+    // ================= AKHIR BAGIAN 1/3 =================
+    // =========================================================================
+    // BAGIAN 2A: MESIN INTERPRETER PHP 8.2 CLI (MENDUKUNG FOR, WHILE, DO-WHILE)
+    // =========================================================================
+    let activeTimers = [];
+
+    function clearAllTimers() {
+      for (let i = 0; i < activeTimers.length; i++) {
+        clearTimeout(activeTimers[i]);
+        clearInterval(activeTimers[i]);
+      }
+      activeTimers = [];
+    }
+
+    function tokenizePhp(src, filename = 'script.php') {
+      let code = String(src || '').trim();
+      if (!code) throw new Error(`Could not execute empty script: ${filename}`);
+      const openIdx = code.indexOf('<?php');
+      if (openIdx === -1) throw new Error(`PHP Parse error:  syntax error, missing opening tag "<?php" in ${filename} on line 1`);
+      const prefixLines = code.slice(0, openIdx).split('\n').length;
+      code = code.slice(openIdx + 5);
+      const closeIdx = code.lastIndexOf('?>');
+      if (closeIdx !== -1) code = code.slice(0, closeIdx);
+
+      const tokens = [];
+      let i = 0;
+      let line = prefixLines;
+      while (i < code.length) {
+        const ch = code[i];
+        if (ch === '\n') { line++; i++; continue; }
+        if (/\s/.test(ch)) { i++; continue; }
+        if (ch === '/' && code[i + 1] === '/') { while (i < code.length && code[i] !== '\n') i++; continue; }
+        if (ch === '#') { while (i < code.length && code[i] !== '\n') i++; continue; }
+        if (ch === '/' && code[i + 1] === '*') {
+          i += 2;
+          while (i < code.length && !(code[i] === '*' && code[i + 1] === '/')) {
+            if (code[i] === '\n') line++;
+            i++;
+          }
+          i += 2;
+          continue;
+        }
+        if (ch === '"' || ch === "'") {
+          const q = ch;
+          const startLine = line;
+          i++;
+          let raw = '';
+          while (i < code.length && code[i] !== q) {
+            if (code[i] === '\\' && i + 1 < code.length) {
+              const nxt = code[i + 1];
+              if (q === '"') {
+                if (nxt === 'n') raw += '\n';
+                else if (nxt === 't') raw += '\t';
+                else if (nxt === 'r') raw += '\r';
+                else raw += nxt;
+              } else {
+                raw += (nxt === "'" || nxt === '\\') ? nxt : ('\\' + nxt);
+              }
+              i += 2;
+            } else {
+              if (code[i] === '\n') line++;
+              raw += code[i++];
+            }
+          }
+          if (i >= code.length) throw new Error(`PHP Parse error:  syntax error, unclosed string literal in ${filename} on line ${startLine}`);
+          i++;
+          tokens.push({ type: q === '"' ? 'dstr' : 'sstr', val: raw, line: startLine });
+          continue;
+        }
+        if (ch === '$') {
+          i++;
+          let name = '';
+          while (i < code.length && /[a-zA-Z0-9_]/.test(code[i])) name += code[i++];
+          if (!name) throw new Error(`PHP Parse error:  syntax error, unexpected token "$" in ${filename} on line ${line}`);
+          tokens.push({ type: 'var', val: '$' + name, line });
+          continue;
+        }
+        if (/[0-9]/.test(ch)) {
+          let num = '';
+          while (i < code.length && /[0-9.]/.test(code[i])) num += code[i++];
+          tokens.push({ type: 'num', val: Number(num), line });
+          continue;
+        }
+        const three = code.slice(i, i + 3);
+        if (['===', '!=='].includes(three)) { tokens.push({ type: 'op', val: three, line }); i += 3; continue; }
+        const two = code.slice(i, i + 2);
+        if (['==', '!=', '<>', '>=', '<=', '&&', '||', '++', '--', '+=', '-=', '*=', '/=', '.='].includes(two)) {
+          tokens.push({ type: 'op', val: two, line }); i += 2; continue;
+        }
+        if ('+-*/%.=<>!?:;,(){}[]'.includes(ch)) { tokens.push({ type: 'op', val: ch, line }); i++; continue; }
+        if (/[a-zA-Z_]/.test(ch)) {
+          let id = '';
+          while (i < code.length && /[a-zA-Z0-9_]/.test(code[i])) id += code[i++];
+          tokens.push({ type: 'id', val: id, line });
+          continue;
+        }
+        throw new Error(`PHP Parse error:  syntax error, unexpected character "${ch}" in ${filename} on line ${line}`);
+      }
+      return tokens;
+    }
+
+    function parsePhp(tokens, filename = 'script.php') {
+      let idx = 0;
+      const peek = (off = 0) => tokens[idx + off];
+      const next = () => tokens[idx++];
+      const prevLine = () => (idx > 0 && tokens[idx - 1]) ? tokens[idx - 1].line : 1;
+      const isOp = (v, off = 0) => peek(off) && peek(off).type === 'op' && peek(off).val === v;
+      const isKw = (v, off = 0) => peek(off) && peek(off).type === 'id' && peek(off).val.toLowerCase() === v;
+
+      function expectOp(v) {
+        const t = peek();
+        if (!t || t.type !== 'op' || t.val !== v) {
+          const foundTok = t ? `unexpected token "${t.val}"` : 'unexpected end of file';
+          const ln = t ? t.line : prevLine();
+          throw new Error(`PHP Parse error:  syntax error, ${foundTok}, expecting "${v}" in ${filename} on line ${ln}`);
+        }
+        return next();
+      }
+
+      function parseBlockOrStmt() {
+        if (isOp('{')) {
+          next();
+          const stmts = [];
+          while (peek() && !isOp('}')) stmts.push(parseStmt());
+          expectOp('}');
+          return { kind: 'block', stmts };
+        }
+        return parseStmt();
+      }
+
+      function parseStmt() {
+        if (isOp(';')) { next(); return { kind: 'empty' }; }
+        if (isKw('echo') || isKw('print')) {
+          next();
+          const args = [parseExpr()];
+          while (isOp(',')) { next(); args.push(parseExpr()); }
+          expectOp(';');
+          return { kind: 'echo', args };
+        }
+        if (isKw('exit') || isKw('die')) {
+          next();
+          let msg = null;
+          if (isOp('(')) {
+            next();
+            if (!isOp(')')) msg = parseExpr();
+            expectOp(')');
+          }
+          expectOp(';');
+          return { kind: 'exit', msg };
+        }
+        if (isKw('break')) { next(); expectOp(';'); return { kind: 'break' }; }
+        if (isKw('continue')) { next(); expectOp(';'); return { kind: 'continue' }; }
+        if (isKw('if')) {
+          next(); expectOp('('); const test = parseExpr(); expectOp(')');
+          const cons = parseBlockOrStmt();
+          const branches = [{ test, body: cons }];
+          let alt = null;
+          while (isKw('elseif') || (isKw('else') && isKw('if', 1))) {
+            if (isKw('elseif')) next(); else { next(); next(); }
+            expectOp('('); const t2 = parseExpr(); expectOp(')');
+            branches.push({ test: t2, body: parseBlockOrStmt() });
+          }
+          if (isKw('else')) { next(); alt = parseBlockOrStmt(); }
+          return { kind: 'if', branches, alt };
+        }
+        if (isKw('switch')) {
+          next(); expectOp('('); const disc = parseExpr(); expectOp(')'); expectOp('{');
+          const cases = [];
+          while (peek() && !isOp('}')) {
+            if (isKw('case')) {
+              next(); const test = parseExpr(); expectOp(':');
+              const stmts = [];
+              while (peek() && !isOp('}') && !isKw('case') && !isKw('default')) stmts.push(parseStmt());
+              cases.push({ isDefault: false, test, stmts });
+            } else if (isKw('default')) {
+              next(); expectOp(':');
+              const stmts = [];
+              while (peek() && !isOp('}') && !isKw('case') && !isKw('default')) stmts.push(parseStmt());
+              cases.push({ isDefault: true, stmts });
+            } else {
+              throw new Error(`PHP Parse error:  syntax error, unexpected token "${peek().val}", expecting "case" or "default" in ${filename} on line ${peek().line}`);
+            }
+          }
+          expectOp('}');
+          return { kind: 'switch', disc, cases };
+        }
+        if (isKw('while')) {
+          next(); expectOp('('); const test = parseExpr(); expectOp(')');
+          return { kind: 'while', test, body: parseBlockOrStmt() };
+        }
+        if (isKw('do')) {
+          next(); const body = parseBlockOrStmt();
+          if (!isKw('while')) throw new Error(`PHP Parse error:  syntax error, unexpected token "${peek() ? peek().val : 'EOF'}", expecting "while" in ${filename} on line ${prevLine()}`);
+          next(); expectOp('('); const test = parseExpr(); expectOp(')'); expectOp(';');
+          return { kind: 'do', test, body };
+        }
+        if (isKw('for')) {
+          next(); expectOp('(');
+          const init = isOp(';') ? null : parseExpr(); expectOp(';');
+          const test = isOp(';') ? null : parseExpr(); expectOp(';');
+          const update = isOp(')') ? null : parseExpr(); expectOp(')');
+          return { kind: 'for', init, test, update, body: parseBlockOrStmt() };
+        }
+        const expr = parseExpr();
+        expectOp(';');
+        return { kind: 'expr', expr };
+      }
+
+      function parseExpr() { return parseAssign(); }
+      function parseAssign() {
+        const left = parseTernary();
+        if (peek() && peek().type === 'op' && ['=', '+=', '-=', '*=', '/=', '.='].includes(peek().val)) {
+          const opTok = next();
+          const right = parseAssign();
+          if (left.kind !== 'var') throw new Error(`PHP Parse error:  syntax error, unexpected token "${opTok.val}" in ${filename} on line ${opTok.line}`);
+          return { kind: 'assign', op: opTok.val, name: left.name, right, line: opTok.line };
+        }
+        return left;
+      }
+      function parseTernary() {
+        const cond = parseOr();
+        if (isOp('?')) {
+          next(); const tVal = parseExpr(); expectOp(':'); const fVal = parseTernary();
+          return { kind: 'ternary', cond, tVal, fVal };
+        }
+        return cond;
+      }
+      function parseOr() {
+        let left = parseAnd();
+        while ((peek() && peek().type === 'op' && peek().val === '||') || isKw('or')) {
+          const t = next(); left = { kind: 'bin', op: '||', left, right: parseAnd(), line: t.line };
+        }
+        return left;
+      }
+      function parseAnd() {
+        let left = parseEq();
+        while ((peek() && peek().type === 'op' && peek().val === '&&') || isKw('and')) {
+          const t = next(); left = { kind: 'bin', op: '&&', left, right: parseEq(), line: t.line };
+        }
+        return left;
+      }
+      function parseEq() {
+        let left = parseRel();
+        while (peek() && peek().type === 'op' && ['==', '===', '!=', '!==', '<>'].includes(peek().val)) {
+          const t = next(); left = { kind: 'bin', op: t.val, left, right: parseRel(), line: t.line };
+        }
+        return left;
+      }
+      function parseRel() {
+        let left = parseAdd();
+        while (peek() && peek().type === 'op' && ['>', '<', '>=', '<='].includes(peek().val)) {
+          const t = next(); left = { kind: 'bin', op: t.val, left, right: parseAdd(), line: t.line };
+        }
+        return left;
+      }
+      function parseAdd() {
+        let left = parseMul();
+        while (peek() && peek().type === 'op' && ['+', '-', '.'].includes(peek().val)) {
+          const t = next(); left = { kind: 'bin', op: t.val, left, right: parseMul(), line: t.line };
+        }
+        return left;
+      }
+      function parseMul() {
+        let left = parseUnary();
+        while (peek() && peek().type === 'op' && ['*', '/', '%'].includes(peek().val)) {
+          const t = next(); left = { kind: 'bin', op: t.val, left, right: parseUnary(), line: t.line };
+        }
+        return left;
+      }
+      function parseUnary() {
+        if (isOp('(') && peek(1) && peek(1).type === 'id' && isOp(')', 2)) {
+          const castName = peek(1).val.toLowerCase();
+          if (['int', 'integer', 'float', 'double', 'string', 'bool', 'boolean'].includes(castName)) {
+            const t = next(); next(); next();
+            return { kind: 'cast', cast: castName, arg: parseUnary(), line: t.line };
+          }
+        }
+        if (peek() && peek().type === 'op' && ['!', '-', '+', '++', '--'].includes(peek().val)) {
+          const t = next(); return { kind: 'unary', op: t.val, arg: parseUnary(), line: t.line };
+        }
+        return parsePostfix();
+      }
+      function parsePostfix() {
+        let node = parsePrimary();
+        if (peek() && peek().type === 'op' && (peek().val === '++' || peek().val === '--')) {
+          const t = next(); node = { kind: 'post', op: t.val, arg: node, line: t.line };
+        }
+        return node;
+      }
+      function parsePrimary() {
+        const t = peek();
+        if (!t) throw new Error(`PHP Parse error:  syntax error, unexpected end of file in ${filename} on line ${prevLine()}`);
+        if (t.type === 'num') { next(); return { kind: 'lit', val: t.val, line: t.line }; }
+        if (t.type === 'sstr') { next(); return { kind: 'lit', val: t.val, line: t.line }; }
+        if (t.type === 'dstr') { next(); return { kind: 'dstr', val: t.val, line: t.line }; }
+        if (t.type === 'var') { next(); return { kind: 'var', name: t.val, line: t.line }; }
+        if (t.type === 'id') {
+          next();
+          const low = t.val.toLowerCase();
+          if (low === 'true') return { kind: 'lit', val: true, line: t.line };
+          if (low === 'false') return { kind: 'lit', val: false, line: t.line };
+          if (low === 'null') return { kind: 'lit', val: null, line: t.line };
+          if (t.val === 'PHP_EOL') return { kind: 'lit', val: '\n', line: t.line };
+          if (t.val === 'STDIN') return { kind: 'lit', val: '__STDIN__', line: t.line };
+          if (isOp('(')) {
+            next();
+            const args = [];
+            if (!isOp(')')) {
+              args.push(parseExpr());
+              while (isOp(',')) { next(); args.push(parseExpr()); }
+            }
+            expectOp(')');
+            return { kind: 'call', fn: low, args, line: t.line };
+          }
+          return { kind: 'lit', val: t.val, line: t.line };
+        }
+        if (isOp('(')) { next(); const e = parseExpr(); expectOp(')'); return e; }
+        throw new Error(`PHP Parse error:  syntax error, unexpected token "${t.val}" in ${filename} on line ${t.line}`);
+      }
+
+      const program = [];
+      while (peek()) program.push(parseStmt());
+      return program;
+    }
+
+    function phpFormatNumber(num, dec = 0, decSep = '.', thouSep = ',') {
+      const n = Number(num) || 0;
+      const fixed = n.toFixed(Math.max(0, Math.trunc(dec)));
+      const parts = fixed.split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, thouSep);
+      return parts.length > 1 ? parts[0] + decSep + parts[1] : parts[0];
+    }
+
+    function phpFormatSprintf(fmt, args) {
+      let i = 0;
+      return String(fmt).replace(/%([0-9.]*)([dfs%])/g, (m, spec, type) => {
+        if (type === '%') return '%';
+        const v = args[i++];
+        if (type === 'd') return String(Math.trunc(Number(v) || 0));
+        if (type === 'f') {
+          const p = spec.includes('.') ? parseInt(spec.split('.')[1], 10) : 6;
+          return (Number(v) || 0).toFixed(isNaN(p) ? 6 : p);
+        }
+        return String(v == null ? '' : v);
+      });
+    }
+
+    async function executePhpAst(stmts, io, filename = 'script.php', maxOps = 12000) {
+      const env = {};
+      let ops = 0;
+
+      function checkLoopLimit() {
+        if (io.isAborted()) throw new Error('__ABORT__');
+        ops++;
+        if (ops > maxOps) {
+          throw new Error(`PHP Fatal error:  Maximum execution time exceeded (Infinite Loop detected!) in ${filename}`);
+        }
+      }
+
+      function interpolateDoubleString(raw, line) {
+        return raw.replace(/\{\$([a-zA-Z_][a-zA-Z0-9_]*)\}|\$([a-zA-Z_][a-zA-Z0-9_]*)/g, (m, g1, g2) => {
+          const nm = '$' + (g1 || g2);
+          if (!(nm in env)) {
+            io.writeWarn(`PHP Warning:  Undefined variable ${nm} in ${filename} on line ${line || '?'}`);
+            return '';
+          }
+          return String(env[nm]);
+        });
+      }
+
+      async function evalExpr(node) {
+        checkLoopLimit();
+        switch (node.kind) {
+          case 'lit': return node.val;
+          case 'dstr': return interpolateDoubleString(node.val, node.line);
+          case 'var':
+            if (!(node.name in env)) {
+              io.writeWarn(`PHP Warning:  Undefined variable ${node.name} in ${filename} on line ${node.line || '?'}`);
+              return null;
+            }
+            return env[node.name];
+          case 'assign': {
+            const r = await evalExpr(node.right);
+            if (node.op === '=') env[node.name] = r;
+            else if (node.op === '+=') env[node.name] = Number(env[node.name] || 0) + Number(r);
+            else if (node.op === '-=') env[node.name] = Number(env[node.name] || 0) - Number(r);
+            else if (node.op === '*=') env[node.name] = Number(env[node.name] || 0) * Number(r);
+            else if (node.op === '/=') env[node.name] = Number(env[node.name] || 0) / Number(r);
+            else if (node.op === '.=') env[node.name] = String(env[node.name] || '') + String(r);
+            return env[node.name];
+          }
+          case 'cast': {
+            const v = await evalExpr(node.arg);
+            if (node.cast === 'int' || node.cast === 'integer') return parseInt(v, 10) || 0;
+            if (node.cast === 'float' || node.cast === 'double') return parseFloat(v) || 0;
+            if (node.cast === 'string') return String(v == null ? '' : v);
+            if (node.cast === 'bool' || node.cast === 'boolean') return Boolean(v);
+            return v;
+          }
+          case 'unary': {
+            if (node.op === '++' || node.op === '--') {
+              if (node.arg.kind !== 'var') throw new Error(`PHP Parse error:  syntax error, unexpected token "${node.op}" in ${filename} on line ${node.line || '?'}`);
+              env[node.arg.name] = Number(env[node.arg.name] || 0) + (node.op === '++' ? 1 : -1);
+              return env[node.arg.name];
+            }
+            const v = await evalExpr(node.arg);
+            if (node.op === '!') return !Boolean(v);
+            if (node.op === '-') return -Number(v);
+            if (node.op === '+') return +Number(v);
+            return v;
+          }
+          case 'post': {
+            if (node.arg.kind !== 'var') throw new Error(`PHP Parse error:  syntax error, unexpected token "${node.op}" in ${filename} on line ${node.line || '?'}`);
+            const old = Number(env[node.arg.name] || 0);
+            env[node.arg.name] = old + (node.op === '++' ? 1 : -1);
+            return old;
+          }
+          case 'ternary':
+            return Boolean(await evalExpr(node.cond)) ? await evalExpr(node.tVal) : await evalExpr(node.fVal);
+          case 'bin': {
+            if (node.op === '&&') return Boolean(await evalExpr(node.left)) && Boolean(await evalExpr(node.right));
+            if (node.op === '||') return Boolean(await evalExpr(node.left)) || Boolean(await evalExpr(node.right));
+            const l = await evalExpr(node.left);
+            const r = await evalExpr(node.right);
+            switch (node.op) {
+              case '.': return String(l == null ? '' : l) + String(r == null ? '' : r);
+              case '+': return Number(l) + Number(r);
+              case '-': return Number(l) - Number(r);
+              case '*': return Number(l) * Number(r);
+              case '/':
+                if (Number(r) === 0) throw new Error(`PHP Fatal error:  Uncaught DivisionByZeroError: Division by zero in ${filename} on line ${node.line || '?'}`);
+                return Number(l) / Number(r);
+              case '%':
+                if (Number(r) === 0) throw new Error(`PHP Fatal error:  Uncaught DivisionByZeroError: Modulo by zero in ${filename} on line ${node.line || '?'}`);
+                return Number(l) % Number(r);
+              case '==': return l == r;
+              case '===': return l === r;
+              case '!=': case '<>': return l != r;
+              case '!==': return l !== r;
+              case '>': return Number(l) > Number(r);
+              case '<': return Number(l) < Number(r);
+              case '>=': return Number(l) >= Number(r);
+              case '<=': return Number(l) <= Number(r);
+              default: return null;
+            }
+          }
+          case 'call': {
+            if (node.fn === 'isset') {
+              const a0 = node.args[0];
+              if (!a0) return false;
+              if (a0.kind === 'var') return (a0.name in env) && env[a0.name] !== null && env[a0.name] !== undefined;
+              const v = await evalExpr(a0);
+              return v !== null && v !== undefined;
+            }
+            if (node.fn === 'empty') {
+              const a0 = node.args[0];
+              if (!a0) return true;
+              if (a0.kind === 'var' && !(a0.name in env)) return true;
+              const v = await evalExpr(a0);
+              return !v || v === '0';
+            }
+
+            const args = [];
+            for (const a of node.args) args.push(await evalExpr(a));
+            switch (node.fn) {
+              case 'fgets': {
+                const line = await io.requestStdin('');
+                if (line === null) throw new Error('__ABORT__');
+                return line;
+              }
+              case 'readline': {
+                const line = await io.requestStdin(args[0] || '');
+                if (line === null) throw new Error('__ABORT__');
+                return line.replace(/\n$/, '');
+              }
+              case 'trim': return String(args[0] == null ? '' : args[0]).trim();
+              case 'ltrim': return String(args[0] == null ? '' : args[0]).trimStart();
+              case 'rtrim': return String(args[0] == null ? '' : args[0]).trimEnd();
+              case 'strtolower': return String(args[0] == null ? '' : args[0]).toLowerCase();
+              case 'strtoupper': return String(args[0] == null ? '' : args[0]).toUpperCase();
+              case 'ucfirst': { const s = String(args[0] ?? ''); return s ? s[0].toUpperCase() + s.slice(1) : ''; }
+              case 'ucwords': return String(args[0] ?? '').replace(/\b\w/g, c => c.toUpperCase());
+              case 'str_replace': return String(args[2] ?? '').split(String(args[0] ?? '')).join(String(args[1] ?? ''));
+              case 'substr': {
+                const s = String(args[0] ?? '');
+                const st = Number(args[1]) || 0;
+                const startIdx = st < 0 ? Math.max(0, s.length + st) : st;
+                return args[2] != null ? s.slice(startIdx, startIdx + Number(args[2])) : s.slice(startIdx);
+              }
+              case 'intval': return parseInt(args[0], 10) || 0;
+              case 'floatval': return parseFloat(args[0]) || 0;
+              case 'number_format': return phpFormatNumber(args[0], args[1] ?? 0, args[2] ?? '.', args[3] ?? ',');
+              case 'round': return args[1] != null ? Number((Number(args[0]) || 0).toFixed(args[1])) : Math.round(Number(args[0]) || 0);
+              case 'floor': return Math.floor(Number(args[0]) || 0);
+              case 'ceil': return Math.ceil(Number(args[0]) || 0);
+              case 'abs': return Math.abs(Number(args[0]) || 0);
+              case 'strlen': return String(args[0] ?? '').length;
+              case 'str_repeat': return String(args[0] || '').repeat(Math.max(0, Math.min(200, Number(args[1]) || 0)));
+              case 'is_numeric': return args[0] !== '' && args[0] !== null && !isNaN(Number(args[0]));
+              case 'sprintf': return phpFormatSprintf(args[0], args.slice(1));
+              case 'printf': { const out = phpFormatSprintf(args[0], args.slice(1)); io.writeOut(out); return out.length; }
+              default: throw new Error(`PHP Fatal error:  Uncaught Error: Call to undefined function ${node.fn}() in ${filename} on line ${node.line || '?'}`);
+            }
+          }
+          default: return null;
+        }
+      }
+
+      async function execStmt(stmt) {
+        checkLoopLimit();
+        switch (stmt.kind) {
+          case 'empty': return null;
+          case 'block':
+            for (const s of stmt.stmts) { const sig = await execStmt(s); if (sig) return sig; }
+            return null;
+          case 'echo':
+            for (const a of stmt.args) { const v = await evalExpr(a); io.writeOut(v == null ? '' : String(v)); }
+            return null;
+          case 'expr': await evalExpr(stmt.expr); return null;
+          case 'exit':
+            if (stmt.msg) { const v = await evalExpr(stmt.msg); if (v != null) io.writeOut(String(v)); }
+            return 'EXIT';
+          case 'break': return 'BREAK';
+          case 'continue': return 'CONTINUE';
+          case 'if':
+            for (const br of stmt.branches) { if (Boolean(await evalExpr(br.test))) return await execStmt(br.body); }
+            if (stmt.alt) return await execStmt(stmt.alt);
+            return null;
+          case 'switch': {
+            const dVal = await evalExpr(stmt.disc);
+            let matched = false;
+            let defaultIdx = -1;
+            for (let c = 0; c < stmt.cases.length; c++) {
+              const cs = stmt.cases[c];
+              if (cs.isDefault) { defaultIdx = c; if (!matched) continue; }
+              else if (!matched) { const tVal = await evalExpr(cs.test); if (dVal == tVal) matched = true; }
+              if (matched) {
+                for (const s of cs.stmts) {
+                  const sig = await execStmt(s);
+                  if (sig === 'BREAK') return null;
+                  if (sig) return sig;
+                }
+              }
+            }
+            if (!matched && defaultIdx !== -1) {
+              for (let c = defaultIdx; c < stmt.cases.length; c++) {
+                for (const s of stmt.cases[c].stmts) {
+                  const sig = await execStmt(s);
+                  if (sig === 'BREAK') return null;
+                  if (sig) return sig;
+                }
+              }
+            }
+            return null;
+          }
+          case 'while':
+            while (Boolean(await evalExpr(stmt.test))) {
+              const sig = await execStmt(stmt.body);
+              if (sig === 'BREAK') break;
+              if (sig === 'EXIT') return 'EXIT';
+            }
+            return null;
+          case 'do':
+            do {
+              const sig = await execStmt(stmt.body);
+              if (sig === 'BREAK') break;
+              if (sig === 'EXIT') return 'EXIT';
+            } while (Boolean(await evalExpr(stmt.test)));
+            return null;
+          case 'for':
+            if (stmt.init) await evalExpr(stmt.init);
+            while (!stmt.test || Boolean(await evalExpr(stmt.test))) {
+              const sig = await execStmt(stmt.body);
+              if (sig === 'BREAK') break;
+              if (sig === 'EXIT') return 'EXIT';
+              if (stmt.update) await evalExpr(stmt.update);
+            }
+            return null;
+          default: return null;
+        }
+      }
+
+      for (const s of stmts) {
+        const sig = await execStmt(s);
+        if (sig === 'EXIT') break;
+      }
+    }
+
+    // =========================================================================
+    // BAGIAN 2B: TERMINAL CLI MULTIGUNA (KLINIK JEBAKAN, PRAKTIKUM A & B)
+    // =========================================================================
+    function createCliState() {
+      return { status: 'idle', lines: [], currentLineBuf: '', pendingInputResolve: null, abortFlag: false };
+    }
+
+    const cliMap = {
+      trap: createCliState(),
+      A: createCliState(),
+      B: createCliState()
+    };
+
+    function stopCli(key) {
+      const cli = cliMap[key];
+      if (!cli) return;
+      cli.abortFlag = true;
+      if (cli.pendingInputResolve) {
+        cli.pendingInputResolve(null);
+        cli.pendingInputResolve = null;
+      }
+      cli.status = 'idle';
+      renderCliBox(key);
+    }
+
+    function stopAllCli() {
+      stopCli('trap');
+      stopCli('A');
+      stopCli('B');
+    }
+
+    function cliWriteOut(key, text) {
+      const cli = cliMap[key];
+      const parts = String(text).split('\n');
+      for (let i = 0; i < parts.length; i++) {
+        cli.currentLineBuf += parts[i];
+        if (i < parts.length - 1) {
+          cli.lines.push({ kind: 'out', text: cli.currentLineBuf });
+          cli.currentLineBuf = '';
+        }
+      }
+      // Batasi panjang output jika infinite loop mencetak ribuan baris
+      if (cli.lines.length > 60) {
+        cli.lines = cli.lines.slice(0, 12).concat([{ kind: 'warn', text: '... (output berulang terlalu banyak, dipotong otomatis) ...' }]);
+      }
+      renderCliBox(key);
+    }
+
+    function cliWriteWarn(key, text) {
+      const cli = cliMap[key];
+      if (cli.currentLineBuf) {
+        cli.lines.push({ kind: 'out', text: cli.currentLineBuf });
+        cli.currentLineBuf = '';
+      }
+      cli.lines.push({ kind: 'warn', text });
+      renderCliBox(key);
+    }
+
+    function cliRequestStdin(key, promptOpt) {
+      const cli = cliMap[key];
+      if (promptOpt) cliWriteOut(key, promptOpt);
+      cli.status = 'waiting_input';
+      renderCliBox(key);
+      return new Promise((resolve) => {
+        cli.pendingInputResolve = resolve;
+      });
+    }
+
+    function handleCliInlineKey(ev, key, el) {
+      if (ev.key !== 'Enter') return;
+      ev.preventDefault();
+      submitCliInline(key, el);
+    }
+
+    function submitCliInline(key, el) {
+      const cli = cliMap[key];
+      const inp = el || document.getElementById('cliInline_' + key);
+      if (!cli || !inp || cli.status !== 'waiting_input' || !cli.pendingInputResolve) return;
+      const typed = inp.value;
+      const prefix = cli.currentLineBuf;
+      cli.currentLineBuf = '';
+      cli.lines.push({ kind: 'prompt_in', prompt: prefix, typed });
+      const res = cli.pendingInputResolve;
+      cli.pendingInputResolve = null;
+      cli.status = 'running';
+      renderCliBox(key);
+      res(typed + '\n');
+    }
+
+    function handleCliShellKey(ev, key, el) {
+      if (ev.key !== 'Enter') return;
+      ev.preventDefault();
+      const cmd = el.value.trim();
+      el.value = '';
+      if (!cmd) return;
+      const cli = cliMap[key];
+      if (cmd === 'clear' || cmd === 'cls') {
+        cli.lines = []; cli.currentLineBuf = ''; renderCliBox(key); return;
+      }
+      if (cmd === 'php -v') {
+        cli.lines.push({ kind: 'cmd', text: cmd });
+        cli.lines.push({ kind: 'out', text: 'PHP 8.2.12 (cli) (NTS)' });
+        renderCliBox(key);
+        return;
+      }
+      if (cmd === 'run' || cmd.startsWith('php ')) {
+        if (key === 'trap') runTrapPhp();
+        else runLabPhp(key, cmd);
+        return;
+      }
+      cli.lines.push({ kind: 'cmd', text: cmd });
+      cli.lines.push({ kind: 'err', text: `bash: ${cmd.split(' ')[0]}: command not found` });
+      renderCliBox(key);
+    }
+
+    function renderCliBox(key) {
+      const box = document.getElementById('cliBox_' + key);
+      if (!box) return;
+      const cli = cliMap[key];
+      const fileLabel = key === 'trap' ? 'uji_jebakan_loop.php' : PRACTICUM_CASES[key].file;
+      const parts = [];
+
+      if (cli.lines.length === 0 && cli.status !== 'waiting_input') {
+        parts.push(`<div class="text-slate-500">mahasiswa@upertis:~/p9$ php ${escapeHtml(fileLabel)}</div>`);
+      }
+
+      for (const l of cli.lines) {
+        if (l.kind === 'cmd') parts.push(`<div class="text-emerald-400 font-bold">$ ${escapeHtml(l.text)}</div>`);
+        else if (l.kind === 'prompt_in') parts.push(`<div class="whitespace-pre-wrap break-words">${escapeHtml(l.prompt)}<span class="text-sky-300 font-bold">${escapeHtml(l.typed)}</span></div>`);
+        else if (l.kind === 'err') parts.push(`<div class="text-rose-400 font-bold whitespace-pre-wrap break-words">${escapeHtml(l.text)}</div>`);
+        else if (l.kind === 'warn') parts.push(`<div class="text-amber-300 whitespace-pre-wrap break-words">${escapeHtml(l.text)}</div>`);
+        else if (l.kind === 'sys') parts.push(`<div class="text-slate-500 text-[11px] mt-1">${escapeHtml(l.text)}</div>`);
+        else parts.push(`<div class="whitespace-pre-wrap break-words">${escapeHtml(l.text)}</div>`);
+      }
+
+      if (cli.status === 'waiting_input') {
+        parts.push(`
+          <div class="flex items-center gap-1.5 mt-1 bg-slate-900 border border-sky-700/70 rounded-lg px-2 py-1">
+            <span class="whitespace-pre text-slate-200">${escapeHtml(cli.currentLineBuf)}</span>
+            <input id="cliInline_${key}" type="text" class="cli-inline-input" autocomplete="off" spellcheck="false"
+                   onkeydown="handleCliInlineKey(event, '${key}', this)" placeholder="input..." />
+            <button type="button" onclick="submitCliInline('${key}')" class="sm:hidden px-2.5 py-1 rounded-md bg-sky-600 text-white text-[11px] font-bold shrink-0">Enter</button>
+          </div>
+        `);
+      } else if (cli.status !== 'running' && key !== 'trap') {
+        parts.push(`
+          <div class="flex items-center gap-1.5 mt-2">
+            <span class="shrink-0 text-emerald-400 font-bold">$</span>
+            <input type="text" class="cli-shell-input" autocomplete="off" spellcheck="false"
+                   onkeydown="handleCliShellKey(event, '${key}', this)" placeholder="php ${escapeHtml(fileLabel)}" />
+          </div>
+        `);
+      }
+
+      box.innerHTML = parts.join('');
+      box.scrollTop = box.scrollHeight;
+      if (cli.status === 'waiting_input') {
+        const inp = document.getElementById('cliInline_' + key);
+        if (inp) inp.focus();
+      }
+    }
+
+    // ---------- KLINIK 3 JEBAKAN LOOP (SLIDE 8) ----------
+    function getTrapPhpCode() {
+      const boundOp = p9State.trapBugBound ? '<=' : '<';
+      const initOuter = p9State.trapBugReset ? '$totalOmzet = 0;\n' : '';
+      const initInner = p9State.trapBugReset ? '' : '    $totalOmzet = 0; // BUG: di-reset tiap putaran!\n';
+      const incLine   = p9State.trapBugInc ? '    $i++;\n' : '    // BUG: lupa menulis $i++; (Infinite Loop!)\n';
+
+      return [
+        '<?php',
+        initOuter + '$i = 1;',
+        `while ($i ${boundOp} 3) {`,
+        initInner + '    $bayar = 50000;',
+        '    $totalOmzet += $bayar;',
+        '    echo "Pelanggan ke-$i: Rp " . number_format($bayar, 0, ",", ".") . "\\n";',
+        incLine + '}',
+        'echo "TOTAL OMZET: Rp " . number_format($totalOmzet, 0, ",", ".") . "\\n";',
+        '?>'
+      ].join('\n');
+    }
+
+    function toggleTrapSwitch(prop) {
+      p9State[prop] = !p9State[prop];
+      saveState();
+      cliMap.trap.lines = [];
+      renderCurrentSlide();
+    }
+
+    async function runTrapPhp() {
+      stopCli('trap');
+      const cli = cliMap.trap;
+      const fn = 'uji_jebakan_loop.php';
+      cli.abortFlag = false;
+      cli.lines = [{ kind: 'cmd', text: `php ${fn}` }];
+      cli.currentLineBuf = '';
+      cli.status = 'running';
+      renderCliBox('trap');
+
+      try {
+        const code = getTrapPhpCode();
+        const tokens = tokenizePhp(code, fn);
+        const ast = parsePhp(tokens, fn);
+        await executePhpAst(ast, {
+          writeOut: (t) => cliWriteOut('trap', t),
+          writeWarn: (t) => cliWriteWarn('trap', t),
+          requestStdin: (p) => cliRequestStdin('trap', p),
+          isAborted: () => cli.abortFlag
+        }, fn, 600);
+        if (cli.currentLineBuf) { cli.lines.push({ kind: 'out', text: cli.currentLineBuf }); cli.currentLineBuf = ''; }
+        cli.lines.push({ kind: 'sys', text: 'Process exited with code 0.' });
+      } catch (err) {
+        if (err && err.message === '__ABORT__') {
+          cli.lines.push({ kind: 'sys', text: '^C' });
+          cli.status = 'idle'; renderCliBox('trap'); return;
+        }
+        if (cli.currentLineBuf) { cli.lines.push({ kind: 'out', text: cli.currentLineBuf }); cli.currentLineBuf = ''; }
+        cli.lines.push({ kind: 'err', text: err.message || String(err) });
+        cli.lines.push({ kind: 'sys', text: 'Process exited with code 255.' });
+      }
+      cli.status = 'done';
+      renderCliBox('trap');
+    }
+
+    // ---------- EDITOR & RUNNER PRAKTIKUM A & B (SLIDE 10 & 12) ----------
+    function updateLabGutter(labKey) {
+      const ta = document.getElementById('labEditor_' + labKey);
+      const gutter = document.getElementById('labGutter_' + labKey);
+      if (!ta || !gutter) return;
+      const count = Math.max(15, (ta.value || '').split('\n').length);
+      let txt = '';
+      for (let i = 1; i <= count; i++) txt += i + '\n';
+      gutter.textContent = txt;
+      gutter.scrollTop = ta.scrollTop;
+    }
+
+    function syncLabGutter(labKey) {
+      const ta = document.getElementById('labEditor_' + labKey);
+      const gutter = document.getElementById('labGutter_' + labKey);
+      if (ta && gutter) gutter.scrollTop = ta.scrollTop;
+    }
+
+    function onLabCodeInput(labKey, val) {
+      if (labKey === 'A') p9State.labACode = val;
+      else p9State.labBCode = val;
+      saveState();
+      updateLabGutter(labKey);
+      const meta = document.getElementById('labMeta_' + labKey);
+      if (meta) meta.textContent = `${val ? val.split('\n').length : 0} baris`;
+    }
+
+    function handleLabEditorTab(ev, labKey, ta) {
+      if (ev.key === 'Tab') {
+        ev.preventDefault();
+        const start = ta.selectionStart;
+        const end = ta.selectionEnd;
+        ta.value = ta.value.substring(0, start) + '    ' + ta.value.substring(end);
+        ta.selectionStart = ta.selectionEnd = start + 4;
+        onLabCodeInput(labKey, ta.value);
+      }
+    }
+
+    function insertTextIntoLab(labKey, text, offset = 0) {
+      const ta = document.getElementById('labEditor_' + labKey);
+      if (!ta) return;
+      const start = ta.selectionStart || 0;
+      const end = ta.selectionEnd || 0;
+      ta.value = ta.value.substring(0, start) + text + ta.value.substring(end);
+      const caret = start + text.length + offset;
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = caret;
+      onLabCodeInput(labKey, ta.value);
+    }
+
+    function insertLabQuickKey(labKey, idx) {
+      const item = PHP_QUICK_KEYS[idx];
+      if (item) insertTextIntoLab(labKey, item.insert, item.move || 0);
+    }
+
+    function insertLabVarChip(labKey, varName) {
+      insertTextIntoLab(labKey, varName, 0);
+    }
+
+    function clearLabCode(labKey) {
+      const cur = labKey === 'A' ? p9State.labACode : p9State.labBCode;
+      if (!cur.trim()) return;
+      if (!confirm(`Kosongkan kode Praktikum ${labKey}?`)) return;
+      if (labKey === 'A') p9State.labACode = '';
+      else p9State.labBCode = '';
+      saveState();
+      renderCurrentSlide();
+    }
+
+    function setLabStep(labKey, step) {
+      const code = labKey === 'A' ? p9State.labACode : p9State.labBCode;
+      if (step === 'run' && !code.trim()) {
+        showToast(`Tulis kode PHP Praktikum ${labKey} dulu sebelum menjalankan!`, 'warn');
+        return;
+      }
+      if (labKey === 'A') p9State.labAStep = step;
+      else p9State.labBStep = step;
+      saveState();
+      renderCurrentSlide();
+    }
+
+    async function runLabPhp(labKey, customCmd) {
+      stopCli(labKey);
+      const cli = cliMap[labKey];
+      const c = PRACTICUM_CASES[labKey];
+      const code = labKey === 'A' ? p9State.labACode : p9State.labBCode;
+
+      cli.abortFlag = false;
+      cli.lines = [{ kind: 'cmd', text: customCmd || `php ${c.file}` }];
+      cli.currentLineBuf = '';
+      cli.status = 'running';
+      renderCliBox(labKey);
+
+      let runStatus = 'ok';
+      try {
+        const tokens = tokenizePhp(code, c.file);
+        const ast = parsePhp(tokens, c.file);
+        await executePhpAst(ast, {
+          writeOut: (t) => cliWriteOut(labKey, t),
+          writeWarn: (t) => cliWriteWarn(labKey, t),
+          requestStdin: (p) => cliRequestStdin(labKey, p),
+          isAborted: () => cli.abortFlag
+        }, c.file, 20000);
+        if (cli.currentLineBuf) { cli.lines.push({ kind: 'out', text: cli.currentLineBuf }); cli.currentLineBuf = ''; }
+        cli.lines.push({ kind: 'sys', text: 'Process exited with code 0.' });
+      } catch (err) {
+        if (err && err.message === '__ABORT__') {
+          cli.lines.push({ kind: 'sys', text: '^C' });
+          cli.status = 'idle'; renderCliBox(labKey); return;
+        }
+        runStatus = 'error';
+        if (cli.currentLineBuf) { cli.lines.push({ kind: 'out', text: cli.currentLineBuf }); cli.currentLineBuf = ''; }
+        cli.lines.push({ kind: 'err', text: err.message || String(err) });
+        cli.lines.push({ kind: 'sys', text: 'Process exited with code 255.' });
+      }
+
+      cli.status = 'done';
+      const rec = {
+        codeHash: hashCode(code),
+        timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        status: runStatus,
+        lines: cli.lines.map(x => ({ ...x }))
+      };
+      if (labKey === 'A') p9State.labARun = rec;
+      else p9State.labBRun = rec;
+      saveState();
+      renderCliBox(labKey);
+      renderLabRunStatus(labKey);
+    }
+
+    function renderLabRunStatus(labKey) {
+      const box = document.getElementById('labStatus_' + labKey);
+      if (!box) return;
+      const code = labKey === 'A' ? p9State.labACode : p9State.labBCode;
+      const rec = labKey === 'A' ? p9State.labARun : p9State.labBRun;
+      if (!rec) {
+        box.innerHTML = `<span class="text-xs text-slate-500">Belum ada hasil uji terekam. Klik <strong>▶ Jalankan PHP</strong> di atas.</span>`;
+        return;
+      }
+      const stale = isRunStale(rec, code);
+      if (stale) {
+        box.innerHTML = `<span class="text-xs font-bold text-amber-700 dark:text-amber-300">⚠ Kode berubah sejak pengujian terakhir (${rec.timestamp}). Jalankan ulang agar bukti PDF sinkron!</span>`;
+      } else if (rec.status === 'error') {
+        box.innerHTML = `<span class="text-xs font-bold text-rose-600 dark:text-rose-400">✕ Pengujian terakhir berakhir dengan error (${rec.timestamp}). Perbaiki kode lalu jalankan lagi.</span>`;
+      } else {
+        const nextSlideTarget = labKey === 'A' ? 10 : 12;
+        const nextBtnTxt = labKey === 'A' ? 'Lanjut ke Studi Kasus B (do-while) →' : 'Lanjut ke Diskusi & Kuis Kilat →';
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400">✓ Hasil uji terekam &amp; sinkron (${rec.timestamp}) — siap masuk PDF LKM 09!</span>
+            <button type="button" onclick="goToSlide(${nextSlideTarget})" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">${nextBtnTxt}</button>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // BAGIAN 2C: HANDLER ANIMASI, SIMULATOR MINI, & TIMER DISKUSI ANTI-RELOAD
+    // =========================================================================
+    function setAnimStep(stepKey, val) {
+      p9State[stepKey] = val;
+      saveState();
+      renderCurrentSlide();
+    }
+
+    function toggleTheoryBox(key) {
+      p9State.theoryOpen[key] = !p9State.theoryOpen[key];
+      saveState();
+      renderCurrentSlide();
+    }
+
+    // Simulator Mini Cicilan (Slide 4) — Update DOM Langsung Tanpa Ganggu Slider
+    function updateSimInstallment(months, total) {
+      if (months !== null) p9State.simInstallMonths = Math.max(2, Math.min(12, parseInt(months, 10) || 6));
+      if (total !== null) p9State.simInstallTotal = Math.max(300000, parseInt(total, 10) || 1200000);
+      saveState();
+      const m = p9State.simInstallMonths;
+      const tot = p9State.simInstallTotal;
+      const perBulan = Math.round(tot / m);
+
+      const mEl = document.getElementById('simInstMonthsDisp');
+      const tEl = document.getElementById('simInstTotalDisp');
+      const codeEl = document.getElementById('simInstCode');
+      const outEl = document.getElementById('simInstOut');
+
+      if (mEl) mEl.textContent = m + ' bulan';
+      if (tEl) tEl.textContent = formatRp(tot);
+      if (codeEl) {
+        codeEl.textContent =
+`<?php
+$harga = ${tot};
+$tenor = ${m};
+$cicilan = $harga / $tenor;
+
+for ($bulan = 1; $bulan <= $tenor; $bulan++) {
+    echo "Bulan ke-$bulan : Rp " . number_format($cicilan, 0, ",", ".") . "\\n";
+}
+?>`;
+      }
+      if (outEl) {
+        let lines = '';
+        for (let b = 1; b <= m; b++) {
+          lines += `Bulan ke-${b} : ${formatRp(perBulan)}\n`;
+        }
+        outEl.textContent = lines.trim();
+      }
+    }
+
+    // Simulator Mini Validasi while + Antrean do-while (Slide 6)
+    function simKasirSubmit() {
+      const inp = document.getElementById('simKasirQtyInput');
+      const qty = parseInt(inp ? inp.value : p9State.simKasirQty, 10);
+      p9State.simKasirQty = isNaN(qty) ? 0 : qty;
+
+      if (!p9State.simKasirOpen) {
+        showToast('Sesi kasir sudah ditutup. Klik Reset untuk mulai lagi.', 'info');
+        return;
+      }
+      if (p9State.simKasirQty <= 0) {
+        p9State.simKasirLog.push(`⚠️ while ($jumlah <= 0) TRUE! Input (${p9State.simKasirQty}) ditolak — program minta input ulang, sesi TIDAK exit!`);
+      } else {
+        const bayar = p9State.simKasirQty * 18000;
+        p9State.simKasirCount++;
+        p9State.simKasirOmzet += bayar;
+        p9State.simKasirLog.push(`✅ Pelanggan #${p9State.simKasirCount}: ${p9State.simKasirQty} kopi = ${formatRp(bayar)} (Omzet → ${formatRp(p9State.simKasirOmzet)})`);
+      }
+      saveState();
+      renderCurrentSlide();
+    }
+
+    function simKasirCloseSession() {
+      p9State.simKasirOpen = false;
+      p9State.simKasirLog.push(`🏁 Kasir jawab "t" → while ($lanjut == "y") FALSE! Loop berhenti. Total: ${p9State.simKasirCount} trx, Omzet ${formatRp(p9State.simKasirOmzet)}.`);
+      saveState();
+      renderCurrentSlide();
+    }
+
+    function simKasirReset() {
+      p9State.simKasirQty = 2;
+      p9State.simKasirCount = 0;
+      p9State.simKasirOmzet = 0;
+      p9State.simKasirOpen = true;
+      p9State.simKasirLog = ['🟢 Sesi kasir do-while dimulai. Coba masukkan 0 atau -2 untuk melihat while menolak tanpa exit!'];
+      saveState();
+      renderCurrentSlide();
+    }
+
+    // Timer Diskusi Kelas (Slide 13) — DOM-Only Anti-Reload
+    let oqRevealed = { 1: false, 2: false };
+    let oqTimerSec = { 1: 120, 2: 120 };
+    let oqRunningId = null;
+
+    function toggleOqTimer(id) {
+      if (oqRunningId === id) {
+        clearAllTimers();
+        oqRunningId = null;
+        renderCurrentSlide();
+        return;
+      }
+      clearAllTimers();
+      if (oqTimerSec[id] <= 0) oqTimerSec[id] = 120;
+      oqRunningId = id;
+      renderCurrentSlide();
+
+      const iv = setInterval(() => {
+        if (oqTimerSec[id] > 0) {
+          oqTimerSec[id]--;
+          const el = document.getElementById('oq-timer-' + id);
+          if (el) {
+            if (oqTimerSec[id] === 0) {
+              el.textContent = 'Selesai';
+              clearAllTimers();
+              oqRunningId = null;
+              if (p9State.currentSlide === 12) renderCurrentSlide();
+            } else {
+              const m = String(Math.floor(oqTimerSec[id] / 60));
+              const s = String(oqTimerSec[id] % 60).padStart(2, '0');
+              el.textContent = `${m}:${s}`;
+            }
+          }
+        }
+      }, 1000);
+      activeTimers.push(iv);
+    }
+
+    // ================= AKHIR BAGIAN 2/3 =================
+    // =========================================================================
+    // BAGIAN 3: RENDERER 14 SLIDE MATERI & LKM 09, REVIEW A4 PDF, & NAVIGASI
+    // =========================================================================
+
+    function updateIdentity(field, val) {
+      p9State.identity[field] = val;
+      saveState();
+      const fnEl = document.getElementById('lkmPdfFilePreview');
+      if (fnEl) fnEl.textContent = getAutoFileNames().pdfFile;
+    }
+
+    // ---------- SLIDE 1: SAMPUL & PETA PERTEMUAN 9 ----------
+    function renderSlide1() {
+      return `
+        <div class="slide-enter flex flex-col justify-between h-full gap-5">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto">
+            <div class="lg:col-span-7 space-y-4">
+              <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-950/80 text-sky-700 dark:text-sky-300 text-xs font-bold border border-sky-200/70 dark:border-sky-800/70">
+                <span>Minggu 9 · Paruh Kedua Semester</span>
+                <span>•</span>
+                <span>Dasar Pemrograman 1 (BD1205)</span>
+              </div>
+
+              <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white leading-tight tracking-tight">
+                Perulangan PHP (${term('loop_for', 'for')}, ${term('loop_while', 'while')}, ${term('loop_dowhile', 'do-while')}) &amp; Praktikum Kasir Multi-Transaksi
+              </h2>
+
+              <p class="text-xs sm:text-sm md:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                Saat UTS, program PHP kamu baru bisa melayani <strong>1 transaksi lalu berhenti</strong>. Hari ini kita menerjemahkan logika perulangan dari Flowgorithm ke PHP CLI agar aplikasi kasir UMKM mampu melayani <strong>banyak pelanggan</strong>, melakukan <strong>validasi ulang tanpa exit</strong>, dan merekap <strong>total omzet otomatis</strong>.
+              </p>
+
+              ${thinkFirstBox('Bayangkan kasir kedai kopi melayani 40 pembeli dalam sehari. Jika program PHP tidak memakai perulangan, apa yang terpaksa dilakukan kasir setiap ada pembeli baru datang?')}
+            </div>
+
+            <div class="lg:col-span-5">
+              <div class="p-4 sm:p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">Peta Belajar &amp; LKM 09 (14 Slide)</div>
+                <button type="button" onclick="goToSlide(1)" class="w-full text-left flex items-center gap-3 p-2.5 rounded-2xl bg-white hover:bg-sky-50/50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 transition">
+                  <span class="w-7 h-7 rounded-xl bg-sky-600 text-white font-extrabold flex items-center justify-center shrink-0 text-xs">1</span>
+                  <div class="text-xs"><strong class="text-slate-900 dark:text-white block">Jembatan UTS &rarr; Loop PHP</strong><span class="text-slate-500">Slide 2 · Translasi Segi 6 Oranye ke PHP</span></div>
+                </button>
+                <button type="button" onclick="goToSlide(2)" class="w-full text-left flex items-center gap-3 p-2.5 rounded-2xl bg-white hover:bg-indigo-50/50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 transition">
+                  <span class="w-7 h-7 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center shrink-0 text-xs">2</span>
+                  <div class="text-xs"><strong class="text-slate-900 dark:text-white block">Loop for + Step Visualizer &amp; Simulasi</strong><span class="text-slate-500">Slide 3–4 · Tekan Spasi &amp; uji cicilan UMKM</span></div>
+                </button>
+                <button type="button" onclick="goToSlide(4)" class="w-full text-left flex items-center gap-3 p-2.5 rounded-2xl bg-white hover:bg-amber-50/50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 transition">
+                  <span class="w-7 h-7 rounded-xl bg-amber-600 text-white font-extrabold flex items-center justify-center shrink-0 text-xs">3</span>
+                  <div class="text-xs"><strong class="text-slate-900 dark:text-white block">while, do-while &amp; Klinik 3 Bug Loop</strong><span class="text-slate-500">Slide 5–8 · Validasi ulang &amp; Saklar Uji Celah</span></div>
+                </button>
+                <button type="button" onclick="goToSlide(8)" class="w-full text-left flex items-center gap-3 p-2.5 rounded-2xl bg-white hover:bg-emerald-50/50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 transition">
+                  <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white font-extrabold flex items-center justify-center shrink-0 text-xs">4</span>
+                  <div class="text-xs"><strong class="text-slate-900 dark:text-white block">🖥️ Praktikum A (for) &amp; B (do-while)</strong><span class="text-slate-500">Slide 9–12 · Live Coding di Terminal PHP 8.2</span></div>
+                </button>
+                <button type="button" onclick="goToSlide(12)" class="w-full text-left flex items-center gap-3 p-2.5 rounded-2xl bg-white hover:bg-purple-50/50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 transition">
+                  <span class="w-7 h-7 rounded-xl bg-purple-600 text-white font-extrabold flex items-center justify-center shrink-0 text-xs">5</span>
+                  <div class="text-xs"><strong class="text-slate-900 dark:text-white block">Diskusi, Kuis Kilat &amp; Unduh PDF LKM 09</strong><span class="text-slate-500">Slide 13–14 · Timer 2:00, Kuis &amp; Ekspor LMS</span></div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- SLIDE 2: JEMBATAN UTS -> TRANSLASI FLOWGORITHM KE PHP ----------
+    function renderSlide2() {
+      return `
+        <div class="slide-enter flex flex-col justify-between h-full gap-4">
+          ${slideHeader('Babak 1 · Jembatan Materi UTS', `Dari Flowchart Segi 6 Oranye ke Sintaks Perulangan PHP`, `Di UTS kemarin, kamu sudah merancang ${term('iterasi', 'perulangan')} antrean pelanggan di Flowgorithm. Sekarang lihat padanan langsungnya dalam bahasa PHP:`)}
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 my-auto">
+            <div class="p-4 rounded-3xl bg-indigo-50/70 dark:bg-indigo-950/30 border-2 border-indigo-300 dark:border-indigo-800 flex flex-col justify-between gap-2.5">
+              <div class="space-y-1.5">
+                <span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold">1. ${term('loop_for', 'for')} — Jumlah Pasti</span>
+                <div class="text-xs font-bold text-slate-700 dark:text-slate-200">Flowgorithm: <code class="font-mono">For i = 1 to N</code></div>
+                <pre class="p-2.5 rounded-xl bg-slate-950 text-sky-200 text-[11.5px] font-mono overflow-x-auto">for ($i = 1; $i <= $n; $i++) {
+    // ulangi sebanyak $n kali
+}</pre>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300"><strong>Pakai saat:</strong> Jumlah putaran sudah pasti di awal (mis. rekap 7 hari atau 12 bulan cicilan).</p>
+            </div>
+
+            <div class="p-4 rounded-3xl bg-amber-50/70 dark:bg-amber-950/30 border-2 border-amber-300 dark:border-amber-800 flex flex-col justify-between gap-2.5">
+              <div class="space-y-1.5">
+                <span class="px-2.5 py-0.5 rounded-lg bg-amber-600 text-white text-[11px] font-extrabold">2. ${term('loop_while', 'while')} — Cek di Awal</span>
+                <div class="text-xs font-bold text-slate-700 dark:text-slate-200">Flowgorithm: <code class="font-mono">While (syarat)</code></div>
+                <pre class="p-2.5 rounded-xl bg-slate-950 text-amber-200 text-[11.5px] font-mono overflow-x-auto">while ($jumlah <= 0) {
+    // minta input ulang
+}</pre>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300"><strong>Pakai saat:</strong> Bisa jadi 0 kali jalan bila sejak awal input sudah benar (validasi input).</p>
+            </div>
+
+            <div class="p-4 rounded-3xl bg-emerald-50/70 dark:bg-emerald-950/30 border-2 border-emerald-400 dark:border-emerald-800 flex flex-col justify-between gap-2.5">
+              <div class="space-y-1.5">
+                <span class="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold">3. ${term('loop_dowhile', 'do-while')} — Cek di Akhir</span>
+                <div class="text-xs font-bold text-slate-700 dark:text-slate-200">Flowgorithm: <code class="font-mono">Do ... Loop While</code></div>
+                <pre class="p-2.5 rounded-xl bg-slate-950 text-emerald-200 text-[11.5px] font-mono overflow-x-auto">do {
+    // layani 1 pelanggan dulu
+} while ($lanjut == "y");</pre>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300"><strong>Pakai saat:</strong> Wajib jalan minimal 1 kali dulu, baru tanya lanjut atau berhenti (menu kasir).</p>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200">
+            <strong>Kunci Translasi:</strong> Di PHP, blok isi perulangan diapit kurung kurawal <span class="hl-code">{ ... }</span>, syarat wajib di dalam kurung <span class="hl-code">( ... )</span>, dan khusus <span class="hl-code">do-while</span> diakhiri titik koma <span class="hl-code">;</span> setelah <span class="hl-code">while (...)</span>.
+          </div>
+
+          ${slideTransitionNote('Mari bedah cara kerja komputer menjalankan for langkah demi langkah dengan Step-Visualizer di Slide 3!')}
+        </div>
+      `;
+    }
+
+    // ---------- SLIDE 3: ANIMASI STEP-VISUALIZER LOOP FOR (TEKAN SPASI) ----------
+    function renderSlide3() {
+      const st = p9State.animForStep || 0;
+      const steps = [
+        {
+          activeLine: -1, iVal: '—', cond: 'Belum dicek', out: [],
+          title: 'Siap Mengamati Detak Jantung Perulangan for?',
+          desc: 'Perhatikan 3 bagian di dalam for($i = 1; $i <= 3; $i++): (1) Nilai Awal, (2) Syarat Berjalan, dan (3) Pengubah Counter. Tekan Spasi atau klik Tahap 1 untuk melihat isi memori $i!'
+        },
+        {
+          activeLine: 1, iVal: '1', cond: '1 <= 3 (TRUE ✓)', out: ['Antrean ke-1'],
+          title: 'Iterasi #1: $i Diisi 1 → Cek Syarat True → Cetak Antrean ke-1',
+          desc: 'Komputer mengisi $i = 1 (hanya sekali di awal), mengecek 1 <= 3 (benar!), lalu masuk ke dalam { ... } mencetak "Antrean ke-1".'
+        },
+        {
+          activeLine: 2, iVal: '2', cond: '2 <= 3 (TRUE ✓)', out: ['Antrean ke-1', 'Antrean ke-2'],
+          title: 'Iterasi #2: $i++ Menjadi 2 → Cek 2 <= 3 (True) → Cetak Antrean ke-2',
+          desc: 'Di akhir putaran ke-1, $i++ menaikkan $i dari 1 menjadi 2. Syarat 2 <= 3 masih benar, sehingga blok cetak dijalankan lagi.'
+        },
+        {
+          activeLine: 2, iVal: '3', cond: '3 <= 3 (TRUE ✓)', out: ['Antrean ke-1', 'Antrean ke-2', 'Antrean ke-3'],
+          title: 'Iterasi #3: $i++ Menjadi 3 → Cek 3 <= 3 (True) → Cetak Antrean ke-3',
+          desc: 'Karena kita memakai <= (kurang dari atau sama dengan), saat $i = 3 syarat tetap True dan "Antrean ke-3" tercetak.'
+        },
+        {
+          activeLine: 4, iVal: '4', cond: '4 <= 3 (FALSE ✕)', out: ['Antrean ke-1', 'Antrean ke-2', 'Antrean ke-3', 'Selesai melayani!'],
+          title: 'Berhenti Normal: $i++ Menjadi 4 → 4 <= 3 False → Keluar dari Loop!',
+          desc: 'Begitu $i naik ke 4, syarat 4 <= 3 menjadi False. Komputer langsung melompat keluar dari kurung tutup } dan menjalankan baris setelah loop.'
+        }
+      ];
+      const cur = steps[Math.min(st, 4)];
+      const codeLines = [
+        '<?php',
+        'for ($i = 1; $i <= 3; $i++) {',
+        '    echo "Antrean ke-$i\\n";',
+        '}',
+        'echo "Selesai melayani!\\n";'
+      ];
+
+      const theoryInner = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs pop-in">
+          <div class="p-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800">
+            <strong class="text-sky-800 dark:text-sky-300">1. Inisialisasi (<code class="font-mono">$i = 1</code>)</strong>
+            <div class="text-[11px] text-slate-600 dark:text-slate-300">Dijalankan 1x saja sebelum putaran pertama.</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800">
+            <strong class="text-amber-800 dark:text-amber-300">2. Kondisi (<code class="font-mono">$i &lt;= 3</code>)</strong>
+            <div class="text-[11px] text-slate-600 dark:text-slate-300">Dicek tiap sebelum masuk; berhenti saat False.</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
+            <strong class="text-emerald-800 dark:text-emerald-300">3. Update (<code class="font-mono">$i++</code>)</strong>
+            <div class="text-[11px] text-slate-600 dark:text-slate-300">Mengubah ${term('counter', 'counter')} di akhir tiap putaran.</div>
+          </div>
+        </div>
+      `;
+
+      return `
+        <div class="slide-enter flex flex-col justify-between h-full gap-3">
+          ${slideHeader('🎬 Animasi Step-Visualizer · Loop for', `Anatomi &amp; Alur Eksekusi Perulangan ${term('loop_for', 'for')}`, 'Amati sorotan baris kode dan perubahan isi memori variabel secara langsung (tekan <strong>Spasi</strong> untuk melangkah).', 'text-indigo-600 dark:text-indigo-400')}
+
+          ${renderCollapsibleTheory('s3', '3 Bagian Wajib di Dalam for( ... ; ... ; ... )', theoryInner)}
+          ${renderStepControls('animForStep', st, 4, 'bg-indigo-600')}
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 my-auto">
+            <div class="md:col-span-6 p-3.5 rounded-2xl bg-slate-950 text-slate-300 border border-slate-800 space-y-1">
+              <div class="text-[10.5px] font-mono text-sky-400 font-bold mb-1">kode_antrean.php</div>
+              ${codeLines.map((ln, idx) => `<div class="viz-line ${cur.activeLine === idx ? 'viz-line-active' : ''}">${String(idx + 1).padStart(2, '0')}  ${escapeHtml(ln)}</div>`).join('')}
+            </div>
+
+            <div class="md:col-span-6 flex flex-col gap-2.5">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="p-3 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-center">
+                  <div class="text-[10px] font-bold uppercase text-slate-500">Isi Memori $i</div>
+                  <div class="font-mono text-xl font-extrabold text-indigo-700 dark:text-indigo-300 mt-0.5">${cur.iVal}</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-center">
+                  <div class="text-[10px] font-bold uppercase text-slate-500">Cek Syarat $i &lt;= 3</div>
+                  <div class="font-mono text-xs font-extrabold mt-1.5 ${st === 4 ? 'text-rose-600' : (st === 0 ? 'text-slate-400' : 'text-emerald-600')}">${cur.cond}</div>
+                </div>
+              </div>
+              <div class="flex-1 p-3 rounded-2xl bg-slate-950 border border-slate-800 font-mono text-xs text-emerald-300 min-h-[100px]">
+                <div class="text-[10px] text-slate-500 mb-1">Output Layar CLI:</div>
+                ${cur.out.length ? cur.out.map(o => `<div>${escapeHtml(o)}</div>`).join('') : '<div class="text-slate-600 italic">(belum ada output)</div>'}
+              </div>
+            </div>
+          </div>
+
+          ${renderNarratorBox(st, 4, cur.title, cur.desc, 'border-indigo-600')}
+          ${slideTransitionNote('Sekarang coba ubah sendiri batas loop for pada Simulasi Tabel Cicilan UMKM di Slide 4!')}
+        </div>
+      `;
+    }
+
+    // ---------- SLIDE 4: SIMULATOR MINI FOR (TABEL CICILAN UMKM) ----------
+    function renderSlide4() {
+      const m = p9State.simInstallMonths || 6;
+      const tot = p9State.simInstallTotal || 1200000;
+      return `
+        <div class="slide-enter flex flex-col justify-between h-full gap-3.5">
+          ${slideHeader('🖥️ Aplikasi Mini #1 · Penerapan Bisnis Loop for', 'Simulator Jadwal Cicilan Peralatan UMKM', 'Geser jumlah bulan (tenor) dan total harga untuk melihat bagaimana 1 blok <span class="hl-code">for</span> yang sama otomatis menghasilkan baris laporan sebanyak apa pun tanpa menulis ulang <span class="hl-code">echo</span>.', 'text-orange-600 dark:text-orange-400')}
+
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs font-bold">
+                <span>Batas Loop (<span class="hl-var">$tenor</span>):</span>
+                <strong id="simInstMonthsDisp" class="font-mono text-indigo-700 dark:text-indigo-300">${m} bulan</strong>
+              </div>
+              <input type="range" min="2" max="12" step="1" value="${m}" oninput="updateSimInstallment(this.value, null)" class="w-full accent-indigo-600 cursor-pointer" />
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs font-bold">
+                <span>Harga Mesin Kopi (<span class="hl-var">$harga</span>):</span>
+                <strong id="simInstTotalDisp" class="font-mono text-emerald-700 dark:text-emerald-300">${formatRp(tot)}</strong>
+              </div>
+              <input type="range" min="300000" max="3000000" step="100000" value="${tot}" oninput="updateSimInstallment(null, this.value)" class="w-full accent-emerald-600 cursor-pointer" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-auto">
+            <div class="rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden flex flex-col">
+              <div class="px-3.5 py-2 bg-slate-900 border-b border-slate-800 text-[11px] font-mono font-bold text-sky-400">simulasi_cicilan.php (Otomatis Berubah)</div>
+              <pre id="simInstCode" class="p-3.5 text-xs font-mono text-sky-100 overflow-x-auto leading-relaxed flex-1"></pre>
+            </div>
+            <div class="rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden flex flex-col">
+              <div class="px-3.5 py-2 bg-slate-900 border-b border-slate-800 text-[11px] font-mono font-bold text-emerald-400">Output Terminal CLI</div>
+              <pre id="simInstOut" class="p-3.5 text-xs font-mono text-emerald-300 overflow-y-auto max-h-56 leading-relaxed flex-1"></pre>
+            </div>
+          </div>
+
+          ${slideTransitionNote('Bagaimana jika jumlah putarannya tidak pasti di awal (mis. validasi input atau antrean kasir)? Masuk ke while & do-while di Slide 5!')}
+        </div>
+      `;
+    }
+
+    // ---------- SLIDE 5: ANIMASI WHILE VS DO-WHILE (TEKAN SPASI) ----------
+    function renderSlide5() {
+      const isWhile = p9State.animWhileMode !== 'dowhile';
+      const st = p9State.animWhileStep || 0;
+
+      const whileSteps = [
+        {
+          activeLine: -1, status: 'Menunggu',
+          title: 'Pre-Test Loop (while): Apa yang Terjadi Jika Input Awal Sudah Valid (mis. $jumlah = 2)?',
+          desc: 'Pada validasi input dengan while ($jumlah <= 0), komputer mengecek syarat DULU di atas. Coba tebak: berapa kali isi blok while dijalankan jika kasir langsung mengetik 2? Tekan Spasi!'
+        },
+        {
+          activeLine: 1, status: '$jumlah = 0 → 0 <= 0 (TRUE)',
+          title: 'Kasus 1 — Kasir Salah Ketik 0: Syarat True → Masuk Meminta Input Ulang',
+          desc: 'Karena 0 <= 0 bernilai True, komputer masuk ke badan while, menampilkan pesan kesalahan, lalu meminta kasir mengetik $jumlah baru.'
+        },
+        {
+          activeLine: 3, status: 'Kasir ketik ulang: 2',
+          title: 'Kasir Memperbaiki Menjadi 2 → Kembali Cek Syarat ke Atas',
+          desc: 'Nilai $jumlah berubah menjadi 2, lalu alur naik kembali ke baris while ($jumlah <= 0) untuk pengecekan ulang.'
+        },
+        {
+          activeLine: 5, status: '2 <= 0 (FALSE) → Lanjut!',
+          title: 'Keluar Loop dengan Aman: Program Lanjut Menghitung Struk (Tanpa exit!)',
+          desc: 'Syarat 2 <= 0 kini False! Loop berhenti dan program melanjutkan perhitungan struk tanpa perlu me-restart aplikasi dari awal.'
+        }
+      ];
+
+      const doSteps = [
+        {
+          activeLine: -1, status: 'Menunggu',
+          title: 'Post-Test Loop (do-while): Mengapa Kasir Selalu Melayani Minimal 1 Pembeli Dulu?',
+          desc: 'Berbeda dengan while, struktur do-while masuk ke badan loop DULU tanpa bertanya di awal, baru mengecek syarat $lanjut == "y" di paling bawah. Tekan Spasi!'
+        },
+        {
+          activeLine: 1, status: 'Masuk do { ... } (Putaran #1)',
+          title: 'Tahap 1 — Langsung Proses Pelanggan ke-1 Tanpa Cek Syarat Awal',
+          desc: 'Kasir langsung melayani transaksi pelanggan pertama dan mencetak struknya.'
+        },
+        {
+          activeLine: 3, status: 'Tanya Sentinel: "y" atau "t"',
+          title: 'Tahap 2 — Di Akhir Blok, Program Bertanya "Ada Pelanggan Lagi? (y/t)"',
+          desc: 'Jawaban kasir disimpan ke variabel sentinel $lanjut. Jika kasir ketik "y", syarat di baris while bernilai True → ulang ke do {.'
+        },
+        {
+          activeLine: 4, status: '$lanjut == "t" (FALSE) → Tutup Kasir',
+          title: 'Tahap 3 — Kasir Ketik "t" → Syarat False → Keluar & Cetak Rekap Harian!',
+          desc: 'Begitu kasir mengetik "t", syarat ($lanjut == "y") menjadi False. Loop berhenti dan laporan omzet harian langsung ditampilkan.'
+        }
+      ];
+
+      const cur = (isWhile ? whileSteps : doSteps)[Math.min(st, 3)];
+      const codeLines = isWhile ? [
+        '$jumlah = (int) trim(fgets(STDIN));',
+        'while ($jumlah <= 0) {',
+        '    echo "Jumlah harus > 0! Ulangi: ";',
+        '    $jumlah = (int) trim(fgets(STDIN));',
+        '}',
+        'echo "Lanjut hitung $jumlah porsi...\\n";'
+      ] : [
+        'do {',
+        '    // 1. Input & hitung transaksi pelanggan',
+        '    echo "Layani pelanggan lagi? (y/t): ";',
+        '    $lanjut = strtolower(trim(fgets(STDIN)));',
+        '} while ($lanjut == "y");',
+        'echo "=== REKAP OMZET HARIAN ===\\n";'
+      ];
+
+      const theoryInner = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pop-in">
+          <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
+            <strong class="text-amber-800 dark:text-amber-300">while (Cek di Awal · Minimal 0x)</strong>
+            <div class="text-[11px] text-slate-600 dark:text-slate-300">Jika syarat awal False, isi blok tidak pernah dijalankan. Cocok untuk validasi input.</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800">
+            <strong class="text-emerald-800 dark:text-emerald-300">do-while (Cek di Akhir · Minimal 1x)</strong>
+            <div class="text-[11px] text-slate-600 dark:text-slate-300">Pasti jalan minimal 1x dulu, lalu cek ${term('sentinel', 'sentinel')} di bawah. Jangan lupa <span class="hl-code">;</span> di akhir!</div>
+          </div>
+        </div>
+      `;
+
+      return `
+        <div class="slide-enter flex flex-col justify-between h-full gap-3">
+          ${slideHeader('🎬 Animasi Step-Visualizer · while vs do-while', `Kapan Pakai ${term('loop_while', 'while')} vs ${term('loop_dowhile', 'do-while')}?`, 'Pilih mode di bawah lalu tekan <strong>Spasi</strong> untuk membandingkan alur cek awal vs cek akhir.', 'text-amber-600 dark:text-amber-400')}
+
+          ${renderCollapsibleTheory('s5', 'Perbedaan Inti while vs do-while', theoryInner)}
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border">
+              <button type="button" onclick="p9State.animWhileMode='while';p9State.animWhileStep=0;saveState();renderCurrentSlide();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${isWhile ? 'bg-amber-600 text-white' : 'text-slate-600 dark:text-slate-300'}">🔍 while (Validasi)</button>
+              <button type="button" onclick="p9State.animWhileMode='dowhile';p9State.animWhileStep=0;saveState();renderCurrentSlide();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${!isWhile ? 'bg-emerald-600 text-white' : 'text-slate-600 dark:text-slate-300'}">🔄 do-while (Kasir)</button>
+            </div>
+            <div class="flex-1 min-w-[240px]">${renderStepControls('animWhileStep', st, 3, isWhile ? 'bg-amber-600' : 'bg-emerald-600')}</div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 my-auto">
+            <div class="md:col-span-7 p-3.5 rounded-2xl bg-slate-950 text-slate-300 border border-slate-800 space-y-1">
+              <div class="text-[10.5px] font-mono font-bold ${isWhile ? 'text-amber-400' : 'text-emerald-400'} mb-1">${isWhile ? 'validasi_while.php' : 'antrean_dowhile.php'}</div>
+              ${codeLines.map((ln, idx) => `<div class="viz-line ${cur.activeLine === idx ? 'viz-line-active' : ''}">${String(idx + 1).padStart(2, '0')}  ${escapeHtml(ln)}</div>`).join('')}
+            </div>
+            <div class="md:col-span-5 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 flex flex-col justify-center items-center text-center gap-2">
+              <div class="text-3xl">${isWhile ? '🛡️' : '🧾'}</div>
+              <div class="text-[11px] font-bold uppercase text-slate-500">Status Eksekusi</div>
+              <div class="px-3 py-1.5 rounded-xl font-mono text-xs font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">${escapeHtml(cur.status)}</div>
+            </div>
+          </div>
+
+          ${renderNarratorBox(st, 3, cur.title, cur.desc, isWhile ? 'border-amber-500' : 'border-emerald-600')}
+          ${slideTransitionNote('Rasakan sendiri kombinasi validasi while + antrean do-while di Simulator Mini Kasir Slide 6!')}
+        </div>
+      `;
+    }
+
+    // ---------- SLIDE 6: SIMULATOR MINI KASIR (DO-WHILE + WHILE) ----------
+    function renderSlide6() {
+      const logHtml = (p9State.simKasirLog || []).slice(-5).reverse().map(msg =>
+        `<div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200">${escapeHtml(msg)}</div>`
+      ).join('');
+
+      return `
+        <div class="slide-enter flex flex-col justify-between h-full gap-3.5">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            ${slideHeader('🖥️ Aplikasi Mini #2 · Simulasi Kombinasi while + do-while', 'Kasir Kopi Antrean (Validasi Ulang Tanpa Exit)', 'Coba masukkan angka <strong>0</strong> atau <strong>-3</strong> lalu klik Proses untuk melihat <span class="hl-code">while</span> menolak tanpa menutup sesi kasir!', 'text-orange-600 dark:text-orange-400')}
+            <button type="button" onclick="simKasirReset()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold shrink-0"><i class="fa-solid fa-rotate-left mr-1"></i>Reset</button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 my-auto">
+            <div class="md:col-span-5 p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border-2 ${p9State.simKasirOpen ? 'border-emerald-400 dark:border-emerald-800' : 'border-slate-300 dark:border-slate-700'} space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-900 dark:text-white">☕ Kopi Susu (Rp 18.000/gelas)</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${p9State.simKasirOpen ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${p9State.simKasirOpen ? 'LOOP AKTIF' : 'SELESAI'}</span>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Masukkan <span class="hl-var">$jumlah</span> Gelas:</label>
+                <input id="simKasirQtyInput" type="number" value="${p9State.simKasirQty}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-sm outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" ${!p9State.simKasirOpen ? 'disabled' : ''} onclick="simKasirSubmit()" class="py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-40 text-white text-xs font-extrabold">Proses Pelanggan</button>
+                <button type="button" ${!p9State.simKasirOpen ? 'disabled' : ''} onclick="simKasirCloseSession()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white text-xs font-extrabold">Jawab "t" (Tutup)</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 dark:border-slate-700 text-center font-mono">
+                <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border"><span class="text-[10px] text-slate-400 block">$jumlahTransaksi</span><strong class="text-base text-sky-700 dark:text-sky-300">${p9State.simKasirCount}</strong></div>
+                <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border"><span class="text-[10px] text-slate-400 block">$totalOmzet</span><strong class="text-sm text-emerald-700 dark:text-emerald-400">${formatRp(p9State.simKasirOmzet)}</strong></div>
+              </div>
+            </div>
+
+            <div class="md:col-span-7 p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2 flex flex-col">
+              <div class="text-[11px] font-extrabold uppercase text-slate-500">Log Kejadian Loop (while &amp; do-while)</div>
+              <div class="space-y-1.5 flex-1">${logHtml}</div>
+            </div>
+          </div>
+
+          ${slideTransitionNote('Sekarang pelajari pola Akumulator (+=), continue, dan break di Slide 7!')}
+        </div>
+      `;
+    }
+
+    // ---------- SLIDE 7: ANIMASI AKUMULATOR, CONTINUE, & BREAK ----------
+    function renderSlide7() {
+      const mode = p9State.animAccMode || 'acc';
+      const st = p9State.animAccStep || 0;
+
+      const dataMap = {
+        acc: {
+          accent: 'bg-emerald-600', border: 'border-emerald-600',
+          code: [
+            '$totalOmzet = 0; // WAJIB di luar loop!',
+            'for ($i = 1; $i <= 3; $i++) {',
+            '    // misal omzet hari 1..3: 100rb, 250rb, 150rb',
+            '    $totalOmzet += $omzetHarian;',
+            '}',
+            'echo "Total: Rp " . number_format($totalOmzet, 0, ",", ".");'
+          ],
+          steps: [
+            { ln: 0, tot: 'Rp 0', note: 'Inisialisasi awal', title: 'Pola Akumulator: Siapkan "Celengan" $totalOmzet = 0 Sebelum Loop', desc: 'Sebelum loop berjalan, kita wajib menyiapkan variabel penampung bernilai 0 di luar blok for. Tekan Spasi untuk melihat isinya bertambah!' },
+            { ln: 3, tot: 'Rp 100.000', note: '0 + 100.000', title: 'Hari ke-1: $totalOmzet += 100000 → Menjadi Rp 100.000', desc: 'Operator += adalah singkatan dari $totalOmzet = $totalOmzet + $omzetHarian.' },
+            { ln: 3, tot: 'Rp 350.000', note: '100.000 + 250.000', title: 'Hari ke-2: $totalOmzet += 250000 → Menjadi Rp 350.000', desc: 'Nilai lama (100.000) tidak hilang, melainkan terus ditambah pemasukan hari ke-2.' },
+            { ln: 5, tot: 'Rp 500.000', note: '350.000 + 150.000', title: 'Hari ke-3 Selesai: Cetak Rekap Akhir Rp 500.000 di Luar Loop!', desc: 'Laporan akhir selalu dicetak SETELAH kurung tutup } agar hanya tampil 1 kali sebagai total bersih.' }
+          ]
+        },
+        continue: {
+          accent: 'bg-amber-600', border: 'border-amber-500',
+          code: [
+            'for ($i = 1; $i <= 3; $i++) {',
+            '    if ($bayar <= 0) {',
+            '        continue; // lewati transaksi batal!',
+            '    }',
+            '    $totalOmzet += $bayar;',
+            '}'
+          ],
+          steps: [
+            { ln: -1, tot: 'Rp 0', note: 'Data: 50rb, 0, 80rb', title: 'Kapan Pakai continue;? Saat Ingin Melewati 1 Data Tanpa Berhenti!', desc: 'Misal antrean ke-2 batal belanja ($bayar = 0), tapi antrean ke-3 masih menunggu. Tekan Spasi!' },
+            { ln: 4, tot: 'Rp 50.000', note: 'Pelanggan #1 valid', title: 'Putaran #1 ($bayar = 50.000): Syarat <= 0 False → Masuk ke Total', desc: 'Data valid, sehingga baris continue tidak dijalankan dan $totalOmzet bertambah Rp 50.000.' },
+            { ln: 2, tot: 'Rp 50.000 (Skip)', note: 'Pelanggan #2 = 0', title: 'Putaran #2 ($bayar = 0): Kena continue; → Lompat ke Putaran #3!', desc: 'Baris di bawah continue dilewati khusus untuk putaran #2 saja, loop TETAP berlanjut ke pelanggan #3.' },
+            { ln: 4, tot: 'Rp 130.000', note: 'Pelanggan #3 valid', title: 'Putaran #3 ($bayar = 80.000): Diproses Normal → Total Rp 130.000!', desc: 'Semua transaksi valid tetap terhitung utuh berkat continue;.' }
+          ]
+        },
+        break: {
+          accent: 'bg-rose-600', border: 'border-rose-600',
+          code: [
+            'while (true) {',
+            '    $menu = strtolower(trim(fgets(STDIN)));',
+            '    if ($menu == "selesai") {',
+            '        break; // keluar paksa dari loop!',
+            '    }',
+            '    echo "Catat menu: $menu\\n";',
+            '}'
+          ],
+          steps: [
+            { ln: -1, tot: '0 menu', note: 'Sentinel "selesai"', title: 'Kapan Pakai break;? Saat Ingin Keluar Paksa dari Seluruh Loop!', desc: 'Jika kasir mengetik kata kunci berhenti ("selesai"), kita ingin langsung keluar dari loop tanpa mencetak "Catat menu: selesai". Tekan Spasi!' },
+            { ln: 5, tot: '1 menu', note: 'Input: "kopi"', title: 'Input "kopi": Bukan "selesai" → Dicatat Normal', desc: 'Syarat if ($menu == "selesai") bernilai False sehingga menu kopi dicatat.' },
+            { ln: 3, tot: '1 menu', note: 'Input: "selesai"', title: 'Input "selesai": Kena break; → Langsung Keluar Loop!', desc: 'Begitu break; tereksekusi, baris echo di bawahnya tidak dijalankan dan komputer langsung keluar dari kurung tutup }.' },
+            { ln: 6, tot: 'Selesai ✓', note: 'Di luar loop', title: 'Loop Berakhir Bersih! Lanjut ke Rekap Akhir', desc: 'Perhatikan bedanya: continue hanya melompati 1 putaran, sedangkan break menghentikan seluruh perulangan.' }
+          ]
+        }
+      };
+
+      const cfg = dataMap[mode] || dataMap.acc;
+      const cur = cfg.steps[Math.min(st, 3)];
+
+      const theoryInner = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs pop-in">
+          <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800"><strong>${term('accumulator', 'Akumulator (+=)')}</strong>: Nol-kan di luar loop, tambahkan di dalam loop.</div>
+          <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800"><strong>${term('break_continue', 'continue;')}</strong>: Lewati 1 putaran, lanjut putaran berikutnya.</div>
+          <div class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800"><strong>${term('break_continue', 'break;')}</strong>: Hentikan paksa &amp; keluar dari seluruh loop.</div>
+        </div>
+      `;
+
+      return `
+        <div class="slide-enter flex flex-col justify-between h-full gap-3">
+          ${slideHeader('🎬 Animasi Pola Rekap & Kontrol Alur', `Akumulator (<code class="font-mono">+=</code>), <code class="font-mono">continue</code>, dan <code class="font-mono">break</code>`, 'Pilih pola di bawah lalu tekan <strong>Spasi</strong> untuk mengamati perbedaannya.', 'text-emerald-600 dark:text-emerald-400')}
+
+          ${renderCollapsibleTheory('s7', 'Ringkasan 3 Pola Wajib Loop PHP', theoryInner)}
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border gap-1">
+              <button type="button" onclick="p9State.animAccMode='acc';p9State.animAccStep=0;saveState();renderCurrentSlide();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${mode === 'acc' ? 'bg-emerald-600 text-white' : 'text-slate-600 dark:text-slate-300'}">💰 +=</button>
+              <button type="button" onclick="p9State.animAccMode='continue';p9State.animAccStep=0;saveState();renderCurrentSlide();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${mode === 'continue' ? 'bg-amber-600 text-white' : 'text-slate-600 dark:text-slate-300'}">⏭ continue</button>
+              <button type="button" onclick="p9State.animAccMode='break';p9State.animAccStep=0;saveState();renderCurrentSlide();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${mode === 'break' ? 'bg-rose-600 text-white' : 'text-slate-600 dark:text-slate-300'}">🛑 break</button>
+            </div>
+            <div class="flex-1 min-w-[230px]">${renderStepControls('animAccStep', st, 3, cfg.accent)}</div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 my-auto">
+            <div class="md:col-span-8 p-3.5 rounded-2xl bg-slate-950 text-slate-300 border border-slate-800 space-y-1">
+              ${cfg.code.map((ln, idx) => `<div class="viz-line ${cur.ln === idx ? 'viz-line-active' : ''}">${String(idx + 1).padStart(2, '0')}  ${escapeHtml(ln)}</div>`).join('')}
+            </div>
+            <div class="md:col-span-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 flex flex-col justify-center items-center text-center gap-1.5">
+              <div class="text-[10px] font-bold uppercase text-slate-500">Nilai Penampung</div>
+              <div class="font-mono text-lg font-extrabold text-emerald-700 dark:text-emerald-300">${escapeHtml(cur.tot)}</div>
+              <span class="px-2.5 py-0.5 rounded-lg bg-white dark:bg-slate-900 border text-[11px] font-mono text-slate-500">${escapeHtml(cur.note)}</span>
+            </div>
+          </div>
+
+          ${renderNarratorBox(st, 3, cur.title, cur.desc, cfg.border)}
+          ${slideTransitionNote('Sebelum mulai praktikum, coba rusak sendiri 3 jebakan klasik loop di Klinik Uji Celah Slide 8!')}
+        </div>
+      `;
+    }
+
+    // ---------- SLIDE 8: KLINIK 3 JEBAKAN LOOP (SAKLAR ON/OFF + PHP 8.2 CLI) ----------
+    function renderSlide8() {
+      const code = getTrapPhpCode();
+      return `
+        <div class="slide-enter flex flex-col justify-between h-full gap-3">
+          ${slideHeader('🖥️ Klinik 3 Jebakan Klasik Loop · Saklar Uji ON/OFF', `Eksperimen ${term('infinite_loop', 'Infinite Loop')}, Reset Akumulator, &amp; ${term('off_by_one', 'Off-by-One')}`, 'Matikan salah satu saklar di bawah menjadi <strong>BUG (OFF)</strong> lalu klik <strong>▶ Jalankan PHP</strong> untuk melihat langsung error/hasil aneh di terminal!', 'text-rose-600 dark:text-rose-400')}
+
+          <!-- 3 Saklar Uji Celah -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" onclick="toggleTrapSwitch('trapBugInc')" class="p-2.5 rounded-2xl border-2 text-left transition ${p9State.trapBugInc ? 'border-emerald-400 bg-emerald-50/70 dark:bg-emerald-950/30' : 'border-rose-500 bg-rose-50 dark:bg-rose-950/40'}">
+              <div class="flex items-center justify-between text-xs font-extrabold">
+                <span>1. Baris <code class="font-mono">$i++;</code></span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] text-white ${p9State.trapBugInc ? 'bg-emerald-600' : 'bg-rose-600'}">${p9State.trapBugInc ? 'AMAN' : 'BUG: HILANG'}</span>
+              </div>
+              <div class="text-[10.5px] text-slate-500 mt-0.5">Matikan untuk memicu Infinite Loop!</div>
+            </button>
+
+            <button type="button" onclick="toggleTrapSwitch('trapBugReset')" class="p-2.5 rounded-2xl border-2 text-left transition ${p9State.trapBugReset ? 'border-emerald-400 bg-emerald-50/70 dark:bg-emerald-950/30' : 'border-rose-500 bg-rose-50 dark:bg-rose-950/40'}">
+              <div class="flex items-center justify-between text-xs font-extrabold">
+                <span>2. Posisi <code class="font-mono">$totalOmzet = 0;</code></span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] text-white ${p9State.trapBugReset ? 'bg-emerald-600' : 'bg-rose-600'}">${p9State.trapBugReset ? 'DI LUAR' : 'BUG: DI DALAM'}</span>
+              </div>
+              <div class="text-[10.5px] text-slate-500 mt-0.5">Matikan untuk lihat omzet ter-reset!</div>
+            </button>
+
+            <button type="button" onclick="toggleTrapSwitch('trapBugBound')" class="p-2.5 rounded-2xl border-2 text-left transition ${p9State.trapBugBound ? 'border-emerald-400 bg-emerald-50/70 dark:bg-emerald-950/30' : 'border-rose-500 bg-rose-50 dark:bg-rose-950/40'}">
+              <div class="flex items-center justify-between text-xs font-extrabold">
+                <span>3. Syarat Batas (<code class="font-mono">&lt;= 3</code>)</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] text-white ${p9State.trapBugBound ? 'bg-emerald-600' : 'bg-rose-600'}">${p9State.trapBugBound ? '<= 3' : 'BUG: < 3'}</span>
+              </div>
+              <div class="text-[10.5px] text-slate-500 mt-0.5">Matikan untuk lihat Off-by-One!</div>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 my-auto">
+            <div class="lg:col-span-6 rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden flex flex-col">
+              <div class="px-3.5 py-2 bg-slate-900 border-b border-slate-800 text-xs font-mono font-bold text-amber-300">uji_jebakan_loop.php (Target: 3 pelanggan = Rp 150.000)</div>
+              <pre class="p-3.5 text-xs font-mono text-sky-100 overflow-x-auto leading-relaxed flex-1">${escapeHtml(code)}</pre>
+            </div>
+            <div class="lg:col-span-6 rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden flex flex-col">
+              <div class="px-3.5 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+                <span class="text-xs font-mono font-bold text-slate-300">Terminal PHP 8.2 CLI</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="runTrapPhp()" class="px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">▶ Jalankan PHP</button>
+                  <button type="button" onclick="stopCli('trap')" class="px-2.5 py-1 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">⏹</button>
+                </div>
+              </div>
+              <div id="cliBox_trap" class="cli-screen p-3.5 min-h-[185px] max-h-[260px] overflow-y-auto flex-1"></div>
+            </div>
+          </div>
+
+          ${slideTransitionNote('Sekarang kamu siap praktik! Masuk ke Briefing Studi Kasus A (for) di Slide 9.')}
+        </div>
+      `;
+    }
+
+    // ---------- SLIDE 9 & 11: BRIEFING PRAKTIKUM A & B ----------
+    function renderPracticumBriefing(caseKey, targetEditorSlide) {
+      const c = PRACTICUM_CASES[caseKey];
+      const badgeColor = caseKey === 'A' ? 'text-indigo-600 dark:text-indigo-400' : 'text-emerald-600 dark:text-emerald-400';
+      const btnColor = caseKey === 'A' ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-emerald-600 hover:bg-emerald-700';
+
+      return `
+        <div class="slide-enter flex flex-col justify-between h-full gap-4">
+          ${slideHeader(`📋 LKM 09 · Briefing Praktikum ${caseKey}`, c.title, c.summary, badgeColor)}
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 my-auto">
+            <div class="lg:col-span-7 p-4 sm:p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-2.5">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-400">Langkah Wajib Program</div>
+              ${c.rulesHtml}
+            </div>
+
+            <div class="lg:col-span-5 flex flex-col justify-between gap-3">
+              <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Variabel Wajib (${c.varsInfo.length})</div>
+                <div class="space-y-1.5 text-xs">
+                  ${c.varsInfo.map(v => `
+                    <div class="flex items-start gap-2">
+                      <span class="hl-var shrink-0">${escapeHtml(v.name)}</span>
+                      <span class="text-slate-600 dark:text-slate-300 leading-snug">${escapeHtml(v.desc)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-900 dark:text-emerald-200">
+                <strong>🎯 Skenario Uji:</strong> ${escapeHtml(c.testScenario)}
+              </div>
+
+              <button type="button" onclick="goToSlide(${targetEditorSlide})" class="w-full py-3 rounded-2xl ${btnColor} text-white text-sm font-extrabold shadow-sm transition">
+                Mulai Kerjakan Praktikum ${caseKey} di Editor PHP &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- SLIDE 10 & 12: WORKSPACE 2-TAHAP PRAKTIKUM A & B ----------
+    function renderPracticumWorkspace(labKey) {
+      const c = PRACTICUM_CASES[labKey];
+      const step = (labKey === 'A' ? p9State.labAStep : p9State.labBStep) === 'run' ? 'run' : 'code';
+      const code = labKey === 'A' ? p9State.labACode : p9State.labBCode;
+      const rec  = labKey === 'A' ? p9State.labARun  : p9State.labBRun;
+      const okRun = rec && !isRunStale(rec, code) && rec.status === 'ok';
+      const lineCount = code ? code.split('\n').length : 0;
+
+      return `
+        <div class="slide-enter flex flex-col justify-between h-full gap-3">
+          <!-- Bar Ringkas + Switcher 2 Tahap -->
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-600 dark:text-orange-400">🖥️ LKM 09 · Live Coding PHP 8.2</span>
+                <h2 class="text-base sm:text-xl font-extrabold text-slate-900 dark:text-white truncate">${escapeHtml(c.title)}</h2>
+              </div>
+              <button type="button" onclick="openTaskSheetModal('${labKey}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-sky-600 hover:bg-sky-700 text-white shadow-sm shrink-0">
+                📋 Soal &amp; Variabel
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl">
+              <button type="button" onclick="setLabStep('${labKey}', 'code')" class="py-2 px-3 rounded-lg text-xs font-extrabold transition ${step === 'code' ? 'bg-white dark:bg-slate-900 text-sky-700 dark:text-sky-300 shadow-sm' : 'text-slate-600 dark:text-slate-400'}">
+                1. Tulis Kode PHP
+              </button>
+              <button type="button" onclick="setLabStep('${labKey}', 'run')" class="py-2 px-3 rounded-lg text-xs font-extrabold transition ${step === 'run' ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 shadow-sm' : 'text-slate-600 dark:text-slate-400'}">
+                2. Jalankan &amp; Rekam CLI ${okRun ? '✓' : ''}
+              </button>
+            </div>
+          </div>
+
+          ${step === 'code' ? `
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden flex flex-col shadow-lg my-auto">
+              <div class="px-3.5 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono font-bold text-emerald-400">${escapeHtml(c.file)}</span>
+                  <span id="labMeta_${labKey}" class="text-[11px] font-mono text-slate-400">${lineCount} baris</span>
+                </div>
+                <button type="button" onclick="clearLabCode('${labKey}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-rose-900/60 text-rose-300 border border-slate-700">Kosongkan</button>
+              </div>
+
+              <!-- Toolbar Simbol -->
+              <div class="px-2.5 py-1.5 bg-slate-900/90 border-b border-slate-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <span class="text-[10px] font-bold text-slate-500 shrink-0">Simbol:</span>
+                ${PHP_QUICK_KEYS.map((k, i) => `
+                  <button type="button" onmousedown="event.preventDefault()" onclick="insertLabQuickKey('${labKey}', ${i})"
+                          class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-sky-300 font-mono text-xs font-bold border border-slate-700 shrink-0">${escapeHtml(k.label)}</button>
+                `).join('')}
+              </div>
+
+              <!-- Toolbar Variabel Soal -->
+              <div class="px-2.5 py-1.5 bg-slate-900/60 border-b border-slate-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <span class="text-[10px] font-bold text-slate-500 shrink-0">Var:</span>
+                ${c.varsInfo.map(v => `
+                  <button type="button" onmousedown="event.preventDefault()" onclick="insertLabVarChip('${labKey}', '${escapeHtml(v.name)}')"
+                          class="px-2 py-0.5 rounded-lg bg-emerald-950/80 hover:bg-emerald-900 active:scale-95 text-emerald-300 font-mono text-[11px] font-bold border border-emerald-800/80 shrink-0">${escapeHtml(v.name)}</button>
+                `).join('')}
+              </div>
+
+              <div class="php-editor-wrap">
+                <pre id="labGutter_${labKey}" class="php-gutter" aria-hidden="true">1</pre>
+                <textarea id="labEditor_${labKey}" class="php-code-ta"
+                          spellcheck="false" autocapitalize="off" autocorrect="off"
+                          onscroll="syncLabGutter('${labKey}')"
+                          onkeydown="handleLabEditorTab(event, '${labKey}', this)"
+                          oninput="onLabCodeInput('${labKey}', this.value)"
+                          placeholder="&lt;?php&#10;// Tulis kode PHP ${escapeHtml(c.shortTitle)} kamu di sini...&#10;// Setelah selesai, klik tombol hijau di bawah untuk menguji di Terminal CLI!&#10;?&gt;">${escapeHtml(code)}</textarea>
+              </div>
+            </div>
+
+            <button type="button" onclick="setLabStep('${labKey}', 'run')" class="w-full py-3 rounded-2xl text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm active:scale-[0.99] transition">
+              Selesai Tulis Kode &rarr; Lanjut Uji di Terminal CLI &rarr;
+            </button>
+          ` : `
+            <div class="space-y-3 my-auto">
+              <div class="p-3 rounded-2xl bg-sky-50/80 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-xs flex flex-wrap items-center justify-between gap-2">
+                <span><strong>🎯 Skenario Uji:</strong> ${escapeHtml(c.testScenario)}</span>
+                <button type="button" onclick="setLabStep('${labKey}', 'code')" class="font-extrabold text-sky-700 dark:text-sky-300 hover:underline shrink-0">← Edit Kode</button>
+              </div>
+
+              <div class="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden flex flex-col shadow-lg">
+                <div class="px-3.5 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-mono font-bold text-slate-300">Terminal PHP 8.2 — ${escapeHtml(c.file)}</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="runLabPhp('${labKey}')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold active:scale-95">▶ Jalankan PHP</button>
+                    <button type="button" onclick="stopCli('${labKey}')" class="px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">⏹</button>
+                  </div>
+                </div>
+                <div id="cliBox_${labKey}"
+                     onclick="const el = document.getElementById('cliInline_${labKey}'); if (el) el.focus();"
+                     class="cli-screen p-3.5 min-h-[220px] max-h-[340px] overflow-y-auto cursor-text"></div>
+              </div>
+
+              <div id="labStatus_${labKey}" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700"></div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // ---------- SLIDE 13: DISKUSI KELAS (TIMER 2:00) + KUIS KILAT 5 SOAL ----------
+    function renderSlide13() {
+      const isDiskusi = p9State.s13Tab === 'diskusi';
+      let bodyHtml = '';
+
+      if (isDiskusi) {
+        bodyHtml = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-auto">
+            ${OPEN_QUESTIONS_P9.map(oq => {
+              const mm = String(Math.floor(oqTimerSec[oq.id] / 60));
+              const ss = String(oqTimerSec[oq.id] % 60).padStart(2, '0');
+              const isRun = oqRunningId === oq.id;
+              const rev = !!oqRevealed[oq.id];
+              return `
+                <div class="p-4 sm:p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-3">
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <span class="px-2.5 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 text-xs font-extrabold">${escapeHtml(oq.badge)}</span>
+                      <button type="button" onclick="toggleOqTimer(${oq.id})" class="px-3 py-1 rounded-xl border text-xs font-mono font-extrabold transition ${isRun ? 'bg-rose-600 text-white border-rose-600' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700'}">
+                        <i class="fa-regular fa-clock mr-1"></i><span id="oq-timer-${oq.id}">${mm}:${ss}</span> ${isRun ? 'Stop' : 'Mulai'}
+                      </button>
+                    </div>
+                    <p class="text-sm font-extrabold text-slate-900 dark:text-white leading-snug">"${escapeHtml(oq.q)}"</p>
+                  </div>
+                  <div class="space-y-2">
+                    <button type="button" onclick="oqRevealed[${oq.id}]=!oqRevealed[${oq.id}];renderCurrentSlide();" class="text-xs font-extrabold text-sky-600 dark:text-sky-400 hover:underline">
+                      <i class="fa-solid ${rev ? 'fa-eye-slash' : 'fa-eye'} mr-1"></i>${rev ? 'Sembunyikan Poin Diskusi' : 'Lihat Poin Pembahasan'}
+                    </button>
+                    ${rev ? `<div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border-l-4 border-emerald-600 text-xs text-slate-700 dark:text-slate-200 leading-relaxed pop-in">${escapeHtml(oq.points)}</div>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        let score = 0;
+        let answered = 0;
+        for (const q of QUIZ_P9) {
+          if (p9State.quizAns[q.id]) {
+            answered++;
+            if (p9State.quizAns[q.id] === q.ans) score++;
+          }
+        }
+        bodyHtml = `
+          <div class="space-y-2.5 my-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-xl bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 font-mono text-xs font-extrabold">Skor Kuis: ${score} / ${QUIZ_P9.length} (${answered} dijawab)</span>
+              <button type="button" onclick="p9State.quizAns={};saveState();renderCurrentSlide();" class="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold">Ulangi Kuis</button>
+            </div>
+            <div class="space-y-2">
+              ${QUIZ_P9.map(q => {
+                const chosen = p9State.quizAns[q.id];
+                const hasAns = chosen !== undefined;
+                const isRight = chosen === q.ans;
+                const boxCls = hasAns
+                  ? (isRight ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-500' : 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-500')
+                  : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800';
+                return `
+                  <div class="p-3 rounded-2xl border ${boxCls} space-y-1.5">
+                    <div class="text-xs font-extrabold text-slate-900 dark:text-white flex items-start gap-2">
+                      <span class="px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 font-mono text-[10px] shrink-0">${q.tag}</span>
+                      <span>${q.id}. ${escapeHtml(q.q)}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      ${q.opts.map(o => {
+                        let cls = 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 hover:border-sky-500';
+                        if (hasAns) {
+                          if (o.k === q.ans) cls = 'bg-emerald-600 text-white border-emerald-600';
+                          else if (chosen === o.k) cls = 'bg-rose-600 text-white border-rose-600';
+                          else cls = 'opacity-45 bg-white dark:bg-slate-900 border-slate-200';
+                        }
+                        return `<button type="button" ${hasAns ? 'disabled' : ''} onclick="p9State.quizAns[${q.id}]='${o.k}';saveState();renderCurrentSlide();" class="text-left px-3 py-1.5 rounded-xl border text-[11.5px] font-semibold transition ${cls}"><strong class="font-mono mr-1">${o.k}.</strong>${escapeHtml(o.t)}</button>`;
+                      }).join('')}
+                    </div>
+                    ${hasAns ? `<div class="text-[11px] text-slate-700 dark:text-slate-300 pl-3 border-l-2 ${isRight ? 'border-emerald-600' : 'border-rose-600'}">${escapeHtml(q.exp)}</div>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="slide-enter flex flex-col justify-between h-full gap-3.5">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            ${slideHeader('Babak Penutup · Evaluasi Pemahaman', 'Diskusi Kelas &amp; Kuis Kilat Perulangan PHP', 'Pastikan konsep for, while, do-while, dan akumulator sudah dikuasai sebelum mengunduh PDF LKM 09.', 'text-purple-600 dark:text-purple-400')}
+            <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border text-xs font-extrabold shrink-0">
+              <button type="button" onclick="p9State.s13Tab='quiz';saveState();renderCurrentSlide();" class="px-3 py-1.5 rounded-xl transition ${!isDiskusi ? 'bg-sky-600 text-white' : 'text-slate-600 dark:text-slate-300'}">⚡ Kuis (5 Soal)</button>
+              <button type="button" onclick="p9State.s13Tab='diskusi';saveState();renderCurrentSlide();" class="px-3 py-1.5 rounded-xl transition ${isDiskusi ? 'bg-purple-600 text-white' : 'text-slate-600 dark:text-slate-300'}">💬 Diskusi (2:00)</button>
+            </div>
+          </div>
+          ${bodyHtml}
+          ${slideTransitionNote('Langkah terakhir: isi identitas & unduh PDF Lembar Praktikum LKM 09 di Slide 14!')}
+        </div>
+      `;
+    }
+
+    // ---------- SLIDE 14: IDENTITAS, RINGKASAN LKM 09, & EKSPOR PDF ----------
+    function renderSlide14() {
+      const id = p9State.identity;
+      const fn = getAutoFileNames();
+      const quizCount = QUIZ_P9.filter(q => p9State.quizAns[q.id]).length;
+      const quizScore = QUIZ_P9.filter(q => p9State.quizAns[q.id] === q.ans).length;
+
+      const labAOk = p9State.labACode.trim().length > 10 && p9State.labARun && !isRunStale(p9State.labARun, p9State.labACode) && p9State.labARun.status === 'ok';
+      const labBOk = p9State.labBCode.trim().length > 10 && p9State.labBRun && !isRunStale(p9State.labBRun, p9State.labBCode) && p9State.labBRun.status === 'ok';
+
+      const statusCard = (title, val, ok, targetSlide) => `
+        <div class="p-3.5 rounded-2xl border ${ok ? 'border-emerald-300 bg-emerald-50/50 dark:border-emerald-900 dark:bg-emerald-950/20' : 'border-amber-300 bg-amber-50/50 dark:border-amber-900 dark:bg-amber-950/20'} flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold text-slate-500">${title}</div>
+            <div class="text-xs sm:text-sm font-extrabold truncate ${ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}">${val}</div>
+          </div>
+          <button type="button" onclick="goToSlide(${targetSlide})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shrink-0">Buka</button>
+        </div>
+      `;
+
+      return `
+        <div class="slide-enter flex flex-col justify-between h-full gap-4">
+          ${slideHeader('📄 Finalisasi LKM 09 · Kumpul LMS', 'Review &amp; Unduh PDF Lembar Praktikum Pertemuan 9', 'Lengkapi identitas di bawah agar nama file PDF otomatis sesuai format: <span id="lkmPdfFilePreview" class="hl-code">' + escapeHtml(fn.pdfFile) + '</span>.', 'text-emerald-600 dark:text-emerald-400')}
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 my-auto">
+            <div class="lg:col-span-5 p-4 sm:p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Identitas Mahasiswa</div>
+              <div>
+                <label class="block text-xs font-bold mb-1">Nama Lengkap</label>
+                <input type="text" value="${escapeHtml(id.nama)}" oninput="updateIdentity('nama', this.value)" placeholder="Contoh: Budi Santoso"
+                       class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-bold mb-1">NIM</label>
+                  <input type="text" inputmode="numeric" value="${escapeHtml(id.nim)}" oninput="updateIdentity('nim', this.value)" placeholder="251011..."
+                         class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-sm outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">Kelas</label>
+                  <input type="text" value="${escapeHtml(id.kelas)}" oninput="updateIdentity('kelas', this.value)" placeholder="BD-1A"
+                         class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 flex flex-col justify-between gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                ${statusCard('Praktikum A (for)', labAOk ? 'Kode & CLI ✓' : (p9State.labACode.trim() ? 'Belum Uji / Berubah' : 'Kosong'), labAOk, 9)}
+                ${statusCard('Praktikum B (do-while)', labBOk ? 'Kode & CLI ✓' : (p9State.labBCode.trim() ? 'Belum Uji / Berubah' : 'Kosong'), labBOk, 11)}
+                ${statusCard('Kuis Kilat (5 Soal)', `${quizCount}/5 (Skor ${quizScore})`, quizCount === 5, 12)}
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 text-xs text-slate-700 dark:text-slate-200">
+                <strong>Isi Dokumen PDF LKM 09:</strong> Identitas mahasiswa, Kode Sumber + Transkrip Terminal Praktikum A (<em>Rekap N Hari</em>), Kode Sumber + Transkrip Terminal Praktikum B (<em>Kasir Kopi Multi-Pelanggan</em>), serta rekap skor Kuis Kilat.
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <button type="button" onclick="openReviewModal()" class="flex-1 py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-sm active:scale-[0.99] transition">
+                  📄 Review LKM 09 &amp; Unduh PDF (.pdf)
+                </button>
+                <button type="button" onclick="exportDraftJson()" class="py-3 px-4 rounded-2xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-bold transition">
+                  💾 Backup Draft
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // REVIEW A4 & EXPORT PDF LKM 09 (ANTI-TERPOTONG DI MOBILE)
+    // =========================================================================
+    function formatCliLinesPlain(lines) {
+      if (!lines || !lines.length) return '(Belum ada hasil eksekusi terminal)';
+      return lines.map(l => {
+        if (l.kind === 'cmd') return `$ ${l.text}`;
+        if (l.kind === 'prompt_in') return `${l.prompt}${l.typed}`;
+        return l.text;
+      }).join('\n');
+    }
+
+    function buildLabReportSection(labKey) {
+      const c = PRACTICUM_CASES[labKey];
+      const code = labKey === 'A' ? p9State.labACode : p9State.labBCode;
+      const rec = labKey === 'A' ? p9State.labARun : p9State.labBRun;
+      const hash = code.trim() ? hashCode(code) : '-';
+      const numbered = code.trim()
+        ? code.split('\n').map((ln, i) => `${String(i + 1).padStart(2, '0')} | ${ln}`).join('\n')
+        : '// (Belum ada kode yang ditulis)';
+
+      let badge = '<span style="color:#b45309; font-weight:700;">BELUM DIJALANKAN</span>';
+      if (rec) {
+        if (isRunStale(rec, code)) badge = `<span style="color:#dc2626; font-weight:700;">KODE DIUBAH SETELAH UJI (Hash Lama: ${rec.codeHash})</span>`;
+        else if (rec.status === 'error') badge = `<span style="color:#dc2626; font-weight:700;">ERROR (${rec.timestamp} • Hash: ${rec.codeHash})</span>`;
+        else badge = `<span style="color:#15803d; font-weight:700;">SINKRON (${rec.timestamp} • Hash: ${rec.codeHash})</span>`;
+      }
+
+      return `
+        <div class="a4-section-title">${escapeHtml(c.title)} (Hash: ${hash})</div>
+        <pre style="background:#f8fafc; border:1px solid #cbd5e1; padding:9px; font-size:10px; line-height:1.45; white-space:pre-wrap; word-break:break-word; margin:0 0 8px 0;">${escapeHtml(numbered)}</pre>
+        <div class="avoid-break" style="border:1px solid #cbd5e1; border-radius:6px; overflow:hidden; margin-bottom:10px;">
+          <div style="background:#f1f5f9; padding:5px 10px; border-bottom:1px solid #cbd5e1; font-size:10px; display:flex; justify-content:space-between; gap:8px;">
+            <strong>Bukti Eksekusi Terminal PHP 8.2 (${escapeHtml(c.file)})</strong>
+            <span>${badge}</span>
+          </div>
+          <pre style="background:#0f172a; color:#f1f5f9; padding:8px 10px; margin:0; font-size:10px; line-height:1.45; white-space:pre-wrap; word-break:break-word;">${escapeHtml(rec ? formatCliLinesPlain(rec.lines) : '(Belum dijalankan di terminal)')}</pre>
+        </div>
+      `;
+    }
+
+    function buildA4ReportHtml() {
+      const id = p9State.identity;
+      const fn = getAutoFileNames();
+      const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
+      const quizScore = QUIZ_P9.filter(q => p9State.quizAns[q.id] === q.ans).length;
+
+      return `
+        <div class="a4-sheet">
+          <div style="border-bottom:3px double #0284c7; padding-bottom:10px; margin-bottom:12px; text-align:center;">
+            <div style="font-size:10.5px; font-weight:700; color:#0284c7; letter-spacing:0.05em;">UNIVERSITAS PERINTIS INDONESIA (UPERTIS) • S1 BISNIS DIGITAL</div>
+            <div style="font-size:14.5px; font-weight:800; color:#0f172a; margin-top:2px;">LEMBAR KERJA MAHASISWA — PERTEMUAN 9 (LKM 09)</div>
+            <div style="font-size:10.5px; color:#475569; margin-top:2px;">Dasar Pemrograman 1 (BD1205) • Perulangan PHP (for, while, do-while)</div>
+          </div>
+
+          <table style="margin-bottom:10px; font-size:10.5px;">
+            <tr>
+              <th style="width:18%;">Nama Mahasiswa</th>
+              <td style="width:32%; font-weight:700;">${escapeHtml(id.nama || '(Belum diisi)')}</td>
+              <th style="width:18%;">Mata Kuliah</th>
+              <td style="width:32%;">Dasar Pemrograman 1 (BD1205)</td>
+            </tr>
+            <tr>
+              <th>NIM</th>
+              <td style="font-family:monospace; font-weight:700;">${escapeHtml(id.nim || '(Belum diisi)')}</td>
+              <th>Dokumen</th>
+              <td style="font-family:monospace; font-size:9.5px;">${escapeHtml(fn.pdfFile)}</td>
+            </tr>
+            <tr>
+              <th>Kelas</th>
+              <td>${escapeHtml(id.kelas || '(Belum diisi)')}</td>
+              <th>Waktu Ekspor</th>
+              <td>${escapeHtml(nowStr)}</td>
+            </tr>
+          </table>
+
+          ${buildLabReportSection('A')}
+          ${buildLabReportSection('B')}
+
+          <div class="a4-section-title">Rekap Kuis Kilat Pertemuan 9 (Skor: ${quizScore} / ${QUIZ_P9.length})</div>
+          <table style="font-size:10px;">
+            <thead>
+              <tr><th style="width:6%;">No</th><th style="width:24%;">Topik</th><th style="width:14%;">Pilihan</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              ${QUIZ_P9.map(q => {
+                const ans = p9State.quizAns[q.id];
+                const ok = ans === q.ans;
+                return `
+                  <tr>
+                    <td style="text-align:center; font-weight:700;">${q.id}</td>
+                    <td>${escapeHtml(q.tag)}</td>
+                    <td style="text-align:center; font-weight:800;">${ans || '-'}</td>
+                    <td style="font-weight:700; color:${!ans ? '#94a3b8' : (ok ? '#15803d' : '#dc2626')};">${!ans ? 'Belum dijawab' : (ok ? 'Benar ✓' : 'Kurang tepat (Kunci: ' + q.ans + ')')}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+
+          <div style="margin-top:14px; padding-top:8px; border-top:1px solid #cbd5e1; font-size:9.5px; color:#64748b; display:flex; justify-content:space-between;">
+            <span>Modul Interaktif &amp; LKM 09 BD1205 UPERTIS</span>
+            <span>Hash A: ${p9State.labACode.trim() ? hashCode(p9State.labACode) : '-'} | Hash B: ${p9State.labBCode.trim() ? hashCode(p9State.labBCode) : '-'}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function openReviewModal() {
+      const modal = document.getElementById('reviewModal');
+      const host = document.getElementById('reviewA4Content');
+      const html = buildA4ReportHtml();
+      host.innerHTML = html;
+      document.getElementById('printContainer').innerHTML = html;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeReviewModal() {
+      const m = document.getElementById('reviewModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function printFallbackA4() {
+      document.getElementById('printContainer').innerHTML = document.getElementById('reviewA4Content').innerHTML;
+      window.print();
+    }
+
+    async function downloadPdfDocument() {
+      const btn = document.getElementById('btnDownloadPdfNow');
+      const source = document.querySelector('#reviewA4Content .a4-sheet');
+      if (!source) return;
+      if (typeof html2pdf === 'undefined') {
+        showToast('Library PDF offline. Membuka Cetak / Save as PDF...', 'warn');
+        printFallbackA4();
+        return;
+      }
+
+      const fn = getAutoFileNames().pdfFile;
+      if (btn) { btn.disabled = true; btn.textContent = 'Memproses PDF...'; }
+
+      const offscreen = document.createElement('div');
+      offscreen.style.cssText = 'position:fixed; left:-10000px; top:0; width:794px; background:#ffffff; z-index:-1;';
+      const clone = source.cloneNode(true);
+      clone.style.width = '794px';
+      clone.style.maxWidth = '794px';
+      clone.style.padding = '36px 40px';
+      clone.style.boxShadow = 'none';
+      clone.style.fontSize = '11.5px';
+      offscreen.appendChild(clone);
+      document.body.appendChild(offscreen);
+
+      try {
+        await html2pdf().set({
+          margin: [8, 8, 8, 8],
+          filename: fn,
+          image: { type: 'jpeg', quality: 0.95 },
+          html2canvas: { scale: 2, useCORS: true, logging: false, width: 794, windowWidth: 794 },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+        }).from(clone).save();
+        showToast('Berhasil mengunduh ' + fn, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal generate PDF otomatis. Gunakan tombol Cetak / Print.', 'error');
+      } finally {
+        offscreen.remove();
+        if (btn) { btn.disabled = false; btn.textContent = 'Unduh PDF (.pdf)'; }
+      }
+    }
+
+    // =========================================================================
+    // DAFTAR 14 SLIDE, ENGINE NAVIGASI, KAMUS, TEMA, & KEYBOARD SHORTCUTS
+    // =========================================================================
+    const SLIDES = [
+      { id: 1,  category: 'Sampul · P9',           title: 'Perulangan PHP (for, while, do-while) & LKM 09',        render: renderSlide1 },
+      { id: 2,  category: 'Babak 1 · Jembatan',    title: 'Translasi Flowchart Segi 6 Oranye ke Sintaks PHP',      render: renderSlide2 },
+      { id: 3,  category: '🎬 Animasi · for',      title: 'Step-Visualizer: Cara Kerja Loop for (Tekan Spasi)',    render: renderSlide3 },
+      { id: 4,  category: '🖥️ App Mini #1',        title: 'Simulator Jadwal Cicilan UMKM dengan Loop for',         render: renderSlide4 },
+      { id: 5,  category: '🎬 Animasi · while',    title: 'Step-Visualizer: while (Validasi) vs do-while (Kasir)', render: renderSlide5 },
+      { id: 6,  category: '🖥️ App Mini #2',        title: 'Simulasi Kasir Kopi: Validasi Ulang Tanpa Exit',        render: renderSlide6 },
+      { id: 7,  category: '🎬 Animasi · Kontrol',  title: 'Pola Akumulator (+=), continue, dan break',             render: renderSlide7 },
+      { id: 8,  category: '🖥️ Klinik 3 Bug',       title: 'Saklar Uji Celah: Infinite Loop, Reset & Off-by-One',   render: renderSlide8 },
+      { id: 9,  category: '📋 Briefing · Kasus A', title: 'Briefing Praktikum A: Rekap Penjualan N Hari (for)',    render: () => renderPracticumBriefing('A', 9) },
+      { id: 10, category: '🖥️ Praktikum A',        title: 'Live Coding PHP: Studi Kasus A (Loop for)',             render: () => renderPracticumWorkspace('A') },
+      { id: 11, category: '📋 Briefing · Kasus B', title: 'Briefing Praktikum B: Kasir Kopi Multi-Pelanggan',      render: () => renderPracticumBriefing('B', 11) },
+      { id: 12, category: '🖥️ Praktikum B',        title: 'Live Coding PHP: Studi Kasus B (do-while & while)',     render: () => renderPracticumWorkspace('B') },
+      { id: 13, category: '💬 Diskusi & Kuis',     title: 'Diskusi Kelas (Timer 2:00) & Kuis Kilat 5 Soal',        render: renderSlide13 },
+      { id: 14, category: '📄 Finalisasi LKM 09',  title: 'Identitas, Review A4 & Unduh PDF Praktikum',            render: renderSlide14 }
+    ];
+
+    function renderCurrentSlide() {
+      const idx = Math.max(0, Math.min(SLIDES.length - 1, p9State.currentSlide || 0));
+      const slide = SLIDES[idx];
+      const viewport = document.getElementById('slideViewport');
+      if (!viewport || !slide) return;
+
+      viewport.innerHTML = slide.render();
+
+      const pct = Math.round(((idx + 1) / SLIDES.length) * 100);
+      document.getElementById('topProgressBar').style.width = pct + '%';
+      document.getElementById('slideCounterBadge').textContent = `${idx + 1} / ${SLIDES.length}`;
+      document.getElementById('mobileFooterCounter').textContent = `${idx + 1} / ${SLIDES.length}`;
+      document.getElementById('slideCategoryPill').textContent = slide.category;
+      document.getElementById('headerSlideTitle').textContent = slide.title;
+
+      const prevBtn = document.getElementById('prevSlideBtn');
+      const nextBtn = document.getElementById('nextSlideBtn');
+      const nextBtnText = document.getElementById('nextBtnText');
+      prevBtn.disabled = idx === 0;
+      nextBtn.disabled = idx === SLIDES.length - 1;
+      nextBtnText.textContent = idx === SLIDES.length - 1 ? 'Selesai' : 'Lanjut';
+
+      renderDotsAndDrawer();
+
+      // Post-render hooks per slide
+      if (idx === 3) {
+        updateSimInstallment(null, null);
+      } else if (idx === 7) {
+        renderCliBox('trap');
+      } else if (idx === 9) {
+        if (p9State.labAStep === 'code') {
+          updateLabGutter('A');
+        } else {
+          if (cliMap.A.status === 'idle' && cliMap.A.lines.length === 0 && p9State.labARun && p9State.labARun.lines) {
+            cliMap.A.lines = p9State.labARun.lines.map(x => ({ ...x }));
+          }
+          renderCliBox('A');
+          renderLabRunStatus('A');
+        }
+      } else if (idx === 11) {
+        if (p9State.labBStep === 'code') {
+          updateLabGutter('B');
+        } else {
+          if (cliMap.B.status === 'idle' && cliMap.B.lines.length === 0 && p9State.labBRun && p9State.labBRun.lines) {
+            cliMap.B.lines = p9State.labBRun.lines.map(x => ({ ...x }));
+          }
+          renderCliBox('B');
+          renderLabRunStatus('B');
+        }
+      }
+    }
+
+    function renderDotsAndDrawer() {
+      const dotsContainer = document.getElementById('slideDotsContainer');
+      const drawerList = document.getElementById('drawerSlideList');
+      let dotsHtml = '';
+      let drawerHtml = '';
+
+      SLIDES.forEach((s, idx) => {
+        const isActive = idx === p9State.currentSlide;
+        const isLab = s.category.includes('Praktikum') || s.category.includes('App') || s.category.includes('Klinik');
+        const isAnim = s.category.includes('Animasi');
+
+        const dotClass = isActive
+          ? 'w-7 bg-sky-600 dark:bg-sky-400'
+          : isLab ? 'w-2.5 bg-amber-500 hover:bg-amber-600'
+          : isAnim ? 'w-2.5 bg-emerald-500 hover:bg-emerald-600'
+          : 'w-2 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400';
+
+        dotsHtml += `<button type="button" onclick="goToSlide(${idx})" title="${escapeHtml(s.title)}" class="h-2 rounded-full transition-all ${dotClass}"></button>`;
+
+        const itemClass = isActive
+          ? 'bg-sky-50 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 font-bold'
+          : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300';
+        const badgeClass = isActive
+          ? 'bg-sky-600 text-white'
+          : isLab ? 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300'
+          : isAnim ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300'
+          : 'bg-slate-100 dark:bg-slate-800 text-slate-500';
+
+        drawerHtml += `
+          <button type="button" onclick="selectSlideFromDrawer(${idx})" class="w-full text-left p-2.5 rounded-xl transition flex items-start gap-2.5 ${itemClass}">
+            <span class="w-6 h-6 rounded-lg text-xs font-extrabold flex items-center justify-center shrink-0 ${badgeClass}">${s.id}</span>
+            <div class="min-w-0">
+              <div class="text-[10px] uppercase tracking-wider opacity-75">${escapeHtml(s.category)}</div>
+              <div class="text-xs truncate">${escapeHtml(s.title)}</div>
+            </div>
+          </button>
+        `;
+      });
+
+      if (dotsContainer) dotsContainer.innerHTML = dotsHtml;
+      if (drawerList) drawerList.innerHTML = drawerHtml;
+    }
+
+    function goToSlide(index) {
+      const clamped = Math.max(0, Math.min(SLIDES.length - 1, index));
+      if (clamped !== p9State.currentSlide) {
+        stopAllCli();
+        clearAllTimers();
+        oqRunningId = null;
+      }
+      p9State.currentSlide = clamped;
+      saveState();
+      renderCurrentSlide();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changeSlide(delta) {
+      // Pengarah alur di Praktikum A & B: jika sedang di tab Tulis Kode & sudah menulis kode,
+      // arahkan ke tab Uji CLI dulu sebelum pindah slide agar mahasiswa tidak lupa menjalankan kode
+      if (delta === 1 && p9State.currentSlide === 9 && p9State.labAStep === 'code' && p9State.labACode.trim() && (!p9State.labARun || isRunStale(p9State.labARun, p9State.labACode))) {
+        setLabStep('A', 'run');
+        showToast('Jalankan dulu kode Praktikum A di Terminal CLI!', 'info');
+        return;
+      }
+      if (delta === 1 && p9State.currentSlide === 11 && p9State.labBStep === 'code' && p9State.labBCode.trim() && (!p9State.labBRun || isRunStale(p9State.labBRun, p9State.labBCode))) {
+        setLabStep('B', 'run');
+        showToast('Jalankan dulu kode Praktikum B di Terminal CLI!', 'info');
+        return;
+      }
+      goToSlide(p9State.currentSlide + delta);
+    }
+
+    function selectSlideFromDrawer(index) {
+      toggleSlideDrawer(false);
+      goToSlide(index);
+    }
+
+    function toggleSlideDrawer(forceOpen) {
+      const drawer = document.getElementById('slideDrawer');
+      const backdrop = document.getElementById('slideDrawerBackdrop');
+      const currentlyClosed = drawer.classList.contains('-translate-x-full');
+      const shouldOpen = forceOpen !== undefined ? forceOpen : currentlyClosed;
+      if (shouldOpen) {
+        backdrop.classList.remove('hidden');
+        setTimeout(() => backdrop.classList.remove('opacity-0'), 10);
+        drawer.classList.remove('-translate-x-full');
+      } else {
+        backdrop.classList.add('opacity-0');
+        drawer.classList.add('-translate-x-full');
+        setTimeout(() => backdrop.classList.add('hidden'), 200);
+      }
+    }
+
+    // ---------- KAMUS ISTILAH & TEMA ----------
+    function showTerm(key) {
+      const item = GLOSSARY_DB[key];
+      if (!item) return;
+      document.getElementById('termCategoryBadge').textContent = item.category;
+      document.getElementById('termTitle').textContent = item.title;
+      document.getElementById('termMainDesc').textContent = item.main;
+      document.getElementById('termDetailDesc').textContent = item.detail;
+      document.getElementById('termSourceName').textContent = 'Sumber: ' + item.source;
+      const modal = document.getElementById('termModalBackdrop');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTermModal() {
+      const m = document.getElementById('termModalBackdrop');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function openGlossaryIndex() {
+      document.getElementById('glossarySearchInput').value = '';
+      renderGlossaryList('');
+      const modal = document.getElementById('glossaryModalBackdrop');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGlossaryIndex() {
+      const m = document.getElementById('glossaryModalBackdrop');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function selectGlossaryTerm(key) {
+      closeGlossaryIndex();
+      showTerm(key);
+    }
+
+    function renderGlossaryList(query) {
+      const q = String(query || '').trim().toLowerCase();
+      const keys = Object.keys(GLOSSARY_DB).filter(k => {
+        const it = GLOSSARY_DB[k];
+        return it.title.toLowerCase().includes(q) || it.category.toLowerCase().includes(q) || it.main.toLowerCase().includes(q);
+      });
+      const grid = document.getElementById('glossaryListGrid');
+      if (!grid) return;
+      if (!keys.length) {
+        grid.innerHTML = '<div class="col-span-2 text-center py-8 text-xs text-slate-500">Istilah tidak ditemukan.</div>';
+        return;
+      }
+      grid.innerHTML = keys.map(k => {
+        const it = GLOSSARY_DB[k];
+        return `
+          <button type="button" onclick="selectGlossaryTerm('${k}')" class="text-left p-3.5 rounded-2xl bg-slate-50 hover:bg-sky-50/60 dark:bg-slate-800/50 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 transition space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">${escapeHtml(it.category)}</span>
+              <span class="text-[10px] text-slate-400">${escapeHtml(it.source)}</span>
+            </div>
+            <div class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(it.title)}</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">${escapeHtml(it.main)}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function applyTheme() {
+      const isDark = p9State.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const icon = document.getElementById('themeIcon');
+      if (icon) icon.className = isDark ? 'fa-solid fa-sun text-amber-400 text-sm' : 'fa-solid fa-moon text-sm';
+    }
+
+    function toggleTheme() {
+      p9State.theme = p9State.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    }
+
+    // ---------- KEYBOARD SHORTCUTS (PANAH, ESC, & SPASI UNTUK ANIMASI) ----------
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+      const isTyping = ['input', 'textarea', 'select'].includes(tag);
+
+      if (e.key === 'Escape') {
+        closeTermModal();
+        closeGlossaryIndex();
+        closeTaskSheetModal();
+        closeReviewModal();
+        toggleSlideDrawer(false);
+        return;
+      }
+
+      if (isTyping) return;
+      if (e.key === 'ArrowRight') { changeSlide(1); return; }
+      if (e.key === 'ArrowLeft') { changeSlide(-1); return; }
+
+      const anyModalOpen =
+        !document.getElementById('termModalBackdrop').classList.contains('hidden') ||
+        !document.getElementById('glossaryModalBackdrop').classList.contains('hidden') ||
+        !document.getElementById('taskSheetModal').classList.contains('hidden') ||
+        !document.getElementById('reviewModal').classList.contains('hidden');
+
+      if ((e.code === 'Space' || e.key === ' ') && !anyModalOpen) {
+        const animMap = {
+          2: { key: 'animForStep', max: 4 },
+          4: { key: 'animWhileStep', max: 3 },
+          6: { key: 'animAccStep', max: 3 }
+        };
+        const cfg = animMap[p9State.currentSlide];
+        if (cfg) {
+          e.preventDefault();
+          const cur = p9State[cfg.key] || 0;
+          setAnimStep(cfg.key, cur < cfg.max ? cur + 1 : 0);
+        }
+      }
+    });
+
+    // Boot Modul Pertemuan 9
+    applyTheme();
+    renderCurrentSlide();
+  </script>
+</body>
+</html>
