@@ -111,6 +111,15 @@ header h2{text-transform:lowercase}mark,.tag,.field,.btn,#toast{border-radius:0}
 #q{background:none;color:var(--fg);border:0;border-bottom:3px solid var(--a);font-size:24px;font-weight:300;padding:10px 0;outline:0}body.light #q{border:0;border-bottom:3px solid var(--a)}
 .dock{display:flex;justify-content:space-between;margin:16px 4px 0}.dock #more{margin:0}
 @media(min-width:800px){.dock{display:none}#sp{background:#0a1423f2;backdrop-filter:blur(16px)}}
+/* notif: Windows Phone di HP, Windows 8 di desktop */
+#toast{display:flex;gap:12px;align-items:center;top:0;bottom:auto;left:0;right:0;transform:perspective(700px) rotateX(-90deg);transform-origin:top;visibility:hidden;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:var(--a);color:#fff;transition:.3s;cursor:pointer}
+#toast.on{transform:none;visibility:visible}#toast i{font-style:normal;font-size:22px;width:36px;height:36px;border:2px solid #fff;display:grid;place-items:center;flex:none}#toast span{min-width:0;overflow-wrap:anywhere}#toast b{display:block;font-weight:600}#toast small{color:#fff}
+@media(min-width:800px){#toast{left:auto;top:32px;width:380px;padding:16px 18px;background:#1f1f1f;transform:translateX(100%);transition:.35s cubic-bezier(.1,.9,.2,1)}#toast i{background:var(--a);border:0;width:48px;height:48px}}
+#start{touch-action:pan-y pinch-zoom}#all{touch-action:pan-y}
+#more{position:fixed;right:0;top:50%;width:14px;height:72px;margin-top:-36px;z-index:4}#more::after{content:"";position:absolute;right:0;top:0;bottom:0;width:4px;background:var(--fg);opacity:.35}
+@media(min-width:800px){#more{display:none}}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:18px}.kpi div{background:#603cba;color:#fff;padding:12px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between}.kpi b{font-weight:300;font-size:40px;line-height:1}
+.bars i{background:#8b63e6}#view #pubs{display:block}#pubs h4{font-size:30px;font-weight:300;color:#8b63e6;margin:20px 0 4px}#pubs .paper{background:none;border:0;border-bottom:1px solid var(--ln);padding:14px 0;margin:0}#pubs .paper h3{font-size:17px;line-height:1.35}#pq{margin:0}.meta{display:flex;justify-content:space-between;gap:12px;margin-top:8px}.meta button{font-size:13px;color:#a98bf0;flex:none}body.light .meta button{color:#603cba}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -136,8 +145,8 @@ const APPS={edu:'kontak',teach:'kelas',pub:'penelitian',srv:'pengabdian',github:
 const EMAIL='vicky.setia@upertis.ac.id';
 const LINKS=[['LinkedIn','https://www.linkedin.com/in/vickysetiagunawan/','link'],['Google Scholar','https://scholar.google.com/citations?user=zxh3WngAAAAJ&hl=en','search'],['SINTA','https://sinta.kemdiktisaintek.go.id/authors/profile/6902246','document']];
 let D={profil:{},pendidikan:[],mengajar:[],publikasi:[],pengabdian:[]},err='',S={},cur='';
-function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',1800)}
-const copy=(t,m)=>navigator.clipboard.writeText(t).then(()=>toast(m),()=>toast('Gagal menyalin'));
+function toast(t,sub=''){const e=$('toast');e.innerHTML='<i>✓</i><span><b></b><small></small></span>';e.querySelector('b').textContent=t;e.querySelector('small').textContent=sub;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');e.onclick=()=>e.classList.remove('on');clearTimeout(toast.t);toast.t=setTimeout(e.onclick,2800)}
+const copy=(t,m)=>navigator.clipboard.writeText(t).then(()=>{toast(m,t);navigator.vibrate?.(30)},()=>toast('Gagal menyalin',t));
 const none=t=>`<p style="color:var(--mut);padding:20px 0">${t}</p>`;
 const row=(i,t,s,attr='',tag='div')=>`<${tag} class="row" ${attr}><span class="sq">${i}</span><span>${t}<small>${s}</small></span></${tag}>`;
 const pivot=(key,list)=>`<div class="pivot">${list.map(([v,l])=>`<button data-set="${key}" data-v="${esc(v)}" class="${String(S[key])===String(v)?'on':''}">${esc(l)}</button>`).join('')}</div>`;
@@ -173,7 +182,8 @@ teach(){const M=[...D.mengajar].sort((a,b)=>/perintis/i.test(b.nama_kampus)-/per
  return pivot('k',M.map((x,i)=>[i,x.nama_kampus||'Kampus']))+`<div class="seg">${chips('m',[['sem','Per semester'],['mk','Per mata kuliah']])}</div><div class="narrow">${body}</div>`},
 pub(){S.y??='all';S.s??='new';const P=D.publikasi,ys=[...new Set(P.map(p=>String(p.tahun||'')).filter(Boolean))].sort(),max=Math.max(1,...ys.map(y=>P.filter(p=>String(p.tahun)===y).length));
  const L=P.filter(p=>S.y==='all'||String(p.tahun)===S.y).sort((a,b)=>S.s==='cite'?num(b.sitasi)-num(a.sitasi):num(b.tahun)-num(a.tahun));
- return `<div class="stats"><div><b>${P.length}</b><small>publikasi</small></div><div><b>${P.reduce((a,p)=>a+num(p.sitasi),0)}</b><small>sitasi</small></div></div><div class="bars">${ys.map(y=>{const n=P.filter(p=>String(p.tahun)===y).length;return `<button data-set="y" data-v="${S.y===y?'all':esc(y)}" class="${S.y===y||S.y==='all'?'on':''}">${n}<i style="height:${n/max*70}px"></i>${esc(y)}</button>`}).join('')}</div>${pivot('s',[['new','terbaru'],['cite','paling disitasi']])}<input class="field narrow" id="pq" placeholder="Saring judul" aria-label="Saring judul"><div id="pubs">${L.map(p=>`<article class="paper"><h3>${esc(p.judul)}</h3><small>${esc([p.tahun,p.jenis,num(p.sitasi)?num(p.sitasi)+' sitasi':''].filter(Boolean).join(', '))}</small>${p.link?`<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Baca</a>`:''}<button class="btn" data-copy="${esc(`${D.profil.nama} (${p.tahun}). ${p.judul}. ${p.jenis||''}. ${p.link||''}`)}">Salin sitasi</button></article>`).join('')||none('Belum ada publikasi.')}</div>`},
+ const c=P.map(p=>num(p.sitasi)).sort((a,b)=>b-a),hx=c.filter((v,i)=>v>i).length;let prev;
+ return `<div class="narrow"><div class="kpi">${[[P.length,'publikasi'],[c.reduce((a,v)=>a+v,0),'sitasi'],[hx,'h-index']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div><div class="bars">${ys.map(y=>{const n=P.filter(p=>String(p.tahun)===y).length;return `<button data-set="y" data-v="${S.y===y?'all':esc(y)}" class="${S.y===y||S.y==='all'?'on':''}">${n}<i style="height:${n/max*70}px"></i>${esc(y)}</button>`}).join('')}</div>${pivot('s',[['new','terbaru'],['cite','paling disitasi']])}<input class="field" id="pq" placeholder="Saring judul" aria-label="Saring judul"><div id="pubs">${L.map(p=>{const head=S.s==='new'&&p.tahun!==prev?`<h4>${esc(prev=p.tahun)}</h4>`:'';return head+`<article class="paper"><h3>${p.link?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.judul)}</a>`:esc(p.judul)}</h3><div class="meta"><small>${esc([S.s==='cite'?p.tahun:'',p.jenis,num(p.sitasi)?num(p.sitasi)+' sitasi':''].filter(Boolean).join(', '))}</small><button data-copy="${esc(`${D.profil.nama} (${p.tahun}). ${p.judul}. ${p.jenis||''}. ${p.link||''}`)}">Salin sitasi</button></div></article>`}).join('')||none('Belum ada publikasi.')}</div></div>`},
 srv(){S.t??='all';const A=D.pengabdian,cat=p=>p.kategori||'Lainnya',K=[...new Set(A.map(cat))],L=A.filter(p=>S.t==='all'||cat(p)===S.t),ys=[...new Set(L.map(p=>String(p.tahun||'—')))].sort().reverse();
  return `${pivot('t',[['all','semua'],...K.map(c=>[c,c.toLowerCase()])])}<div class="narrow">${ys.map(y=>`<section class="yr"><h3>${esc(y)}</h3><ol>${L.filter(p=>String(p.tahun||'—')===y).map((p,i)=>`<li style="--c:${PAL[K.indexOf(cat(p))%8]};animation-delay:${Math.min(i,10)*60}ms"><span class="tag">${esc(cat(p))}</span>${esc(p.judul)}</li>`).join('')}</ol></section>`).join('')||none('Belum ada data.')}</div>`},
 github(){return `<div class="bar crumb" id="crumb"></div><div class="bar"><input class="field" id="gq" placeholder="Cari file atau folder" aria-label="Cari file"><button class="btn" id="mode" style="margin:0">Ubah tampilan</button></div><div class="files${S.list?' list':''}" id="files"></div>`},
@@ -231,7 +241,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href="#search"
 function route(){const h=location.hash.slice(1),q=h==='search';if(q)history.replaceState(null,'',location.pathname);cur=APPS[h]&&!q?h:'';hide();find(false);$('all').classList.remove('on');document.body.classList.toggle('open',!!cur);if(cur){$('title').textContent=APPS[cur];$('app').scrollTop=0;render()}if(q)find(true)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy],[data-set],[data-path],[data-file],[data-flip],[data-go],[data-vcard]');if(!b)return;const d=b.dataset;
  if('vcard' in d)vcard();
- else if(d.copy)copy(d.copy,'Berhasil disalin');
+ else if(d.copy)copy(d.copy,'Email disalin');
  else if(d.set){S[d.set]=d.v;const t=$('app').scrollTop;render();$('app').scrollTop=t}
  else if(d.path)open_(d.path);else if(d.file)show(d.file);
  else if('flip' in d)b.classList.toggle('on');
@@ -258,10 +268,13 @@ $('app').addEventListener('click',e=>{if(e.isTrusted&&e.target.closest('.pivot')
 
 $('all').innerHTML='<button class="round" id="bk" aria-label="Kembali">←</button>'+[['edu','contact','Kontak'],['teach','user-group','Kelas'],['pub','document','Penelitian'],['srv','calendar','Pengabdian'],['github','folder','Perkuliahan'],['search','search','Cari']].sort((a,b)=>a[2].localeCompare(b[2])).map(([h,i,l])=>row(ic(i),l,'',`href="#${h}"`,'a')).join('');
 $('bk').onclick=()=>$('all').classList.remove('on');
-$('tiles').insertAdjacentHTML('afterend','<div class="dock"><button class="round" id="tm" aria-label="Ganti mode terang atau gelap">◐</button><button class="round" id="more" aria-label="Semua menu">→</button></div>');$('more').onclick=()=>$('all').classList.add('on');
+$('tiles').insertAdjacentHTML('afterend','<button id="more" aria-label="Semua menu"></button>');$('more').onclick=()=>$('all').classList.add('on');
 function theme(l){document.body.classList.toggle('light',l);document.querySelector('meta[name=theme-color]').content=l?'#ffffff':'#000000';try{localStorage.light=l?1:''}catch(e){}}
 try{theme(!!localStorage.light)}catch(e){}
-$('tm').onclick=()=>{const l=!document.body.classList.contains('light');theme(l);toast(l?'Mode terang':'Mode gelap')};
+$('all').insertAdjacentHTML('beforeend','<button class="row" id="tm"><span class="sq">◐</span><span></span></button>');
+const tmText=()=>$('tm').lastChild.textContent=document.body.classList.contains('light')?'Mode gelap':'Mode terang';tmText();
+$('tm').onclick=()=>{theme(!document.body.classList.contains('light'));tmText()};
+try{if(innerWidth<800&&!localStorage.hint){localStorage.hint=1;setTimeout(()=>toast('Geser ke kiri','Buka menu dan mode gelap'),900)}}catch(e){}
 addEventListener('hashchange',route);
 tiles();route();
 fetch('./data.json?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D={...D,...d};for(const k of['publikasi','pengabdian']){const seen=new Set();D[k]=D[k].filter(x=>{const n=String(x.judul).toLowerCase().replace(/[^a-z0-9]/g,'');return !seen.has(n)&&seen.add(n)})}})
