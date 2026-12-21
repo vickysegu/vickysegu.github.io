@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pertemuan 11: Melengkapi CRUD, Edit (UPDATE) &amp; Hapus (DELETE) Data MySQL (Bisnis Digital)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                            mono: ['"JetBrains Mono"', 'monospace']
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        .tech-term {
+            color: #4f46e5;
+            font-weight: 700;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+            text-underline-offset: 3px;
+            cursor: pointer;
+            transition: color 0.15s ease, opacity 0.15s ease;
+        }
+        .dark .tech-term { color: #818cf8; }
+        .tech-term:hover { color: #3730a3; opacity: 0.85; }
+        .dark .tech-term:hover { color: #a5b4fc; }
+
+        #slideViewport, #slideViewport p, #slideViewport span, #slideViewport div,
+        #slideViewport h2, #slideViewport h3, #slideViewport h4, #slideViewport button {
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+        }
+
+        .slide-enter { animation: fadeSlide 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #334155; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors duration-200">
+
+    <!-- Header Navigasi Atas -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+        <div class="w-full h-1 bg-slate-100 dark:bg-slate-800">
+            <div id="topProgressBar" class="h-full bg-indigo-600 dark:bg-indigo-500 transition-all duration-300" style="width: 7%;"></div>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" onclick="toggleSlideDrawer()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-2 text-xs sm:text-sm font-bold shrink-0">
+                    <i class="fa-solid fa-bars-staggered text-indigo-600 dark:text-indigo-400"></i>
+                    <span class="hidden sm:inline">Daftar Slide</span>
+                    <span id="slideCounterBadge" class="px-2 py-0.5 text-xs rounded-lg bg-indigo-600 text-white font-bold">1 / 14</span>
+                </button>
+
+                <div class="hidden md:flex items-center gap-2.5 min-w-0">
+                    <span id="slideCategoryPill" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 shrink-0">Pengantar</span>
+                    <h1 id="headerSlideTitle" class="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">Melengkapi CRUD: Edit (UPDATE) &amp; Hapus (DELETE) Data MySQL</h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="goToSlide(7)" class="hidden sm:flex px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900 text-xs font-bold items-center gap-1.5 transition" title="Langsung ke Latihan Coding CRUD di VS Code">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>Mulai Praktik</span>
+                </button>
+
+                <button type="button" onclick="openGlossaryIndex()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold flex items-center gap-2 transition">
+                    <i class="fa-solid fa-book-open text-indigo-600 dark:text-indigo-400"></i>
+                    <span>Kamus Istilah</span>
+                </button>
+
+                <button type="button" onclick="toggleTheme()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition" title="Ganti Tema Layar">
+                    <i id="themeIcon" class="fa-solid fa-moon text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Drawer Daftar Slide -->
+    <div id="slideDrawerBackdrop" onclick="toggleSlideDrawer()" class="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-40 hidden opacity-0 transition-opacity duration-200"></div>
+    <aside id="slideDrawer" class="fixed top-0 left-0 bottom-0 w-80 sm:w-96 bg-white dark:bg-slate-900 z-50 shadow-2xl border-r border-slate-200 dark:border-slate-800 transform -translate-x-full transition-transform duration-200 flex flex-col">
+        <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Pertemuan 11 • Pemrograman Web (Bisnis Digital)</span>
+                <h2 class="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">14 Slide CRUD: UPDATE &amp; DELETE</h2>
+            </div>
+            <button type="button" onclick="toggleSlideDrawer()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div id="drawerSlideList" class="p-3.5 overflow-y-auto space-y-1 flex-1"></div>
+        <div class="p-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
+            <span>Navigasi: Panah Kiri / Kanan</span>
+            <span class="font-bold">14 Slide</span>
+        </div>
+    </aside>
+
+    <!-- Area Utama Slide -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 flex flex-col justify-center">
+        <div id="slideViewport" class="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl shadow-xs border border-slate-200/80 dark:border-slate-800 p-4 sm:p-8 lg:p-9 min-h-[540px] flex flex-col justify-between relative">
+            <div class="py-12 text-center text-sm text-slate-500">Memuat materi perkuliahan Pertemuan 11...</div>
+        </div>
+    </main>
+
+    <!-- Footer Navigasi Bawah -->
+    <footer class="sticky bottom-0 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 py-3 px-4 sm:px-6">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+            <button type="button" id="prevSlideBtn" onclick="changeSlide(-1)" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+                <i class="fa-solid fa-arrow-left text-xs"></i>
+                <span>Sebelumnya</span>
+            </button>
+
+            <div id="slideDotsContainer" class="hidden md:flex items-center gap-1.5 flex-wrap justify-center"></div>
+            <div class="md:hidden text-xs font-bold text-slate-500 dark:text-slate-400" id="mobileFooterCounter">1 / 14</div>
+
+            <button type="button" id="nextSlideBtn" onclick="changeSlide(1)" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+                <span id="nextBtnText">Selanjutnya</span>
+                <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Modal Penjelasan Istilah -->
+    <div id="termModalBackdrop" onclick="closeTermModal()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl slide-enter max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-4 mb-4">
+                <div>
+                    <span id="termCategoryBadge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">Kategori</span>
+                    <h3 id="termTitle" class="text-xl font-extrabold text-slate-900 dark:text-white mt-1.5">Nama Istilah</h3>
+                </div>
+                <button type="button" onclick="closeTermModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <p id="termMainDesc" class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-700/70"></p>
+                <div class="p-3.5 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/70">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Penerapan di Panel Admin UMKM:</div>
+                    <p id="termDetailDesc" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs px-1">
+                    <span id="termSourceName" class="font-semibold text-slate-400">Topik</span>
+                    <button type="button" onclick="closeTermModal(); openGlossaryIndex();" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Buka Kamus Lengkap &rarr;</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Kamus Istilah Lengkap -->
+    <div id="glossaryModalBackdrop" onclick="closeGlossaryIndex()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden slide-enter">
+            <div class="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Kamus Istilah Pertemuan 11 (UPDATE, DELETE, &amp; Redirect)</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Penjelasan singkat istilah pengelolaan data penuh (CRUD) di PHP &amp; MySQL.</p>
+                </div>
+                <button type="button" onclick="closeGlossaryIndex()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                    <input id="glossarySearchInput" oninput="renderGlossaryList(this.value)" type="text" placeholder="Cari: UPDATE, DELETE, WHERE, Parameter ID, input hidden, Redirect, header Location, ALTER TABLE..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
+            <div id="glossaryListGrid" class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. KAMUS ISTILAH: CRUD LENGKAP (UPDATE, DELETE, HIDDEN INPUT, REDIRECT)
+        // =========================================================================
+        const GLOSSARY_DB = {
+            sql_update: {
+                title: "Query SQL UPDATE ... SET ... WHERE",
+                category: "Operasi Ubah Data",
+                main: "Perintah SQL untuk mengubah isi kolom pada baris yang sudah ada di dalam tabel. Formatnya: UPDATE nama_tabel SET kolom1 = 'nilai_baru' WHERE id = 2;.",
+                detail: "Dipakai saat admin UMKM mengubah harga produk yang naik, memperbaiki nama menu, atau mengubah status pesanan dari 'Menunggu' menjadi 'Selesai'.",
+                source: "Perintah SQL"
+            },
+            sql_delete: {
+                title: "Query SQL DELETE FROM ... WHERE",
+                category: "Operasi Hapus Data",
+                main: "Perintah SQL untuk menghapus baris data dari tabel secara permanen. Formatnya: DELETE FROM nama_tabel WHERE id = 3;.",
+                detail: "Dipakai saat suatu produk sudah tidak dijual lagi (discontinued) atau ada pesanan uji coba yang perlu dibersihkan dari database.",
+                source: "Perintah SQL"
+            },
+            klausa_where: {
+                title: "Klausa Wajib WHERE id = ...",
+                category: "Aturan Penting SQL",
+                main: "Syarat penentu baris mana yang menjadi target perintah UPDATE atau DELETE. Tanpa klausa WHERE, MySQL akan mengubah atau menghapus SELURUH baris yang ada di tabel sekaligus!",
+                detail: "Kita selalu menargetkan Primary Key (kolom id) karena nilainya unik, sehingga hanya cocok dengan tepat 1 produk atau 1 pesanan.",
+                source: "Keselamatan Data"
+            },
+            param_url_id: {
+                title: "Mengirim ID Lewat Tautan URL (?id=...)",
+                category: "Alur Edit & Hapus",
+                main: "Cara memberi tahu halaman edit_produk.php atau hapus_produk.php baris mana yang baru saja diklik admin, dengan menempelkan nomor ID pada tautan: edit_produk.php?id=2.",
+                detail: "Di halaman tujuan, nomor ID tersebut langsung ditangkap menggunakan $id = (int) ($_GET[\"id\"] ?? 0);.",
+                source: "Integrasi PHP"
+            },
+            input_hidden: {
+                title: "Input Tersembunyi (<input type=\"hidden\">)",
+                category: "Formulir Edit",
+                main: "Kotak input HTML yang tidak terlihat oleh pengguna di layar, tetapi nilainya tetap ikut dikirim ke PHP saat tombol Simpan diklik.",
+                detail: "Pada edit_produk.php, kita menaruh <input type=\"hidden\" name=\"id\" value=\"<?= $p['id'] ?>\"> agar nomor ID produk ikut terkirim ke update_produk.php tanpa bisa diubah sembarangan oleh admin.",
+                source: "Integrasi Form"
+            },
+            php_redirect: {
+                title: "Redirect Otomatis (header(\"Location: ...\"))",
+                category: "Pengalaman Pengguna",
+                main: "Perintah PHP untuk langsung mengarahkan browser berpindah halaman secara otomatis setelah proses database selesai (misal kembali ke kelola_produk.php), diikuti exit;.",
+                detail: "Admin tidak perlu mengklik tombol 'Kembali' secara manual dan langsung melihat tabel terbaru setelah mengedit atau menghapus data.",
+                source: "Alur Aplikasi"
+            },
+            alter_table: {
+                title: "Perintah SQL ALTER TABLE",
+                category: "Pengembangan Tabel",
+                main: "Perintah untuk mengubah struktur tabel yang sudah terlanjur dibuat, misalnya menambahkan kolom baru tanpa harus menghapus tabel dan data lama yang sudah tersimpan.",
+                detail: "Hari ini kita memakai ALTER TABLE pesanan ADD status VARCHAR(20) DEFAULT 'Menunggu'; agar tabel pesanan dari Pertemuan 10 langsung memiliki kolom status pengerjaan.",
+                source: "Struktur Tabel"
+            }
+        };
+
+        // =========================================================================
+        // 2. HELPER UI, STATE SIMULASI, & BANK EVALUASI
+        // =========================================================================
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function term(key, customLabel) {
+            const item = GLOSSARY_DB[key];
+            if (!item) return customLabel || key;
+            const label = customLabel || item.title.split(' (')[0];
+            return '<span class="tech-term" onclick="showTerm(\'' + key + '\')">' + label + '</span>';
+        }
+
+        function slideBridgeTop(text) {
+            return '<div class="px-3.5 py-2 rounded-2xl bg-slate-100/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-300">' +
+                '<span class="px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-extrabold text-[10px] uppercase shrink-0">📌 Fokus Slide</span>' +
+                '<span class="font-medium leading-snug">' + text + '</span>' +
+                '</div>';
+        }
+
+        function slideBridgeNext(text) {
+            return '<div class="px-4 py-2.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/35 border border-indigo-200/80 dark:border-indigo-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-200">' +
+                '<div class="flex items-center gap-2"><span class="text-indigo-600 dark:text-indigo-400 font-extrabold shrink-0">👉 Selanjutnya:</span><span class="font-semibold leading-snug">' + text + '</span></div>' +
+                '<button type="button" onclick="changeSlide(1)" class="self-start sm:self-center px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-[11px] shrink-0 transition">Slide Berikutnya &rarr;</button>' +
+                '</div>';
+        }
+
+        function renderNumberedCode(filename, lang, lines, badgeText) {
+            const rows = lines.map(function (ln, idx) {
+                return '<div class="flex"><span class="w-7 pr-2.5 text-right text-slate-500 select-none shrink-0">' + (idx + 1) + '</span><span class="flex-1 whitespace-pre">' + escapeHtml(ln) + '</span></div>';
+            }).join('');
+            const labelRight = badgeText || 'Ketik di VS Code';
+            return '<div class="rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden flex flex-col">' +
+                '<div class="px-3.5 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">' +
+                '<div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded bg-indigo-600 text-white font-mono text-[10px] font-extrabold">' + escapeHtml(lang) + '</span><span class="font-mono text-xs font-extrabold text-amber-300">' + escapeHtml(filename) + '</span></div>' +
+                '<span class="text-[10px] font-bold text-emerald-400"><i class="fa-solid fa-keyboard mr-1"></i>' + escapeHtml(labelRight) + '</span>' +
+                '</div>' +
+                '<div class="p-3 text-slate-200 font-mono text-[11px] leading-relaxed overflow-x-auto">' + rows + '</div>' +
+                '</div>';
+        }
+
+        let currentSlideIndex = 0;
+        const TOTAL_SLIDES = 14;
+
+        let s4Mode = 'upd_ok';
+        let s6Step = 1;
+        let activeEvalTab = 'tugas';
+        let bizChoices = {};
+        let tfChoices = {};
+
+        const BIZ_CASES = [
+            {
+                id: 1,
+                badge: "🎯 Kasus 1 • Risiko Fatal Lupa Klausa WHERE",
+                title: "Admin toko ingin menaikkan harga 'Kopi Susu Gula Aren' (ID = 1) menjadi Rp 22.000, tetapi ia keliru menulis query: UPDATE produk SET harga = 22000; (tanpa WHERE). Apa akibatnya bagi toko?",
+                opts: [
+                    { ltr: "A", text: "Seluruh produk di tabel (termasuk Arabika Gayo Rp 65.000) ikut berubah harganya menjadi Rp 22.000 semua! Wajib selalu pasang WHERE id = 1.", correct: true, explain: "Tepat! Tanpa WHERE, perintah UPDATE menyapu seluruh baris di tabel dan sangat berbahaya bagi bisnis." },
+                    { ltr: "B", text: "MySQL otomatis menebak dan hanya mengubah baris nomor 1 saja.", correct: false, explain: "Keliru. MySQL tidak menebak. Jika WHERE tidak ditulis, semua baris dianggap memenuhi syarat." }
+                ]
+            },
+            {
+                id: 2,
+                badge: "🎯 Kasus 2 • Peran <input type=\"hidden\"> pada Form Edit",
+                title: "Pada halaman edit_produk.php, mengapa kita menaruh <input type=\"hidden\" name=\"id\" value=\"<?= $p['id'] ?>\"> di dalam tag <form>?",
+                opts: [
+                    { ltr: "A", text: "Supaya nomor ID produk yang sedang diedit ikut terkirim ke update_produk.php (untuk klausa WHERE id = $id) tanpa perlu tampil atau diubah oleh admin.", correct: true, explain: "Sangat tepat! Tanpa input tersembunyi ini, update_produk.php tidak tahu baris produk nomor berapa yang harus diperbarui." },
+                    { ltr: "B", text: "Supaya harga produk tidak terlihat oleh pembeli di halaman katalog.", correct: false, explain: "Salah. Input hidden pada form edit khusus membawa identitas ID baris secara diam-diam saat form dikirim." }
+                ]
+            },
+            {
+                id: 3,
+                badge: "🎯 Kasus 3 • Alur Kerja Redirect (header Location)",
+                title: "Setelah admin mengklik tombol 'Hapus' pada kelola_produk.php dan file hapus_produk.php selesai menjalankan query DELETE, mengapa kita menulis header(\"Location: kelola_produk.php\"); di baris akhirnya?",
+                opts: [
+                    { ltr: "A", text: "Agar browser otomatis kembali ke halaman tabel kelola_produk.php sehingga admin langsung melihat daftar produk terbaru tanpa tertahan di layar putih kosong.", correct: true, explain: "Benar! Redirect membuat alur kerja dashboard admin terasa cepat dan mulus." },
+                    { ltr: "B", text: "Karena perintah DELETE tidak bisa berjalan jika tidak ada perintah header().", correct: false, explain: "Keliru. Query DELETE tetap berjalan tanpa header(), tetapi tanpa redirect pengguna hanya melihat layar kosong." }
+                ]
+            },
+            {
+                id: 4,
+                badge: "🎯 Kasus 4 • Memperbarui Struktur Tabel Tanpa Kehilangan Data",
+                title: "Tabel pesanan dari Pertemuan 10 sudah berisi 15 data pesanan pelanggan, lalu kini kita ingin menambahkan kolom baru bernama 'status'. Cara mana yang paling tepat?",
+                opts: [
+                    { ltr: "A", text: "Menambahkan kolom baru menggunakan ALTER TABLE pesanan ADD status VARCHAR(20) DEFAULT 'Menunggu'; sehingga 15 data pesanan lama tetap aman tersimpan.", correct: true, explain: "Benar sekali! ALTER TABLE menambah struktur baru tanpa mengorbankan riwayat transaksi yang sudah ada." },
+                    { ltr: "B", text: "Menghapus (DROP) tabel pesanan lama beserta seluruh isinya lalu membuat tabel baru dari awal.", correct: false, explain: "Jangan! Di bisnis nyata, menghapus tabel transaksi berarti menghilangkan seluruh data riwayat penjualan toko." }
+                ]
+            }
+        ];
+
+        const TF_QUIZ = [
+            { id: 1, text: "Perintah SQL DELETE FROM produk; (tanpa klausa WHERE) akan menghapus seluruh isi baris data pada tabel produk sekaligus.", answer: "true", explain: "Benar! Oleh karena itu, biasakan selalu menulis klausa WHERE id = ... sebelum menjalankan UPDATE atau DELETE." },
+            { id: 2, text: "Pada halaman edit_produk.php, kita menggunakan query SELECT terlebih dahulu agar data produk lama langsung muncul mengisi kotak input (value=\"...\").", answer: "true", explain: "Benar! Admin tidak perlu mengetik ulang seluruh nama dan kategori dari nol, cukup ubah bagian yang ingin diperbarui." },
+            { id: 3, text: "Untuk mengubah lebih dari satu kolom sekaligus pada perintah UPDATE, tiap pasangan kolom = nilai dipisahkan oleh tanda koma (,).", answer: "true", explain: "Benar! Contoh: UPDATE produk SET nama = '$nama', harga = $harga WHERE id = $id." },
+            { id: 4, text: "Perintah header(\"Location: kelola_produk.php\"); di PHP boleh ditaruh di bawah tag <h1> dan <table> yang sudah dicetak ke layar.", answer: "false", explain: "Salah! header(\"Location: ...\") harus dijalankan sebelum ada output HTML/echo yang dicetak ke layar (di file pemroses murni seperti hapus_produk.php dan update_produk.php)." },
+            { id: 5, text: "Dengan tuntasnya Create (INSERT), Read (SELECT), Update (UPDATE), dan Delete (DELETE), aplikasi toko UMKM kita kini sudah memiliki siklus CRUD penuh.", answer: "true", explain: "Benar! Keempat operasi inilah tulang punggung hampir semua aplikasi manajemen bisnis digital." }
+        ];
+
+        // =========================================================================
+        // 3. RENDER SLIDE 1 S/D SLIDE 7 (TEORI UPDATE/DELETE + 2 SIMULASI)
+        // =========================================================================
+        function renderSlide1() {
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-5">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto">
+                        <div class="lg:col-span-7 space-y-4">
+                            <div class="inline-flex flex-wrap items-center gap-2">
+                                <span class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold border border-indigo-200 dark:border-indigo-800">Pertemuan 11 • Pemrograman Web (Bisnis Digital)</span>
+                                <span class="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold border border-emerald-200 dark:border-emerald-800">CRUD Penuh • Panel Admin &amp; Kasir UMKM</span>
+                            </div>
+
+                            <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white leading-tight tracking-tight">
+                                Melengkapi <span class="text-indigo-600 dark:text-indigo-400">CRUD Penuh</span>: Ubah Data (<span class="text-amber-600 dark:text-amber-400">UPDATE</span>) &amp; Hapus (<span class="text-rose-600 dark:text-rose-400">DELETE</span>)
+                            </h2>
+
+                            <p class="text-xs sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Pada Pertemuan 10, kita sudah menguasai <strong>Create (<code>INSERT</code>)</strong> dan <strong>Read (<code>SELECT</code>)</strong> pada folder <code>belajar-php/</code> dan database <code>db_toko</code>. Hari ini kita menuntaskan dua operasi terakhir, yaitu ${term('sql_update', 'UPDATE')} dan ${term('sql_delete', 'DELETE')}, sehingga admin UMKM dapat mengubah harga, menghapus menu, dan memperbarui status pesanan langsung dari web tanpa membuka phpMyAdmin!
+                            </p>
+
+                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5">
+                                <div class="font-extrabold text-indigo-700 dark:text-indigo-300 uppercase text-[11px]">Tujuan Pertemuan Hari Ini:</div>
+                                <ol class="list-decimal list-inside space-y-1 text-slate-600 dark:text-slate-300">
+                                    <li>Memahami sintaks <code>UPDATE</code> &amp; <code>DELETE</code> serta aturan keselamatan klausa <code>WHERE id = ...</code>.</li>
+                                    <li>Menguasai alur kirim ID lewat URL (<code>?id=...</code>), <code>&lt;input type="hidden"&gt;</code>, dan <em>redirect</em> otomatis (<code>header("Location: ...")</code>).</li>
+                                    <li>Membangun halaman kelola produk (<code>kelola_produk.php</code>, <code>edit_produk.php</code>, <code>update_produk.php</code>, <code>hapus_produk.php</code>) serta pembaruan status pesanan kasir.</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5">
+                            <div class="p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2.5">
+                                <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Alur 14 Slide (Teori &rarr; Praktik Bertahap)</div>
+                                <div class="space-y-2 text-xs">
+                                    <button type="button" onclick="goToSlide(1)" class="w-full text-left flex items-start gap-3 p-2.5 rounded-2xl bg-white hover:bg-indigo-50/50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition">
+                                        <span class="w-7 h-7 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center shrink-0">1</span>
+                                        <div><strong class="text-slate-900 dark:text-white block">Teori UPDATE, DELETE &amp; WHERE (Slide 2 s/d 4)</strong><span class="text-slate-500">Kebutuhan bisnis, sintaks SQL, &amp; simulasi bahaya lupa WHERE.</span></div>
+                                    </button>
+                                    <button type="button" onclick="goToSlide(4)" class="w-full text-left flex items-start gap-3 p-2.5 rounded-2xl bg-white hover:bg-indigo-50/50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition">
+                                        <span class="w-7 h-7 rounded-xl bg-sky-600 text-white font-extrabold flex items-center justify-center shrink-0">2</span>
+                                        <div><strong class="text-slate-900 dark:text-white block">Alur Edit Data, Hidden ID &amp; Redirect (Slide 5 s/d 7)</strong><span class="text-slate-500">URL ?id=, input hidden, header Location, &amp; kolom status.</span></div>
+                                    </button>
+                                    <button type="button" onclick="goToSlide(7)" class="w-full text-left flex items-start gap-3 p-2.5 rounded-2xl bg-white hover:bg-emerald-50/60 dark:bg-slate-900 border border-emerald-300 dark:border-emerald-800 transition">
+                                        <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white font-extrabold flex items-center justify-center shrink-0">3</span>
+                                        <div><strong class="text-slate-900 dark:text-white block">6 Tahap Praktik CRUD di VS Code (Slide 8 s/d 13)</strong><span class="text-slate-500">Kelola produk, hapus, form edit, update, &amp; status pesanan.</span></div>
+                                    </button>
+                                    <button type="button" onclick="goToSlide(13)" class="w-full text-left flex items-start gap-3 p-2.5 rounded-2xl bg-white hover:bg-indigo-50/50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition">
+                                        <span class="w-7 h-7 rounded-xl bg-purple-600 text-white font-extrabold flex items-center justify-center shrink-0">4</span>
+                                        <div><strong class="text-slate-900 dark:text-white block">Tugas Mandiri &amp; Evaluasi (Slide 14)</strong><span class="text-slate-500">4 tantangan mandiri, panduan error, 4 kasus &amp; 5 kuis.</span></div>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Kita mulai di Slide 2 (Teori 1): mengapa toko online wajib memiliki fitur Ubah dan Hapus data agar tidak merepotkan pemilik UMKM?")}
+                </div>
+            `;
+        }
+
+        function renderSlide2() {
+            const cruds = [
+                { l: "C", n: "Create (Tambah)", sql: "INSERT INTO", status: "Sudah (P10)", cls: "bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700", badge: "bg-slate-600 text-white", desc: "Menyimpan pesanan baru dari pembeli atau menambah menu baru ke tabel." },
+                { l: "R", n: "Read (Tampil)", sql: "SELECT ... FROM", status: "Sudah (P10)", cls: "bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700", badge: "bg-slate-600 text-white", desc: "Menampilkan katalog ke pembeli, filter pencarian, & rekap pesanan kasir." },
+                { l: "U", n: "Update (Ubah)", sql: "UPDATE ... SET", status: "Fokus Hari Ini!", cls: "bg-amber-50/80 dark:bg-amber-950/30 border-2 border-amber-500", badge: "bg-amber-500 text-slate-950", desc: "Menyesuaikan harga naik, memperbaiki salah ketik menu, & ubah status order." },
+                { l: "D", n: "Delete (Hapus)", sql: "DELETE FROM", status: "Fokus Hari Ini!", cls: "bg-rose-50/80 dark:bg-rose-950/30 border-2 border-rose-500", badge: "bg-rose-600 text-white", desc: "Menghapus produk yang berhenti diproduksi atau pesanan uji coba/batal." }
+            ];
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Dalam operasional bisnis digital sehari-hari, data toko selalu berubah: harga bahan naik, promo berakhir, stok menu diganti, dan pesanan selesai dikirim.")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Teori 1 • Melengkapi Siklus Manajemen Data (CRUD)</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Mengapa Panel Admin UMKM Wajib Punya <code>UPDATE</code> &amp; <code>DELETE</code>?</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs my-auto">
+                        ${cruds.map(c => `
+                            <div class="p-4 rounded-2xl ${c.cls} flex flex-col justify-between gap-2.5">
+                                <div class="space-y-1.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="w-7 h-7 rounded-lg ${c.badge} font-extrabold flex items-center justify-center text-sm">${c.l}</span>
+                                        <span class="text-[10px] font-extrabold opacity-80">${c.status}</span>
+                                    </div>
+                                    <div class="font-extrabold text-slate-900 dark:text-white text-sm pt-1">${c.n}</div>
+                                    <p class="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">${c.desc}</p>
+                                </div>
+                                <code class="p-1.5 rounded bg-slate-900 text-amber-200 font-mono text-[10.5px] block">${c.sql}</code>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                        <i class="fa-solid fa-store text-indigo-600 mr-1.5"></i><strong>Nilai Bisnis:</strong> Pemilik kedai kopi atau kasir tidak mungkin diminta membuka <code>phpMyAdmin</code> setiap kali ingin mengganti harga atau menandai pesanan selesai. Semua tombol <strong>Edit</strong>, <strong>Hapus</strong>, dan <strong>Selesai</strong> harus tersedia rapi di halaman web!
+                    </div>
+                    ${slideBridgeNext("Selanjutnya di Slide 3 (Teori 2): mengenal sintaks SQL UPDATE & DELETE beserta aturan emas klausa WHERE id = ...")}
+                </div>
+            `;
+        }
+
+        function renderSlide3() {
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Perbedaan besar antara SELECT/INSERT dengan UPDATE/DELETE: keduanya menyentuh data yang sudah ada sehingga wajib dilengkapi target WHERE yang tepat.")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Teori 2 • ${term('sql_update', 'SQL UPDATE')}, ${term('sql_delete', 'SQL DELETE')}, &amp; ${term('klausa_where', 'Klausa WHERE')}</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Sintaks <code>UPDATE</code> &amp; <code>DELETE</code> + Aturan Wajib <code>WHERE id = ...</code></h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs my-auto">
+                        <div class="p-4 rounded-2xl bg-slate-950 text-slate-100 border border-slate-800 space-y-2.5 flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <span class="px-2.5 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-[10.5px] inline-block">1. UBAH DATA (UPDATE)</span>
+                                <pre class="p-3 rounded-xl bg-slate-900 text-amber-200 font-mono text-[11px] overflow-x-auto leading-relaxed">UPDATE produk
+SET nama = 'Kopi Susu Aren Jumbo',
+    kategori = 'Minuman',
+    harga = 24000
+WHERE id = 1;</pre>
+                            </div>
+                            <ul class="list-disc pl-4 space-y-1 text-slate-300 text-[11.5px] leading-relaxed">
+                                <li>Setiap perubahan <code>kolom = nilai</code> dipisahkan tanda <strong>koma (<code>,</code>)</strong>.</li>
+                                <li>Nilai teks memakai kutip tunggal (<code>'...'</code>), nilai angka tanpa kutip.</li>
+                                <li>Tutup dengan <strong><code>WHERE id = ...</code></strong> agar hanya baris itu yang berubah.</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-slate-950 text-slate-100 border border-slate-800 space-y-2.5 flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <span class="px-2.5 py-0.5 rounded bg-rose-600 text-white font-extrabold text-[10.5px] inline-block">2. HAPUS DATA (DELETE)</span>
+                                <pre class="p-3 rounded-xl bg-slate-900 text-rose-300 font-mono text-[11px] overflow-x-auto leading-relaxed">DELETE FROM produk
+WHERE id = 3;</pre>
+                            </div>
+                            <ul class="list-disc pl-4 space-y-1 text-slate-300 text-[11.5px] leading-relaxed">
+                                <li>Langsung tulis <code>DELETE FROM nama_tabel</code> (tidak perlu pakai tanda bintang <code>*</code>).</li>
+                                <li>Wajib diikuti <strong><code>WHERE id = ...</code></strong> agar hanya 1 produk yang terhapus.</li>
+                                <li>Penghapusan di MySQL bersifat <strong>permanen</strong> (tidak ada tombol <em>Undo / Ctrl+Z</em>!).</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-rose-50/90 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800 text-xs text-rose-950 dark:text-rose-100 font-semibold">
+                        <i class="fa-solid fa-triangle-exclamation text-rose-600 mr-1.5"></i><strong>Aturan Emas Basis Data:</strong> Jangan pernah mengetik <code>UPDATE</code> atau <code>DELETE</code> tanpa <code>WHERE id = ...</code>! Lihat akibatnya pada Simulasi Visual 1 di Slide 4.
+                    </div>
+                    ${slideBridgeNext("Uji langsung perbedaan perintah dengan WHERE vs lupa WHERE pada Simulasi Visual 1 (Slide 4)!")}
+                </div>
+            `;
+        }
+
+        function renderSlide4() {
+            const base = [
+                { id: 1, nama: "Kopi Susu Gula Aren", kategori: "Minuman", harga: 20000 },
+                { id: 2, nama: "Arabika Gayo 250g", kategori: "Biji Kopi", harga: 65000 },
+                { id: 3, nama: "Pisang Goreng Cokelat", kategori: "Makanan", harga: 15000 }
+            ];
+            let sql = "", rows = [], status = "", badgeCls = "", note = "";
+
+            if (s4Mode === 'upd_ok') {
+                sql = "UPDATE produk SET harga = 25000 WHERE id = 1;";
+                rows = base.map(r => r.id === 1 ? { ...r, harga: 25000, mark: 'ok' } : r);
+                status = "AMAN: Hanya 1 Baris (ID 1) Berubah";
+                badgeCls = "bg-emerald-600 text-white";
+                note = "Karena ada WHERE id = 1, hanya harga Kopi Susu Gula Aren yang naik menjadi Rp 25.000. Produk lainnya tetap aman.";
+            } else if (s4Mode === 'upd_bad') {
+                sql = "UPDATE produk SET harga = 25000;\n/* BAHAYA! LUPA MENULIS WHERE id = ... */";
+                rows = base.map(r => ({ ...r, harga: 25000, mark: 'danger' }));
+                status = "BAHAYA: SEMUA HARGA TOKO TERTIMPA!";
+                badgeCls = "bg-rose-600 text-white";
+                note = "Bencana bisnis! Arabika Gayo Rp 65.000 dan Pisang Goreng Rp 15.000 ikut berubah semua menjadi Rp 25.000 gara-gara lupa WHERE!";
+            } else if (s4Mode === 'del_ok') {
+                sql = "DELETE FROM produk WHERE id = 3;";
+                rows = base.filter(r => r.id !== 3);
+                status = "AMAN: Hanya 1 Baris (ID 3) Terhapus";
+                badgeCls = "bg-emerald-600 text-white";
+                note = "Pisang Goreng Cokelat (ID 3) berhasil dihapus dari katalog, sementara ID 1 dan ID 2 tetap tersimpan utuh.";
+            } else {
+                sql = "DELETE FROM produk;\n/* BAHAYA! LUPA MENULIS WHERE id = ... */";
+                rows = [];
+                status = "BENCANA: SELURUH TABEL KOSONG MELOMPONG!";
+                badgeCls = "bg-rose-600 text-white";
+                note = "Seluruh katalog produk toko langsung hilang permanen dalam sekejap karena tidak ada syarat WHERE!";
+            }
+
+            const trHtml = rows.length === 0
+                ? '<tr><td colspan="4" class="p-6 text-center text-rose-600 dark:text-rose-400 font-extrabold"><i class="fa-solid fa-trash-can mr-1.5"></i>0 baris ditemukan! Seluruh isi tabel produk telah terhapus!</td></tr>'
+                : rows.map(r => `
+                    <tr class="border-t dark:border-slate-700 ${r.mark === 'ok' ? 'bg-emerald-50 dark:bg-emerald-950/50' : (r.mark === 'danger' ? 'bg-rose-50 dark:bg-rose-950/50' : '')}">
+                        <td class="p-2 font-mono">${r.id}</td>
+                        <td class="p-2 font-bold">${escapeHtml(r.nama)}</td>
+                        <td class="p-2">${escapeHtml(r.kategori)}</td>
+                        <td class="p-2 font-mono font-bold ${r.mark === 'ok' ? 'text-emerald-700 dark:text-emerald-300' : (r.mark === 'danger' ? 'text-rose-700 dark:text-rose-300' : '')}">Rp ${r.harga.toLocaleString('id-ID')}</td>
+                    </tr>`).join('');
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Bandingkan hasil eksekusi UPDATE dan DELETE yang memakai WHERE vs yang lupa menulis WHERE!")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">Simulasi Visual 1 • Keselamatan Data SQL</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Uji Efek <code>UPDATE</code> &amp; <code>DELETE</code>: Dengan <code>WHERE</code> vs Tanpa <code>WHERE</code></h2>
+                    </div>
+
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+                        <button type="button" onclick="setS4Mode('upd_ok')" class="p-2.5 rounded-xl border-2 text-left transition ${s4Mode === 'upd_ok' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
+                            <div class="text-[10px] font-bold opacity-80">Benar</div>
+                            <div class="font-extrabold">UPDATE + WHERE</div>
+                        </button>
+                        <button type="button" onclick="setS4Mode('upd_bad')" class="p-2.5 rounded-xl border-2 text-left transition ${s4Mode === 'upd_bad' ? 'bg-rose-600 text-white border-rose-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
+                            <div class="text-[10px] font-bold opacity-80">Bahaya!</div>
+                            <div class="font-extrabold">UPDATE Tanpa WHERE</div>
+                        </button>
+                        <button type="button" onclick="setS4Mode('del_ok')" class="p-2.5 rounded-xl border-2 text-left transition ${s4Mode === 'del_ok' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
+                            <div class="text-[10px] font-bold opacity-80">Benar</div>
+                            <div class="font-extrabold">DELETE + WHERE</div>
+                        </button>
+                        <button type="button" onclick="setS4Mode('del_bad')" class="p-2.5 rounded-xl border-2 text-left transition ${s4Mode === 'del_bad' ? 'bg-rose-600 text-white border-rose-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
+                            <div class="text-[10px] font-bold opacity-80">Bencana!</div>
+                            <div class="font-extrabold">DELETE Tanpa WHERE</div>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch my-auto text-xs">
+                        <div class="lg:col-span-5 p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col justify-between gap-3">
+                            <div class="space-y-2">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase ${badgeCls}">${status}</span>
+                                <pre class="p-3 rounded-xl bg-slate-900 ${s4Mode.endsWith('bad') ? 'text-rose-300' : 'text-amber-200'} font-mono text-[11px] whitespace-pre-wrap leading-relaxed">${escapeHtml(sql)}</pre>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 leading-relaxed">${note}</div>
+                        </div>
+
+                        <div class="lg:col-span-7 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+                            <div class="font-extrabold text-slate-900 dark:text-white">Keadaan Tabel <code>produk</code> Setelah Query Dijalankan:</div>
+                            <div class="rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-900">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                                        <tr><th class="p-2">id</th><th class="p-2">nama</th><th class="p-2">kategori</th><th class="p-2">harga</th></tr>
+                                    </thead>
+                                    <tbody>${trHtml}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Selanjutnya di Slide 5 (Teori 3): bagaimana halaman web memberi tahu PHP baris ID mana yang ingin diedit atau dihapus, lalu langsung kembali ke tabel?")}
+                </div>
+            `;
+        }
+
+        function renderSlide5() {
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Ada 3 teknik penghubung sederhana yang membuat tombol Edit dan Hapus di dashboard admin terasa mulus seperti aplikasi profesional.")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Teori 3 • ${term('param_url_id', 'Parameter URL ?id=')}, ${term('input_hidden', 'Input Hidden')}, &amp; ${term('php_redirect', 'Redirect PHP')}</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Tiga Teknik Kunci Membuat Tombol Edit &amp; Hapus di PHP</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs my-auto">
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2 flex flex-col justify-between">
+                            <div class="space-y-1.5">
+                                <span class="px-2 py-0.5 rounded bg-sky-600 text-white font-extrabold text-[10px] inline-block">1. KIRIM ID LEWAT LINK (?id=...)</span>
+                                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Di setiap baris tabel produk, kita tempelkan nomor ID baris pada link Edit &amp; Hapus. Di halaman tujuan, nomornya dibaca lewat <code>$_GET["id"]</code>.</p>
+                            </div>
+                            <pre class="p-2.5 rounded-xl bg-slate-900 text-sky-300 font-mono text-[10px] overflow-x-auto">&lt;a href="edit_produk.php?id=&lt;?= $p["id"] ?&gt;"&gt;Edit&lt;/a&gt;
+&lt;a href="hapus_produk.php?id=&lt;?= $p["id"] ?&gt;"&gt;Hapus&lt;/a&gt;</pre>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2 flex flex-col justify-between">
+                            <div class="space-y-1.5">
+                                <span class="px-2 py-0.5 rounded bg-purple-600 text-white font-extrabold text-[10px] inline-block">2. BAWA ID DENGAN INPUT HIDDEN</span>
+                                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Di dalam form <code>edit_produk.php</code>, nomor ID disisipkan secara tersembunyi agar saat tombol Simpan ditekan, <code>update_produk.php</code> tahu ID mana yang di-<code>UPDATE</code>.</p>
+                            </div>
+                            <pre class="p-2.5 rounded-xl bg-slate-900 text-purple-200 font-mono text-[10px] overflow-x-auto">&lt;input type="hidden" name="id"
+       value="&lt;?= $p["id"] ?&gt;"&gt;</pre>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border-2 border-emerald-500 space-y-2 flex flex-col justify-between">
+                            <div class="space-y-1.5">
+                                <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-extrabold text-[10px] inline-block">3. KEMBALI OTOMATIS (REDIRECT)</span>
+                                <p class="text-slate-700 dark:text-slate-200 leading-relaxed">Setelah query <code>DELETE</code> atau <code>UPDATE</code> selesai, kita langsung lempar browser kembali ke halaman tabel memakai <code>header("Location: ...")</code> agar daftar terbaru langsung terlihat.</p>
+                            </div>
+                            <pre class="p-2.5 rounded-xl bg-slate-900 text-emerald-300 font-mono text-[10px] overflow-x-auto">mysqli_query($conn, $sql);
+header("Location: kelola_produk.php");
+exit;</pre>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Lihat bagaimana ketiga file tersebut saling mengoper data pada Simulasi Visual 2 (Slide 6): Alur 3 Langkah Edit Data!")}
+                </div>
+            `;
+        }
+
+        function renderSlide6() {
+            const steps = {
+                1: {
+                    file: "1. kelola_produk.php (Halaman Daftar)",
+                    badge: "Admin Klik Tombol Edit",
+                    code: '<!-- Baris ID 2 di tabel kelola_produk.php -->\n<tr>\n  <td>2</td>\n  <td>Arabika Gayo 250g</td>\n  <td>Rp 65.000</td>\n  <td><a href="edit_produk.php?id=2">Edit</a></td>\n</tr>',
+                    explain: "Admin ingin menaikkan harga Arabika Gayo (ID = 2). Saat link Edit diklik, browser berpindah ke alamat edit_produk.php?id=2."
+                },
+                2: {
+                    file: "2. edit_produk.php (Form Terisi Otomatis)",
+                    badge: "PHP Tarik Data Lama via SELECT",
+                    code: '$id = (int) ($_GET["id"] ?? 0); // Dapat angka 2\n$hasil = mysqli_query($conn, "SELECT * FROM produk WHERE id = $id");\n$p = mysqli_fetch_assoc($hasil);\n\n<!-- Di HTML, kotak input otomatis terisi data lama: -->\n<input type="hidden" name="id" value="2">\n<input type="text" name="nama" value="Arabika Gayo 250g">\n<input type="number" name="harga" value="65000"> <!-- Admin ubah jadi 70000 -->',
+                    explain: "PHP mengambil data lama ID = 2 dari MySQL lalu mengisi atribut value=\"...\" di tiap kotak input. Admin cukup mengubah 65000 menjadi 70000 lalu klik Simpan!"
+                },
+                3: {
+                    file: "3. update_produk.php (Simpan & Redirect)",
+                    badge: "Jalankan UPDATE lalu Kembali",
+                    code: '$id    = (int) $_POST["id"];    // 2 (dari input hidden)\n$nama  = $_POST["nama"];        // "Arabika Gayo 250g"\n$harga = (int) $_POST["harga"]; // 70000\n\nmysqli_query($conn, "UPDATE produk SET nama=\'$nama\', harga=$harga WHERE id=$id");\nheader("Location: kelola_produk.php");\nexit;',
+                    explain: "MySQL memperbarui harga ID = 2 menjadi 70000, lalu perintah header(\"Location: kelola_produk.php\") seketika membawa admin kembali ke tabel dengan harga baru!"
+                }
+            };
+            const cur = steps[s6Step];
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Berbeda dari Hapus (langsung 1 langkah), proses Edit data berjalan dalam 3 langkah estafet yang rapi. Klik Tahap 1, 2, dan 3!")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">Simulasi Visual 2 • Alur Estafet 3 File Edit Data</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Perjalanan Mengubah Harga Produk: Tabel &rarr; Form Edit &rarr; Update DB</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                        <button type="button" onclick="setS6Step(1)" class="p-3 rounded-2xl border-2 text-left transition ${s6Step === 1 ? 'bg-sky-600 text-white border-sky-600 shadow-xs' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
+                            <div class="text-[10px] font-bold uppercase opacity-80">Tahap 1 (Kirim ?id=2)</div>
+                            <div class="font-extrabold mt-0.5">kelola_produk.php</div>
+                        </button>
+                        <button type="button" onclick="setS6Step(2)" class="p-3 rounded-2xl border-2 text-left transition ${s6Step === 2 ? 'bg-purple-600 text-white border-purple-600 shadow-xs' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
+                            <div class="text-[10px] font-bold uppercase opacity-80">Tahap 2 (SELECT &amp; Form)</div>
+                            <div class="font-extrabold mt-0.5">edit_produk.php</div>
+                        </button>
+                        <button type="button" onclick="setS6Step(3)" class="p-3 rounded-2xl border-2 text-left transition ${s6Step === 3 ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
+                            <div class="text-[10px] font-bold uppercase opacity-80">Tahap 3 (UPDATE &amp; Redirect)</div>
+                            <div class="font-extrabold mt-0.5">update_produk.php</div>
+                        </button>
+                    </div>
+
+                    <div class="p-5 rounded-3xl bg-slate-950 text-slate-100 border border-slate-800 space-y-3 my-auto text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-mono font-extrabold text-amber-300 text-sm">${escapeHtml(cur.file)}</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[10.5px] font-extrabold">${cur.badge}</span>
+                        </div>
+                        <pre class="p-3.5 rounded-2xl bg-slate-900 text-emerald-300 font-mono text-[11px] overflow-x-auto whitespace-pre-wrap leading-relaxed">${escapeHtml(cur.code)}</pre>
+                        <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 leading-relaxed">
+                            <i class="fa-solid fa-circle-info text-sky-400 mr-1.5"></i>${cur.explain}
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Terakhir sebelum praktik (Slide 7, Teori 4): penerapan UPDATE kedua untuk bisnis, yaitu mengubah status pesanan pelanggan di kasir menggunakan ALTER TABLE!")}
+                </div>
+            `;
+        }
+
+        function renderSlide7() {
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Selain mengedit harga produk, perintah UPDATE juga dipakai kasir untuk memantau progres pesanan: Menunggu -> Diproses -> Selesai.")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Teori 4 • ${term('alter_table', 'ALTER TABLE')} &amp; Alur Status Pesanan UMKM</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Menambah Kolom <code>status</code> Tanpa Menghapus Data Pesanan Lama</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch my-auto text-xs">
+                        <div class="lg:col-span-6 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5 flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <div class="font-extrabold text-indigo-700 dark:text-indigo-300 text-sm">Kenapa Memakai <code>ALTER TABLE</code>?</div>
+                                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    Pada Pertemuan 10, tabel <code>pesanan</code> kita belum memiliki kolom <code>status</code>. Jika kita menghapus tabelnya lalu membuat ulang, semua data pesanan uji kemarin akan ikut hilang. Dengan <strong><code>ALTER TABLE</code></strong>, kita cukup menambahkan 1 kolom baru di ujung tabel, dan seluruh baris lama otomatis terisi nilai bawaan <code>'Menunggu'</code>!
+                                </p>
+                            </div>
+                            <pre class="p-3 rounded-xl bg-slate-900 text-amber-200 font-mono text-[11px] overflow-x-auto">ALTER TABLE pesanan
+ADD status VARCHAR(20) DEFAULT 'Menunggu';</pre>
+                        </div>
+
+                        <div class="lg:col-span-6 p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border-2 border-emerald-500 space-y-3 flex flex-col justify-between">
+                            <div class="space-y-1.5">
+                                <div class="font-extrabold text-emerald-800 dark:text-emerald-300 text-sm">Alur Tombol 1-Klik di Dashboard Kasir:</div>
+                                <p class="text-slate-700 dark:text-slate-200 leading-relaxed">
+                                    Kasir tidak perlu membuka form edit panjang hanya untuk menandai pesanan selesai. Cukup 1 klik tautan <code>ubah_status.php?id=5</code>, PHP langsung menjalankan:
+                                </p>
+                                <pre class="p-3 rounded-xl bg-slate-900 text-emerald-300 font-mono text-[11px] overflow-x-auto">UPDATE pesanan SET status = 'Selesai' WHERE id = 5;</pre>
+                            </div>
+                            <div class="flex items-center justify-around p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-300 font-bold text-[11px]">
+                                <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">⏳ Menunggu</span>
+                                <span>&rarr; klik tombol &rarr;</span>
+                                <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white">✅ Selesai</span>
+                            </div>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Teori selesai! Pastikan Apache & MySQL menyala di XAMPP, buka folder belajar-php/ di VS Code, lalu mulai Praktik Tahap 1 di Slide 8!")}
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 4. RENDER SLIDE 8 S/D SLIDE 13 (6 TAHAP PRAKTIK BERTAHAP DI VS CODE)
+        // =========================================================================
+        function renderSlide8() {
+            const codeKelola = [
+                '<?php',
+                '  include "koneksi.php";',
+                '  $hasil = mysqli_query($conn, "SELECT * FROM produk ORDER BY id DESC");',
+                '?>',
+                '<h2>Kelola Produk Admin (CRUD)</h2>',
+                '<table border="1" cellpadding="8" cellspacing="0">',
+                '  <tr>',
+                '    <th>ID</th><th>Nama Produk</th><th>Kategori</th><th>Harga</th><th>Aksi</th>',
+                '  </tr>',
+                '  <?php while ($p = mysqli_fetch_assoc($hasil)): ?>',
+                '  <tr>',
+                '    <td><?= $p["id"] ?></td>',
+                '    <td><?= $p["nama"] ?></td>',
+                '    <td><?= $p["kategori"] ?></td>',
+                '    <td>Rp <?= number_format($p["harga"], 0, ",", ".") ?></td>',
+                '    <td>',
+                '      <a href="edit_produk.php?id=<?= $p["id"] ?>">Edit</a> |',
+                '      <a href="hapus_produk.php?id=<?= $p["id"] ?>">Hapus</a>',
+                '    </td>',
+                '  </tr>',
+                '  <?php endwhile; ?>',
+                '</table>'
+            ];
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-3.5">
+                    ${slideBridgeTop("Tahap 1: Membuat halaman tabel utama admin (kelola_produk.php) yang memiliki tautan Edit dan Hapus dengan parameter ?id=.")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Praktik Tahap 1/6 • Tabel Admin Produk (<code>kelola_produk.php</code>)</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Menampilkan Tabel Produk dengan Tombol <code>Edit</code> &amp; <code>Hapus</code></h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch my-auto text-xs">
+                        <div class="lg:col-span-7">
+                            ${renderNumberedCode('kelola_produk.php', 'PHP + HTML', codeKelola)}
+                        </div>
+
+                        <div class="lg:col-span-5 space-y-3 flex flex-col justify-between">
+                            <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 space-y-2">
+                                <div class="font-extrabold text-indigo-800 dark:text-indigo-300"><i class="fa-solid fa-magnifying-glass mr-1"></i>Bedah Baris Penting:</div>
+                                <ul class="space-y-1.5 text-slate-700 dark:text-slate-200 leading-relaxed">
+                                    <li><strong>Baris 2:</strong> Menggunakan ulang <code>koneksi.php</code> yang sudah dibuat pada Pertemuan 10.</li>
+                                    <li><strong>Baris 17 s/d 18:</strong> Setiap baris tabel otomatis mencetak link dengan nomor ID-nya masing-masing (<code>?id=1</code>, <code>?id=2</code>, dst.).</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 space-y-1.5">
+                                <div class="font-extrabold text-amber-900 dark:text-amber-300"><i class="fa-solid fa-flask mr-1"></i>Uji Cepat Sebelum Lanjut:</div>
+                                <p class="text-slate-700 dark:text-slate-200 leading-relaxed">
+                                    Buka <code>http://localhost/belajar-php/kelola_produk.php</code> lalu <strong>arahkan kursor mouse</strong> (jangan klik dulu) ke link <em>Edit</em> dan <em>Hapus</em>. Lihat di pojok kiri bawah browser apakah nomor <code>?id=1</code>, <code>?id=2</code>, <code>?id=3</code> sudah berbeda di tiap baris!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Tabel admin siap! Di Tahap 2 (Slide 9), kita langsung aktifkan tombol Hapus dengan membuat file hapus_produk.php (9 baris).")}
+                </div>
+            `;
+        }
+
+        function renderSlide9() {
+            const codeHapus = [
+                '<?php',
+                '  include "koneksi.php";',
+                '  $id = (int) ($_GET["id"] ?? 0);',
+                '',
+                '  if ($id > 0) {',
+                '    mysqli_query($conn, "DELETE FROM produk WHERE id = $id");',
+                '  }',
+                '',
+                '  header("Location: kelola_produk.php");',
+                '  exit;',
+                '?>'
+            ];
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Tahap 2 (DELETE): Membuat file pemroses murni PHP tanpa tampilan HTML yang menghapus 1 baris produk lalu langsung redirect balik!")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Praktik Tahap 2/6 • Hapus Data / DELETE (<code>hapus_produk.php</code>)</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Menghapus Produk Berdasarkan <code>$_GET["id"]</code> &amp; Redirect Otomatis</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch my-auto text-xs">
+                        <div class="lg:col-span-6 flex flex-col justify-between gap-3">
+                            ${renderNumberedCode('hapus_produk.php', 'PHP', codeHapus)}
+                            <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200">
+                                <strong>Ingat:</strong> File ini tidak mencetak HTML apa pun karena langsung melempar browser kembali ke <code>kelola_produk.php</code>.
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6 space-y-3 flex flex-col justify-between">
+                            <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 space-y-2">
+                                <div class="font-extrabold text-indigo-800 dark:text-indigo-300"><i class="fa-solid fa-magnifying-glass mr-1"></i>Bedah Sintaks Baris per Baris:</div>
+                                <ul class="space-y-1.5 text-slate-700 dark:text-slate-200 leading-relaxed">
+                                    <li><strong>Baris 3 (<code>(int) ($_GET["id"] ?? 0)</code>):</strong> Menangkap nomor ID dari link <code>?id=...</code> dan memastikan bentuknya angka bulat.</li>
+                                    <li><strong>Baris 5 s/d 7 (<code>if ($id &gt; 0)</code>):</strong> Hanya jalankan <code>DELETE FROM produk WHERE id = $id</code> jika nomor ID valid (lebih besar dari 0).</li>
+                                    <li><strong>Baris 9 s/d 10 (<code>header("Location: ...")</code>):</strong> Seketika mengembalikan halaman browser ke <code>kelola_produk.php</code> lalu berhenti (<code>exit;</code>).</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 space-y-1.5">
+                                <div class="font-extrabold text-amber-900 dark:text-amber-300"><i class="fa-solid fa-flask mr-1"></i>Uji Hapus Data:</div>
+                                <p class="text-slate-700 dark:text-slate-200 leading-relaxed">
+                                    Tambahkan 1 produk dummy ("Tes Hapus") di phpMyAdmin, refresh <code>kelola_produk.php</code>, lalu klik link <strong>Hapus</strong> di baris "Tes Hapus" &rarr; lihat baris itu langsung lenyap dari layar dan dari phpMyAdmin!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Fitur Hapus (DELETE) berhasil! Sekarang di Tahap 3 (Slide 10), kita bangun formulir edit_produk.php yang otomatis terisi data lama.")}
+                </div>
+            `;
+        }
+
+        function renderSlide10() {
+            const codeEdit = [
+                '<?php',
+                '  include "koneksi.php";',
+                '  $id    = (int) ($_GET["id"] ?? 0);',
+                '  $hasil = mysqli_query($conn, "SELECT * FROM produk WHERE id = $id");',
+                '  $p     = mysqli_fetch_assoc($hasil);',
+                '?>',
+                '<h2>Edit Produk #<?= $p["id"] ?></h2>',
+                '<form action="update_produk.php" method="POST">',
+                '  <input type="hidden" name="id" value="<?= $p["id"] ?>">',
+                '',
+                '  Nama Produk:<br>',
+                '  <input type="text" name="nama" value="<?= $p["nama"] ?>" required><br><br>',
+                '  Kategori:<br>',
+                '  <input type="text" name="kategori" value="<?= $p["kategori"] ?>" required><br><br>',
+                '  Harga (Rp):<br>',
+                '  <input type="number" name="harga" value="<?= $p["harga"] ?>" required><br><br>',
+                '  <button type="submit">Simpan Perubahan</button>',
+                '  <a href="kelola_produk.php">Batal</a>',
+                '</form>'
+            ];
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-3.5">
+                    ${slideBridgeTop("Tahap 3 (Form Edit): Menarik 1 baris data lama dari MySQL lalu mengisi otomatis kotak input HTML memakai atribut value=\"...\".")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Praktik Tahap 3/6 • Formulir Edit (<code>edit_produk.php</code>)</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Menampilkan Data Lama ke Form &amp; Menyisipkan <code>&lt;input type="hidden"&gt;</code></h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch my-auto text-xs">
+                        <div class="lg:col-span-7">
+                            ${renderNumberedCode('edit_produk.php', 'PHP + HTML', codeEdit)}
+                        </div>
+
+                        <div class="lg:col-span-5 space-y-3 flex flex-col justify-between">
+                            <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 space-y-2">
+                                <div class="font-extrabold text-indigo-800 dark:text-indigo-300"><i class="fa-solid fa-magnifying-glass mr-1"></i>Bedah Baris Penting:</div>
+                                <ul class="space-y-1.5 text-slate-700 dark:text-slate-200 leading-relaxed">
+                                    <li><strong>Baris 4 s/d 5:</strong> Karena kita hanya mencari 1 produk berdasarkan ID unik (<code>WHERE id = $id</code>), kita cukup memanggil <code>mysqli_fetch_assoc($hasil)</code> 1 kali tanpa <code>while</code>.</li>
+                                    <li><strong>Baris 9 (<code>type="hidden"</code>):</strong> Membawa nomor <code>id</code> secara diam-diam saat tombol <em>Simpan Perubahan</em> diklik.</li>
+                                    <li><strong>Baris 12, 14, 16 (<code>value="..."</code>):</strong> Menampilkan isi lama dari database ke dalam kotak input agar admin tinggal mengganti bagian yang perlu diubah.</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 text-slate-700 dark:text-slate-200">
+                                <strong><i class="fa-solid fa-flask text-amber-600 mr-1"></i>Cek Hasil:</strong> Klik link <em>Edit</em> di salah satu baris <code>kelola_produk.php</code> &rarr; pastikan nama, kategori, dan harga lama sudah muncul otomatis di dalam kotak!
+                            </div>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Form Edit sudah terisi data lama! Sekarang di Tahap 4 (Slide 11), buat file penerima update_produk.php untuk menyimpan perubahannya ke MySQL.")}
+                </div>
+            `;
+        }
+
+        function renderSlide11() {
+            const codeUpdate = [
+                '<?php',
+                '  include "koneksi.php";',
+                '  $id       = (int) ($_POST["id"] ?? 0);',
+                '  $nama     = $_POST["nama"] ?? "";',
+                '  $kategori = $_POST["kategori"] ?? "";',
+                '  $harga    = (int) ($_POST["harga"] ?? 0);',
+                '',
+                '  if ($id > 0) {',
+                '    $sql = "UPDATE produk',
+                '            SET nama = \'$nama\', kategori = \'$kategori\', harga = $harga',
+                '            WHERE id = $id";',
+                '    mysqli_query($conn, $sql);',
+                '  }',
+                '',
+                '  header("Location: kelola_produk.php");',
+                '  exit;',
+                '?>'
+            ];
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Tahap 4 (UPDATE): Menerima kiriman POST dari edit_produk.php, menjalankan query UPDATE ... WHERE id = $id, lalu kembali ke tabel.")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Praktik Tahap 4/6 • Simpan Perubahan / UPDATE (<code>update_produk.php</code>)</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Memperbarui Baris Produk di MySQL &amp; Kembali ke <code>kelola_produk.php</code></h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch my-auto text-xs">
+                        <div class="lg:col-span-6">
+                            ${renderNumberedCode('update_produk.php', 'PHP', codeUpdate)}
+                        </div>
+
+                        <div class="lg:col-span-6 space-y-3 flex flex-col justify-between">
+                            <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 space-y-2">
+                                <div class="font-extrabold text-indigo-800 dark:text-indigo-300"><i class="fa-solid fa-magnifying-glass mr-1"></i>Bedah Baris Penting:</div>
+                                <ul class="space-y-1.5 text-slate-700 dark:text-slate-200 leading-relaxed">
+                                    <li><strong>Baris 3 (<code>$_POST["id"]</code>):</strong> Nomor ID ini berasal dari <code>&lt;input type="hidden" name="id"&gt;</code> pada <code>edit_produk.php</code>.</li>
+                                    <li><strong>Baris 9 s/d 11:</strong> Memperbarui 3 kolom sekaligus (<code>nama</code>, <code>kategori</code>, <code>harga</code>) yang dipisahkan koma, khusus untuk baris <code>WHERE id = $id</code>.</li>
+                                    <li><strong>Baris 15 s/d 16:</strong> Mengarahkan admin balik ke <code>kelola_produk.php</code> untuk langsung melihat perubahan harga terbaru.</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 space-y-1.5">
+                                <div class="font-extrabold text-emerald-800 dark:text-emerald-300"><i class="fa-solid fa-check-double mr-1"></i>Uji Sinkronisasi Admin &rarr; Pembeli:</div>
+                                <p class="text-slate-700 dark:text-slate-200 leading-relaxed">
+                                    Ubah harga <em>Kopi Susu Gula Aren</em> lewat <code>kelola_produk.php</code> menjadi <code>22000</code>, lalu buka halaman pembeli <code>katalog_db.php</code> (dari P10) &rarr; harga di etalase pembeli otomatis ikut berubah jadi <strong>Rp 22.000</strong>!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("CRUD Produk tuntas! Sekarang di Tahap 5 s/d 6 (Slide 12 s/d 13), kita terapkan UPDATE untuk fitur kasir: menandai pesanan pelanggan sudah Selesai!")}
+                </div>
+            `;
+        }
+
+        function renderSlide12() {
+            const sqlAlter = [
+                'ALTER TABLE pesanan',
+                'ADD status VARCHAR(20) DEFAULT "Menunggu";'
+            ];
+            const codePesanan = [
+                '<?php',
+                '  include "koneksi.php";',
+                '  $hasil = mysqli_query($conn, "SELECT * FROM pesanan ORDER BY id DESC");',
+                '?>',
+                '<h2>Daftar Pesanan Masuk (Kasir)</h2>',
+                '<table border="1" cellpadding="8" cellspacing="0">',
+                '  <tr>',
+                '    <th>ID</th><th>Pemesan</th><th>Produk</th><th>Total</th><th>Status</th><th>Aksi</th>',
+                '  </tr>',
+                '  <?php while ($r = mysqli_fetch_assoc($hasil)): ?>',
+                '  <tr>',
+                '    <td>#<?= $r["id"] ?></td>',
+                '    <td><?= $r["nama_pemesan"] ?></td>',
+                '    <td><?= $r["produk"] ?> (<?= $r["jumlah"] ?>x)</td>',
+                '    <td>Rp <?= number_format($r["total"], 0, ",", ".") ?></td>',
+                '    <td><strong><?= $r["status"] ?></strong></td>',
+                '    <td>',
+                '      <?php if ($r["status"] !== "Selesai"): ?>',
+                '        <a href="ubah_status.php?id=<?= $r["id"] ?>">Tandai Selesai</a>',
+                '      <?php else: ?>',
+                '        Sudah Selesai',
+                '      <?php endif; ?>',
+                '    </td>',
+                '  </tr>',
+                '  <?php endwhile; ?>',
+                '</table>'
+            ];
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-3.5">
+                    ${slideBridgeTop("Tahap 5: Menambahkan kolom status ke tabel pesanan lewat phpMyAdmin lalu memperbarui daftar_pesanan.php (P10) dengan tombol aksi kasir.")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Praktik Tahap 5/6 • Kolom Status &amp; Dashboard Kasir</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Jalankan <code>ALTER TABLE</code> &amp; Perbarui <code>daftar_pesanan.php</code></h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start my-auto text-xs">
+                        <div class="lg:col-span-5 space-y-3">
+                            ${renderNumberedCode('Tab SQL phpMyAdmin (db_toko)', 'SQL', sqlAlter, 'Ketik di Tab SQL')}
+                            <div class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 space-y-1.5">
+                                <div class="font-extrabold text-indigo-800 dark:text-indigo-300">Penjelasan Tambahan Baru:</div>
+                                <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-200 leading-relaxed">
+                                    <li>Jalankan query <code>ALTER TABLE</code> di atas <strong>1 kali saja</strong> di phpMyAdmin &rarr; seluruh pesanan lama otomatis berstatus <code>Menunggu</code>.</li>
+                                    <li>Pada baris 18 s/d 22 di samping, tautan <em>Tandai Selesai</em> hanya muncul jika statusnya belum <code>Selesai</code>!</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7">
+                            ${renderNumberedCode('daftar_pesanan.php (Versi P11)', 'PHP + HTML', codePesanan)}
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Terakhir di Tahap 6 (Slide 13): tulis 8 baris ubah_status.php agar tombol 'Tandai Selesai' langsung bekerja!")}
+                </div>
+            `;
+        }
+
+        function renderSlide13() {
+            const codeStatus = [
+                '<?php',
+                '  include "koneksi.php";',
+                '  $id = (int) ($_GET["id"] ?? 0);',
+                '',
+                '  if ($id > 0) {',
+                '    mysqli_query($conn, "UPDATE pesanan SET status = \'Selesai\' WHERE id = $id");',
+                '  }',
+                '',
+                '  header("Location: daftar_pesanan.php");',
+                '  exit;',
+                '?>'
+            ];
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Tahap 6: Membuat pembaruan status 1-klik untuk kasir. Polanya ringkas dan identik dengan hapus_produk.php, hanya query SQL-nya adalah UPDATE!")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Praktik Tahap 6/6 • Update Status Pesanan (<code>ubah_status.php</code>)</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Menandai Pesanan Selesai 1-Klik dengan <code>UPDATE pesanan</code></h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch my-auto text-xs">
+                        <div class="lg:col-span-6 flex flex-col justify-between gap-3">
+                            ${renderNumberedCode('ubah_status.php', 'PHP', codeStatus)}
+                            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                                <strong>Cara Uji:</strong> Buka <code>http://localhost/belajar-php/daftar_pesanan.php</code> lalu klik link <strong>Tandai Selesai</strong> di salah satu baris pesanan!
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6 space-y-3 flex flex-col justify-between">
+                            <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 space-y-2">
+                                <div class="font-extrabold text-indigo-800 dark:text-indigo-300"><i class="fa-solid fa-magnifying-glass mr-1"></i>Bandingkan Dua Pola UPDATE:</div>
+                                <ul class="space-y-1.5 text-slate-700 dark:text-slate-200 leading-relaxed">
+                                    <li><strong>Edit Produk (<code>edit_produk.php</code> &rarr; <code>update_produk.php</code>):</strong> Membutuhkan formulir karena banyak kolom yang bisa diketik bebas (nama, kategori, harga).</li>
+                                    <li><strong>Ubah Status (<code>ubah_status.php</code>):</strong> Cukup 1 klik tombol karena nilai barunya sudah pasti (<code>'Selesai'</code>), tidak perlu formulir isian!</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 space-y-1.5">
+                                <div class="font-extrabold text-emerald-800 dark:text-emerald-300"><i class="fa-solid fa-trophy mr-1"></i>Selamat! Siklus CRUD Penuh Sudah Lengkap!</div>
+                                <p class="text-slate-700 dark:text-slate-200 leading-relaxed">
+                                    Proyek <code>belajar-php/</code> Anda kini bisa <strong>Create</strong> pesanan, <strong>Read</strong> katalog &amp; kasir, <strong>Update</strong> harga &amp; status order, serta <strong>Delete</strong> produk.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Lanjut ke Slide 14 untuk 4 Tugas Mandiri pengembangan dashboard admin serta Evaluasi Kasus Bisnis & Kuis!")}
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 5. SLIDE 14: TUGAS MANDIRI, PANDUAN ERROR, & EVALUASI
+        // =========================================================================
+        function renderSlide14() {
+            let tabBodyHtml = '';
+
+            if (activeEvalTab === 'tugas') {
+                tabBodyHtml = `
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 my-auto text-xs">
+                        <div class="lg:col-span-7 p-4 sm:p-5 rounded-3xl bg-emerald-50/60 dark:bg-emerald-950/25 border-2 border-emerald-500 space-y-2.5">
+                            <span class="px-2.5 py-0.5 rounded bg-emerald-600 text-white font-extrabold text-[10px] uppercase">4 Tantangan Mandiri CRUD di VS Code</span>
+                            <ol class="space-y-2.5 text-slate-800 dark:text-slate-100 list-decimal list-inside leading-relaxed">
+                                <li><strong>Tombol "+ Tambah Produk" di <code>kelola_produk.php</code>:</strong> Tambahkan link ke <code>tambah_produk.html</code> di bagian atas tabel, dan pada <code>simpan_produk.php</code> (dari tugas P10) arahkan langsung kembali memakai <code>header("Location: kelola_produk.php");</code>!</li>
+                                <li><strong>Status 3 Tahap di Kasir (<code>Menunggu</code> &rarr; <code>Diproses</code> &rarr; <code>Selesai</code>):</strong> Modifikasi <code>ubah_status.php</code> agar bisa menerima parameter kedua dari URL: <code>ubah_status.php?id=5&amp;st=Diproses</code> atau <code>st=Selesai</code>, lalu pasang kedua tombolnya di <code>daftar_pesanan.php</code>.</li>
+                                <li><strong>Fitur Hapus Pesanan Batal (<code>hapus_pesanan.php</code>):</strong> Buat tombol <em>Hapus</em> di samping tiap baris <code>daftar_pesanan.php</code> yang menghapus 1 baris pesanan dari tabel <code>pesanan</code> memakai <code>WHERE id = $id</code> lalu redirect kembali.</li>
+                                <li><strong>Satukan Menu Admin di <code>navbar.php</code>:</strong> Buat satu file menu navigasi bersama berisi tautan ke <em>Etalase Pembeli</em> (<code>katalog_db.php</code>), <em>Form Pesan</em> (<code>pesan_db.html</code>), <em>Kelola Produk</em> (<code>kelola_produk.php</code>), dan <em>Kasir</em> (<code>daftar_pesanan.php</code>), lalu panggil dengan <code>include</code> di semua halaman!</li>
+                            </ol>
+                        </div>
+
+                        <div class="lg:col-span-5 p-4 sm:p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5 flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <span class="px-2.5 py-0.5 rounded bg-rose-600 text-white font-extrabold text-[10px] uppercase">Panduan Cepat Error CRUD di Lab</span>
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                                    <strong class="text-rose-600 dark:text-rose-400">Cannot modify header information:</strong> Ada spasi/HTML/<code>echo</code> yang tercetak sebelum baris <code>header("Location: ...")</code>. Pastikan tag <code>&lt;?php</code> dimulai tepat di baris 1 kolom 1!
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                                    <strong class="text-amber-600 dark:text-amber-400">Data Edit Tidak Berubah di Tabel:</strong> Cek apakah <code>&lt;input type="hidden" name="id"&gt;</code> sudah terpasang di <code>edit_produk.php</code> dan terbaca di <code>$_POST["id"]</code>.
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                                    <strong class="text-indigo-600 dark:text-indigo-400">Unknown column 'status':</strong> Query <code>ALTER TABLE pesanan ADD status ...</code> belum dijalankan di phpMyAdmin.
+                                </div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-[11px] font-semibold text-indigo-900 dark:text-indigo-200">
+                                <strong>Lanjut Pertemuan 12:</strong> Mengamankan halaman <code>kelola_produk.php</code> &amp; <code>daftar_pesanan.php</code> dengan <strong>Login Admin (Session)</strong> serta pengamanan query (Prepared Statements &amp; Anti-XSS)!
+                            </div>
+                        </div>
+                    </div>`;
+            } else if (activeEvalTab === 'kasus') {
+                tabBodyHtml = '<div class="grid grid-cols-1 lg:grid-cols-2 gap-3 my-auto">' + BIZ_CASES.map(sc => {
+                    const chosenIdx = bizChoices[sc.id];
+                    const hasAns = chosenIdx !== undefined;
+                    const optsHtml = sc.opts.map((o, j) => {
+                        let btnCls = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-indigo-500';
+                        let badgeCls = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+                        if (hasAns) {
+                            if (o.correct) { btnCls = 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-900 dark:text-emerald-200'; badgeCls = 'bg-emerald-600 text-white'; }
+                            else if (chosenIdx === j) { btnCls = 'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-900 dark:text-rose-200'; badgeCls = 'bg-rose-600 text-white'; }
+                            else { btnCls = 'opacity-60 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'; }
+                        }
+                        return '<button type="button" ' + (hasAns ? 'disabled' : '') + ' onclick="chooseBizCase(' + sc.id + ', ' + j + ')" class="w-full text-left p-2.5 rounded-xl border-2 font-semibold text-xs flex items-start gap-2.5 transition ' + btnCls + '"><span class="w-5 h-5 rounded-md font-mono text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5 ' + badgeCls + '">' + o.ltr + '</span><span>' + escapeHtml(o.text) + '</span></button>';
+                    }).join('');
+                    let fbHtml = '';
+                    if (hasAns) {
+                        const sel = sc.opts[chosenIdx];
+                        fbHtml = '<div class="p-2 rounded-xl border-l-4 ' + (sel.correct ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-900 dark:text-emerald-200' : 'bg-rose-50 dark:bg-rose-950/50 border-rose-500 text-rose-900 dark:text-rose-200') + ' text-[11px] leading-relaxed">' + escapeHtml(sel.explain) + '</div>';
+                    }
+                    return '<div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-2"><div class="space-y-1"><span class="inline-block px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950 text-orange-800 dark:text-orange-300 text-[10px] font-extrabold uppercase">' + sc.badge + '</span><p class="text-xs font-bold text-slate-900 dark:text-white leading-snug">' + escapeHtml(sc.title) + '</p></div><div class="space-y-1.5">' + optsHtml + fbHtml + '</div></div>';
+                }).join('') + '</div>';
+            } else {
+                tabBodyHtml = '<div class="space-y-2 my-auto">' + TF_QUIZ.map(q => {
+                    const chosen = tfChoices[q.id];
+                    const hasAns = chosen !== undefined;
+                    const isOk = chosen === q.answer;
+                    const rowCls = !hasAns ? 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800' : (isOk ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-500' : 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-500');
+                    const numCls = !hasAns ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : (isOk ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white');
+                    const btnCls = (val) => {
+                        if (!hasAns) return 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 hover:border-indigo-500';
+                        if (chosen === val) return isOk ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-rose-600 border-rose-600 text-white';
+                        if (q.answer === val) return 'bg-emerald-100 dark:bg-emerald-950 border-emerald-500 text-emerald-800 dark:text-emerald-300';
+                        return 'opacity-50 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800';
+                    };
+                    return '<div class="p-3 rounded-2xl border ' + rowCls + ' space-y-1.5"><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div class="flex items-start gap-2.5 text-xs font-bold text-slate-900 dark:text-white"><span class="w-5 h-5 rounded-md font-mono text-[11px] flex items-center justify-center shrink-0 ' + numCls + '">' + q.id + '</span><span>' + escapeHtml(q.text) + '</span></div><div class="flex gap-1.5 shrink-0"><button type="button" ' + (hasAns ? 'disabled' : '') + ' onclick="answerTf(' + q.id + ', \'true\')" class="px-3 py-1 rounded-xl border font-extrabold text-xs ' + btnCls('true') + '">Benar</button><button type="button" ' + (hasAns ? 'disabled' : '') + ' onclick="answerTf(' + q.id + ', \'false\')" class="px-3 py-1 rounded-xl border font-extrabold text-xs ' + btnCls('false') + '">Salah</button></div></div>' + (hasAns ? '<div class="p-2 rounded-xl bg-white/80 dark:bg-slate-900/80 border-l-4 ' + (isOk ? 'border-emerald-600' : 'border-rose-600') + ' text-[11px] text-slate-700 dark:text-slate-200">' + escapeHtml(q.explain) + '</div>' : '') + '</div>';
+                }).join('') + '</div>';
+            }
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Penutup • Tugas Mandiri &amp; Evaluasi CRUD Penuh</span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Tantangan Praktik VS Code &amp; Cek Pemahaman Pertemuan 11</h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                <button type="button" onclick="activeEvalTab='tugas';renderCurrentSlide();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${activeEvalTab === 'tugas' ? 'bg-emerald-600 text-white' : 'text-slate-600 dark:text-slate-300'}">💻 4 Tugas Mandiri</button>
+                                <button type="button" onclick="activeEvalTab='kasus';renderCurrentSlide();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${activeEvalTab === 'kasus' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'}">🎯 4 Kasus</button>
+                                <button type="button" onclick="activeEvalTab='kuis';renderCurrentSlide();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${activeEvalTab === 'kuis' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'}">⚡ 5 Kuis</button>
+                            </div>
+                            <button type="button" onclick="resetEvalMode()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 transition">Reset</button>
+                        </div>
+                    </div>
+                    ${tabBodyHtml}
+                    <div class="p-3 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-emerald-600 text-white text-center text-xs font-bold">
+                        <i class="fa-solid fa-shield-halved mr-1.5"></i>Pertemuan 11 Selesai! Lanjut ke Pertemuan 12: Keamanan Web Dasar (Login Admin Session, Prepared Statements, &amp; Anti-XSS)!
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 6. DAFTAR 14 SLIDE, NAVIGASI, & MODAL KAMUS
+        // =========================================================================
+        const SLIDES = [
+            { id: 1,  category: "Pengantar",              title: "Melengkapi CRUD: Edit (UPDATE) & Hapus (DELETE) Data MySQL",     render: renderSlide1 },
+            { id: 2,  category: "Teori 1 • CRUD Penuh",   title: "Mengapa Panel Admin UMKM Wajib Punya UPDATE & DELETE?",          render: renderSlide2 },
+            { id: 3,  category: "Teori 2 • SQL",          title: "Sintaks UPDATE & DELETE + Aturan Wajib WHERE id = ...",          render: renderSlide3 },
+            { id: 4,  category: "Simulasi 1 • WHERE",     title: "Uji Efek UPDATE & DELETE: Dengan WHERE vs Tanpa WHERE",          render: renderSlide4 },
+            { id: 5,  category: "Teori 3 • Alur PHP",     title: "Tiga Teknik Kunci: Parameter ?id=, Input Hidden, & Redirect",    render: renderSlide5 },
+            { id: 6,  category: "Simulasi 2 • Alur Edit", title: "Alur Estafet 3 File Edit Data: Tabel -> Form Edit -> Update DB", render: renderSlide6 },
+            { id: 7,  category: "Teori 4 • Status Order", title: "Menambah Kolom status dengan ALTER TABLE Tanpa Hapus Data",      render: renderSlide7 },
+            { id: 8,  category: "Praktik 1 • Admin",      title: "Tahap 1: Tabel Kelola Produk + Link Edit/Hapus (kelola_produk)", render: renderSlide8 },
+            { id: 9,  category: "Praktik 2 • DELETE",     title: "Tahap 2: Hapus Produk & Redirect Otomatis (hapus_produk.php)",   render: renderSlide9 },
+            { id: 10, category: "Praktik 3 • Form Edit",  title: "Tahap 3: Form Edit Terisi Data Lama (edit_produk.php)",          render: renderSlide10 },
+            { id: 11, category: "Praktik 4 • UPDATE",     title: "Tahap 4: Simpan Perubahan Harga & Nama (update_produk.php)",       render: renderSlide11 },
+            { id: 12, category: "Praktik 5 • Kasir",      title: "Tahap 5: ALTER TABLE pesanan & Perbarui daftar_pesanan.php",     render: renderSlide12 },
+            { id: 13, category: "Praktik 6 • Status",     title: "Tahap 6: Update Status Pesanan 1-Klik (ubah_status.php)",          render: renderSlide13 },
+            { id: 14, category: "Penutup • Tugas & Kuis", title: "4 Tantangan Mandiri CRUD, Panduan Error, 4 Kasus & 5 Kuis",      render: renderSlide14 }
+        ];
+
+        function renderCurrentSlide() {
+            const slide = SLIDES[currentSlideIndex];
+            const viewport = document.getElementById('slideViewport');
+            if (!viewport || !slide) return;
+            viewport.innerHTML = slide.render();
+
+            const pct = Math.round(((currentSlideIndex + 1) / TOTAL_SLIDES) * 100);
+            document.getElementById('topProgressBar').style.width = pct + '%';
+            document.getElementById('slideCounterBadge').textContent = (currentSlideIndex + 1) + ' / ' + TOTAL_SLIDES;
+            document.getElementById('mobileFooterCounter').textContent = (currentSlideIndex + 1) + ' / ' + TOTAL_SLIDES;
+            document.getElementById('slideCategoryPill').textContent = slide.category;
+            document.getElementById('headerSlideTitle').textContent = slide.title;
+
+            const prevBtn = document.getElementById('prevSlideBtn');
+            const nextBtn = document.getElementById('nextSlideBtn');
+            const nextBtnText = document.getElementById('nextBtnText');
+
+            prevBtn.disabled = currentSlideIndex === 0;
+            if (currentSlideIndex === TOTAL_SLIDES - 1) {
+                nextBtnText.textContent = "Selesai";
+                nextBtn.disabled = true;
+            } else {
+                nextBtnText.textContent = "Selanjutnya";
+                nextBtn.disabled = false;
+            }
+            renderDotsAndDrawer();
+        }
+
+        function renderDotsAndDrawer() {
+            const dotsContainer = document.getElementById('slideDotsContainer');
+            let dotsHtml = '';
+            let drawerHtml = '';
+            for (let idx = 0; idx < SLIDES.length; idx++) {
+                const s = SLIDES[idx];
+                const isActive = idx === currentSlideIndex;
+                const isLab = s.category.indexOf('Praktik') !== -1 || s.category.indexOf('Tugas') !== -1;
+                const isSim = s.category.indexOf('Simulasi') !== -1;
+
+                const dotClass = isActive
+                    ? 'w-6 bg-indigo-600 dark:bg-indigo-400'
+                    : isLab
+                    ? 'w-2.5 bg-emerald-500 hover:bg-emerald-600'
+                    : isSim
+                    ? 'w-2.5 bg-amber-400 dark:bg-amber-500 hover:bg-amber-600'
+                    : 'w-1.5 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400';
+                dotsHtml += '<button type="button" onclick="goToSlide(' + idx + ')" title="Slide ' + s.id + ': ' + escapeHtml(s.title) + '" class="h-2 rounded-full transition-all ' + dotClass + '"></button>';
+
+                const itemClass = isActive ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 font-bold' : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300';
+                const badgeClass = isActive
+                    ? 'bg-indigo-600 text-white'
+                    : isLab
+                    ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300'
+                    : isSim
+                    ? 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500';
+                drawerHtml += '<button type="button" onclick="selectSlideFromDrawer(' + idx + ')" class="w-full text-left p-2.5 rounded-xl transition flex items-start gap-3 ' + itemClass + '"><span class="w-6 h-6 rounded-lg text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5 ' + badgeClass + '">' + s.id + '</span><div class="min-w-0 flex-1"><div class="text-[10px] uppercase tracking-wider opacity-75">' + escapeHtml(s.category) + '</div><div class="text-xs leading-snug break-words">' + escapeHtml(s.title) + '</div></div></button>';
+            }
+            if (dotsContainer) dotsContainer.innerHTML = dotsHtml;
+            const drawerList = document.getElementById('drawerSlideList');
+            if (drawerList) drawerList.innerHTML = drawerHtml;
+        }
+
+        function selectSlideFromDrawer(index) {
+            goToSlide(index);
+            toggleSlideDrawer();
+        }
+
+        function changeSlide(direction) {
+            const nextIdx = currentSlideIndex + direction;
+            if (nextIdx >= 0 && nextIdx < TOTAL_SLIDES) {
+                currentSlideIndex = nextIdx;
+                renderCurrentSlide();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function goToSlide(index) {
+            if (index >= 0 && index < TOTAL_SLIDES) {
+                currentSlideIndex = index;
+                renderCurrentSlide();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function toggleSlideDrawer() {
+            const drawer = document.getElementById('slideDrawer');
+            const backdrop = document.getElementById('slideDrawerBackdrop');
+            const isClosed = drawer.classList.contains('-translate-x-full');
+            if (isClosed) {
+                backdrop.classList.remove('hidden');
+                setTimeout(function () { backdrop.classList.remove('opacity-0'); }, 10);
+                drawer.classList.remove('-translate-x-full');
+            } else {
+                backdrop.classList.add('opacity-0');
+                drawer.classList.add('-translate-x-full');
+                setTimeout(function () { backdrop.classList.add('hidden'); }, 200);
+            }
+        }
+
+        function setS4Mode(mode) { s4Mode = mode; renderCurrentSlide(); }
+        function setS6Step(step) { s6Step = step; renderCurrentSlide(); }
+        function chooseBizCase(id, idx) { bizChoices[id] = idx; renderCurrentSlide(); }
+        function answerTf(id, val) { tfChoices[id] = val; renderCurrentSlide(); }
+        function resetEvalMode() {
+            bizChoices = {};
+            tfChoices = {};
+            renderCurrentSlide();
+        }
+
+        function showTerm(key) {
+            const item = GLOSSARY_DB[key];
+            if (!item) return;
+            document.getElementById('termCategoryBadge').textContent = item.category;
+            document.getElementById('termTitle').textContent = item.title;
+            document.getElementById('termMainDesc').textContent = item.main;
+            document.getElementById('termDetailDesc').textContent = item.detail;
+            document.getElementById('termSourceName').textContent = "Topik: " + item.source;
+            const modal = document.getElementById('termModalBackdrop');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeTermModal() {
+            const modal = document.getElementById('termModalBackdrop');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openGlossaryIndex() {
+            document.getElementById('glossarySearchInput').value = '';
+            renderGlossaryList('');
+            const modal = document.getElementById('glossaryModalBackdrop');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeGlossaryIndex() {
+            const modal = document.getElementById('glossaryModalBackdrop');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function selectGlossaryTerm(key) {
+            closeGlossaryIndex();
+            showTerm(key);
+        }
+
+        function renderGlossaryList(query) {
+            const q = String(query || '').trim().toLowerCase();
+            const allKeys = Object.keys(GLOSSARY_DB);
+            const matchedKeys = [];
+            for (let i = 0; i < allKeys.length; i++) {
+                const k = allKeys[i];
+                const item = GLOSSARY_DB[k];
+                if (item.title.toLowerCase().indexOf(q) !== -1 || item.category.toLowerCase().indexOf(q) !== -1 || item.main.toLowerCase().indexOf(q) !== -1) {
+                    matchedKeys.push(k);
+                }
+            }
+            const container = document.getElementById('glossaryListGrid');
+            if (matchedKeys.length === 0) {
+                container.innerHTML = '<div class="col-span-2 text-center py-8 text-xs text-slate-500">Istilah tidak ditemukan.</div>';
+                return;
+            }
+            let html = '';
+            for (let i = 0; i < matchedKeys.length; i++) {
+                const k = matchedKeys[i];
+                const item = GLOSSARY_DB[k];
+                html += '<button type="button" onclick="selectGlossaryTerm(\'' + k + '\')" class="text-left p-4 rounded-2xl bg-slate-50 hover:bg-indigo-50/60 dark:bg-slate-800/50 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 transition space-y-1"><div class="flex items-center justify-between"><span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">' + escapeHtml(item.category) + '</span><span class="text-[10px] text-slate-400">' + escapeHtml(item.source) + '</span></div><div class="text-sm font-extrabold text-slate-900 dark:text-white leading-snug">' + escapeHtml(item.title) + '</div><p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">' + escapeHtml(item.main) + '</p></button>';
+            }
+            container.innerHTML = html;
+        }
+
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            htmlEl.classList.toggle('dark');
+            const isDark = htmlEl.classList.contains('dark');
+            icon.className = isDark ? 'fa-solid fa-sun text-amber-400 text-sm' : 'fa-solid fa-moon text-sm';
+        }
+
+        document.addEventListener('keydown', function (e) {
+            const activeTag = document.activeElement && document.activeElement.tagName ? document.activeElement.tagName.toLowerCase() : '';
+            if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') return;
+            if (e.key === 'ArrowRight') changeSlide(1);
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+            if (e.key === 'Escape') { closeTermModal(); closeGlossaryIndex(); }
+        });
+
+        window.onload = function () {
+            renderCurrentSlide();
+        };
+    </script>
+</body>
+</html>

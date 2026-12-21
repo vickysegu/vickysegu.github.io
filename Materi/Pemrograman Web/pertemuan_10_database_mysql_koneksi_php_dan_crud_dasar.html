@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pertemuan 10: Database MySQL, Koneksi PHP-MySQL, dan Simpan/Tampil Data (Bisnis Digital)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                            mono: ['"JetBrains Mono"', 'monospace']
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        .tech-term {
+            color: #4f46e5;
+            font-weight: 700;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+            text-underline-offset: 3px;
+            cursor: pointer;
+            transition: color 0.15s ease, opacity 0.15s ease;
+        }
+        .dark .tech-term { color: #818cf8; }
+        .tech-term:hover { color: #3730a3; opacity: 0.85; }
+        .dark .tech-term:hover { color: #a5b4fc; }
+
+        #slideViewport, #slideViewport p, #slideViewport span, #slideViewport div,
+        #slideViewport h2, #slideViewport h3, #slideViewport h4, #slideViewport button {
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+        }
+
+        .slide-enter { animation: fadeSlide 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #334155; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors duration-200">
+
+    <!-- Header Navigasi Atas -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+        <div class="w-full h-1 bg-slate-100 dark:bg-slate-800">
+            <div id="topProgressBar" class="h-full bg-indigo-600 dark:bg-indigo-500 transition-all duration-300" style="width: 7%;"></div>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" onclick="toggleSlideDrawer()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-2 text-xs sm:text-sm font-bold shrink-0">
+                    <i class="fa-solid fa-bars-staggered text-indigo-600 dark:text-indigo-400"></i>
+                    <span class="hidden sm:inline">Daftar Slide</span>
+                    <span id="slideCounterBadge" class="px-2 py-0.5 text-xs rounded-lg bg-indigo-600 text-white font-bold">1 / 14</span>
+                </button>
+
+                <div class="hidden md:flex items-center gap-2.5 min-w-0">
+                    <span id="slideCategoryPill" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 shrink-0">Pengantar</span>
+                    <h1 id="headerSlideTitle" class="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">Database MySQL, Koneksi PHP-MySQL, dan Simpan/Tampil Data</h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="goToSlide(7)" class="hidden sm:flex px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900 text-xs font-bold items-center gap-1.5 transition" title="Langsung ke Latihan Praktik MySQL dan VS Code">
+                    <i class="fa-solid fa-database"></i>
+                    <span>Mulai Praktik</span>
+                </button>
+
+                <button type="button" onclick="openGlossaryIndex()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold flex items-center gap-2 transition">
+                    <i class="fa-solid fa-book-open text-indigo-600 dark:text-indigo-400"></i>
+                    <span>Kamus Istilah</span>
+                </button>
+
+                <button type="button" onclick="toggleTheme()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition" title="Ganti Tema Layar">
+                    <i id="themeIcon" class="fa-solid fa-moon text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Drawer Daftar Slide -->
+    <div id="slideDrawerBackdrop" onclick="toggleSlideDrawer()" class="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-40 hidden opacity-0 transition-opacity duration-200"></div>
+    <aside id="slideDrawer" class="fixed top-0 left-0 bottom-0 w-80 sm:w-96 bg-white dark:bg-slate-900 z-50 shadow-2xl border-r border-slate-200 dark:border-slate-800 transform -translate-x-full transition-transform duration-200 flex flex-col">
+        <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Pertemuan 10 • Pemrograman Web (Bisnis Digital)</span>
+                <h2 class="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">14 Slide MySQL &amp; CRUD Dasar</h2>
+            </div>
+            <button type="button" onclick="toggleSlideDrawer()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div id="drawerSlideList" class="p-3.5 overflow-y-auto space-y-1 flex-1"></div>
+        <div class="p-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
+            <span>Navigasi: Panah Kiri / Kanan</span>
+            <span class="font-bold">14 Slide</span>
+        </div>
+    </aside>
+
+    <!-- Area Utama Slide -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 flex flex-col justify-center">
+        <div id="slideViewport" class="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl shadow-xs border border-slate-200/80 dark:border-slate-800 p-4 sm:p-8 lg:p-9 min-h-[540px] flex flex-col justify-between relative">
+            <div class="py-12 text-center text-sm text-slate-500">Memuat materi perkuliahan Pertemuan 10...</div>
+        </div>
+    </main>
+
+    <!-- Footer Navigasi Bawah -->
+    <footer class="sticky bottom-0 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 py-3 px-4 sm:px-6">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+            <button type="button" id="prevSlideBtn" onclick="changeSlide(-1)" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+                <i class="fa-solid fa-arrow-left text-xs"></i>
+                <span>Sebelumnya</span>
+            </button>
+
+            <div id="slideDotsContainer" class="hidden md:flex items-center gap-1.5 flex-wrap justify-center"></div>
+            <div class="md:hidden text-xs font-bold text-slate-500 dark:text-slate-400" id="mobileFooterCounter">1 / 14</div>
+
+            <button type="button" id="nextSlideBtn" onclick="changeSlide(1)" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+                <span id="nextBtnText">Selanjutnya</span>
+                <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Modal Penjelasan Istilah -->
+    <div id="termModalBackdrop" onclick="closeTermModal()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl slide-enter max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-4 mb-4">
+                <div>
+                    <span id="termCategoryBadge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">Kategori</span>
+                    <h3 id="termTitle" class="text-xl font-extrabold text-slate-900 dark:text-white mt-1.5">Nama Istilah</h3>
+                </div>
+                <button type="button" onclick="closeTermModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <p id="termMainDesc" class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-700/70"></p>
+                <div class="p-3.5 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/70">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Perannya di Website Toko Online:</div>
+                    <p id="termDetailDesc" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs px-1">
+                    <span id="termSourceName" class="font-semibold text-slate-400">Topik</span>
+                    <button type="button" onclick="closeTermModal(); openGlossaryIndex();" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Buka Kamus Lengkap &rarr;</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Kamus Istilah Lengkap -->
+    <div id="glossaryModalBackdrop" onclick="closeGlossaryIndex()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden slide-enter">
+            <div class="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Kamus Istilah Pertemuan 10 (MySQL &amp; Koneksi PHP)</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Definisi singkat istilah basis data dan integrasinya dengan PHP.</p>
+                </div>
+                <button type="button" onclick="closeGlossaryIndex()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                    <input id="glossarySearchInput" oninput="renderGlossaryList(this.value)" type="text" placeholder="Cari: Database, MySQL, Primary Key, phpMyAdmin, CRUD, SQL, SELECT, INSERT, mysqli_connect..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
+            <div id="glossaryListGrid" class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. KAMUS ISTILAH: DATABASE MYSQL DAN INTEGRASI PHP-MYSQL
+        // =========================================================================
+        const GLOSSARY_DB = {
+            database_mysql: {
+                title: "Database & MySQL",
+                category: "Dasar Basis Data",
+                main: "Database (basis data) adalah tempat penyimpanan data digital yang terstruktur dalam bentuk tabel agar tersimpan permanen dan mudah dicari. MySQL adalah sistem pengelola database (DBMS) yang paling populer dipasangkan dengan PHP.",
+                detail: "Jika di Pertemuan 9 data pesanan hilang saat browser ditutup, di Pertemuan 10 semua pesanan masuk tersimpan rapi di MySQL seperti buku catatan kasir digital.",
+                source: "Dasar Database"
+            },
+            tabel_pk: {
+                title: "Tabel, Kolom, Baris, & Primary Key (AUTO_INCREMENT)",
+                category: "Struktur Tabel",
+                main: "Di dalam database terdapat Tabel (misal tabel produk dan pesanan). Kolom adalah kategori data (nama, harga), Baris adalah satu rekaman data. Primary Key adalah kolom ID unik penanda tiap baris, dan AUTO_INCREMENT membuatnya bertambah otomatis (1, 2, 3, dst).",
+                detail: "Menjamin setiap produk atau nota pesanan memiliki nomor ID berbeda meskipun nama pemesannya kebetulan sama.",
+                source: "Struktur Tabel"
+            },
+            phpmyadmin: {
+                title: "phpMyAdmin",
+                category: "Alat Praktikum",
+                main: "Aplikasi berbasis web bawaan XAMPP/Laragon (diakses lewat http://localhost/phpmyadmin) yang memudahkan kita membuat database, mengatur tabel, dan mengecek isi data MySQL secara visual tanpa harus mengetik di layar terminal hitam.",
+                detail: "Pastikan layanan Apache dan MySQL di XAMPP Control Panel keduanya sudah berstatus Start (hijau) sebelum membuka phpMyAdmin.",
+                source: "Alat Lab"
+            },
+            crud_sql: {
+                title: "CRUD & Bahasa SQL",
+                category: "Operasi Data",
+                main: "CRUD adalah 4 operasi dasar pengelolaan data aplikasi bisnis: Create (Tambah/Simpan), Read (Baca/Tampil), Update (Ubah), dan Delete (Hapus). SQL (Structured Query Language) adalah bahasa perintah yang dikirim PHP ke MySQL untuk menjalankan keempat operasi tersebut.",
+                detail: "Hari ini kita fokus pada 2 operasi pertama yang paling vital: Read (SELECT) untuk menampilkan katalog dan pesanan, serta Create (INSERT INTO) untuk menyimpan pesanan baru.",
+                source: "Operasi Data"
+            },
+            sql_select: {
+                title: "Query SELECT, WHERE, & LIKE",
+                category: "Perintah SQL",
+                main: "SELECT digunakan untuk mengambil data dari tabel (contoh: SELECT * FROM produk). Klausa WHERE menyaring baris tertentu, sedangkan LIKE '%kopi%' mencari teks yang mengandung kata 'kopi' di bagian mana pun.",
+                detail: "Menggantikan array manual $katalog di Pertemuan 9 agar data halaman katalog dan pencarian selalu mengikuti isi database terbaru.",
+                source: "Perintah SQL"
+            },
+            sql_insert: {
+                title: "Query INSERT INTO",
+                category: "Perintah SQL",
+                main: "Perintah SQL untuk menambahkan 1 baris data baru ke dalam tabel database. Formatnya: INSERT INTO nama_tabel (kolom1, kolom2) VALUES ('nilai1', 'nilai2').",
+                detail: "Dipakai di simpan_pesan.php untuk mencatat setiap pesanan baru yang dikirim dari formulir pesan_db.html ke tabel pesanan.",
+                source: "Perintah SQL"
+            },
+            mysqli_connect: {
+                title: "mysqli_connect() (Jembatan PHP ke MySQL)",
+                category: "Koneksi PHP",
+                main: "Fungsi bawaan PHP untuk membuka sambungan ke server MySQL dengan 4 informasi: alamat host ('localhost'), username ('root'), password ('' kosong di XAMPP bawaan), dan nama database ('db_toko').",
+                detail: "Cukup ditulis sekali di file koneksi.php lalu dipanggil memakai include \"koneksi.php\"; di halaman lain.",
+                source: "Integrasi PHP-MySQL"
+            },
+            mysqli_fetch: {
+                title: "mysqli_query() & mysqli_fetch_assoc()",
+                category: "Koneksi PHP",
+                main: "mysqli_query() mengirimkan perintah SQL dari PHP ke MySQL. Khusus untuk perintah SELECT, hasilnya diambil baris demi baris menjadi array asosiatif menggunakan mysqli_fetch_assoc() di dalam perulangan while.",
+                detail: "Karena hasilnya berupa array asosiatif ($p['nama'], $p['harga']), cara mencetaknya ke HTML sama persis seperti yang sudah kita pelajari di Pertemuan 9.",
+                source: "Integrasi PHP-MySQL"
+            }
+        };
+
+        // =========================================================================
+        // 2. HELPER UI, STATE SIMULASI, & BANK EVALUASI
+        // =========================================================================
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function term(key, customLabel) {
+            const item = GLOSSARY_DB[key];
+            if (!item) return customLabel || key;
+            const label = customLabel || item.title.split(' (')[0];
+            return '<span class="tech-term" onclick="showTerm(\'' + key + '\')">' + label + '</span>';
+        }
+
+        function slideBridgeTop(text) {
+            return '<div class="px-3.5 py-2 rounded-2xl bg-slate-100/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-300">' +
+                '<span class="px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-extrabold text-[10px] uppercase shrink-0">📌 Fokus Slide</span>' +
+                '<span class="font-medium leading-snug">' + text + '</span>' +
+                '</div>';
+        }
+
+        function slideBridgeNext(text) {
+            return '<div class="px-4 py-2.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/35 border border-indigo-200/80 dark:border-indigo-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-200">' +
+                '<div class="flex items-center gap-2"><span class="text-indigo-600 dark:text-indigo-400 font-extrabold shrink-0">👉 Selanjutnya:</span><span class="font-semibold leading-snug">' + text + '</span></div>' +
+                '<button type="button" onclick="changeSlide(1)" class="self-start sm:self-center px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-[11px] shrink-0 transition">Slide Berikutnya &rarr;</button>' +
+                '</div>';
+        }
+
+        function renderNumberedCode(filename, lang, lines, badgeText) {
+            const rows = lines.map(function (ln, idx) {
+                return '<div class="flex"><span class="w-7 pr-2.5 text-right text-slate-500 select-none shrink-0">' + (idx + 1) + '</span><span class="flex-1 whitespace-pre">' + escapeHtml(ln) + '</span></div>';
+            }).join('');
+            const labelRight = badgeText || 'Ketik di VS Code';
+            return '<div class="rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden flex flex-col">' +
+                '<div class="px-3.5 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">' +
+                '<div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded bg-indigo-600 text-white font-mono text-[10px] font-extrabold">' + escapeHtml(lang) + '</span><span class="font-mono text-xs font-extrabold text-amber-300">' + escapeHtml(filename) + '</span></div>' +
+                '<span class="text-[10px] font-bold text-emerald-400"><i class="fa-solid fa-keyboard mr-1"></i>' + escapeHtml(labelRight) + '</span>' +
+                '</div>' +
+                '<div class="p-3 text-slate-200 font-mono text-[11px] leading-relaxed overflow-x-auto">' + rows + '</div>' +
+                '</div>';
+        }
+
+        let currentSlideIndex = 0;
+        const TOTAL_SLIDES = 14;
+
+        let s5SqlMode = 'select_all';
+        let s7ConnMode = 'ok';
+        let activeEvalTab = 'tugas';
+        let bizChoices = {};
+        let tfChoices = {};
+
+        const BIZ_CASES = [
+            {
+                id: 1,
+                badge: "🎯 Kasus 1 • Kenapa Katalog Pindah ke MySQL?",
+                title: "Pada Pertemuan 9, daftar produk ditulis langsung di dalam kode PHP ($katalog = [...]). Mengapa pada toko online yang berkembang, daftar produk perlu dipindahkan ke tabel MySQL?",
+                opts: [
+                    { ltr: "A", text: "Agar data tersimpan permanen dan admin bisa menambah/mengubah produk atau melihat pesanan masuk tanpa harus membuka dan mengedit kode sumber PHP.", correct: true, explain: "Tepat! Database memisahkan data bisnis dari kode program sehingga operasional toko jauh lebih praktis." },
+                    { ltr: "B", text: "Karena PHP tidak bisa menampilkan lebih dari 3 produk jika memakai array.", correct: false, explain: "Keliru. Array bisa menyimpan banyak item, tetapi tidak bersifat permanen saat diisi lewat formulir pengguna." }
+                ]
+            },
+            {
+                id: 2,
+                badge: "🎯 Kasus 2 • Memilih Tipe Data Kolom Harga",
+                title: "Saat membuat tabel produk di phpMyAdmin, Anda membuat kolom harga untuk menyimpan nominal Rupiah (misal 20000 dan 65000) yang nanti akan dijumlahkan untuk menghitung total omzet. Tipe data mana yang tepat?",
+                opts: [
+                    { ltr: "A", text: "INT (bilangan bulat) agar angka murni bisa dihitung secara matematis oleh PHP maupun SQL (penjumlahan dan perkalian).", correct: true, explain: "Benar! Simpan angka murni di tipe INT (tanpa 'Rp' dan titik), lalu format dengan number_format() saat ditampilkan ke layar." },
+                    { ltr: "B", text: "VARCHAR(50) lalu diisi tulisan 'Rp 20.000,-' langsung di database.", correct: false, explain: "Kurang tepat. Jika disimpan sebagai teks dengan tulisan 'Rp', kolom tersebut tidak bisa langsung dihitung totalnya." }
+                ]
+            },
+            {
+                id: 3,
+                badge: "🎯 Kasus 3 • Error Koneksi Saat Praktikum",
+                title: "Anda sudah menulis koneksi.php dengan benar, tetapi saat dibuka di Chrome muncul pesan: 'No connection could be made because the target machine actively refused it'. Apa langkah pertama yang harus dicek?",
+                opts: [
+                    { ltr: "A", text: "Buka XAMPP Control Panel dan pastikan layanan MySQL sudah diklik 'Start' hingga indikatornya berwarna hijau (bukan hanya Apache saja).", correct: true, explain: "Sangat tepat! Untuk Pertemuan 10, kedua layanan (Apache dan MySQL) wajib menyala bersamaan." },
+                    { ltr: "B", text: "Menghapus folder htdocs lalu menginstal ulang Visual Studio Code.", correct: false, explain: "Tidak perlu. Error 'connection refused' hampir selalu disebabkan layanan MySQL belum dijalankan." }
+                ]
+            },
+            {
+                id: 4,
+                badge: "🎯 Kasus 4 • Membedakan SELECT vs INSERT",
+                title: "Di toko online Anda ada 2 fitur baru: (1) menyimpan data dari formulir checkout pembeli ke database, dan (2) menampilkan seluruh riwayat pesanan masuk di halaman kasir. Perintah SQL apa yang dipakai untuk masing-masing?",
+                opts: [
+                    { ltr: "A", text: "Menyimpan checkout memakai INSERT INTO (Create), menampilkan riwayat pesanan memakai SELECT (Read).", correct: true, explain: "Benar sekali! INSERT untuk menambah baris baru, SELECT untuk mengambil dan menampilkan baris yang sudah ada." },
+                    { ltr: "B", text: "Keduanya memakai SELECT agar data otomatis tersimpan.", correct: false, explain: "Salah. SELECT hanya membaca data dan tidak pernah menambahkan baris baru ke tabel." }
+                ]
+            }
+        ];
+
+        const TF_QUIZ = [
+            { id: 1, text: "Pada Pertemuan 10, kita wajib menyalakan Apache sekaligus MySQL pada XAMPP Control Panel sebelum menjalankan halaman PHP yang terhubung ke database.", answer: "true", explain: "Benar! Apache menjalankan kode PHP, sedangkan MySQL menjalankan server database." },
+            { id: 2, text: "Di XAMPP standar, username bawaan MySQL adalah 'root' dan password-nya kosong ('').", answer: "true", explain: "Benar! Pengaturan bawaan inilah yang kita masukkan ke fungsi mysqli_connect('localhost', 'root', '', 'db_toko')." },
+            { id: 3, text: "Kolom id yang diberi Primary Key dan AUTO_INCREMENT harus selalu kita ketik nomornya secara manual setiap kali menjalankan INSERT INTO.", answer: "false", explain: "Salah! Karena sudah AUTO_INCREMENT, MySQL otomatis mengisi nomor urut 1, 2, 3, dan seterusnya." },
+            { id: 4, text: "Fungsi mysqli_fetch_assoc($hasil) mengambil satu baris data hasil SELECT menjadi array asosiatif seperti $p['nama'] dan $p['harga'].", answer: "true", explain: "Benar! Itu sebabnya kita memasangnya di dalam perulangan while untuk membaca seluruh baris sampai habis." },
+            { id: 5, text: "Alamat bawaan untuk membuka tampilan visual pengelolaan database MySQL di laptop lokal adalah http://localhost/phpmyadmin.", answer: "true", explain: "Benar! Lewat alamat tersebut kita bisa membuat database, tabel, dan mengecek apakah data dari PHP sudah masuk." }
+        ];
+
+        // =========================================================================
+        // 3. RENDER SLIDE 1 S/D SLIDE 7 (TEORI MYSQL, CRUD, & 2 SIMULASI)
+        // =========================================================================
+        function renderSlide1() {
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-5">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto">
+                        <div class="lg:col-span-7 space-y-4">
+                            <div class="inline-flex flex-wrap items-center gap-2">
+                                <span class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold border border-indigo-200 dark:border-indigo-800">Pertemuan 10 • Pemrograman Web (Bisnis Digital)</span>
+                                <span class="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold border border-emerald-200 dark:border-emerald-800">MySQL • phpMyAdmin • Simpan &amp; Tampil Data</span>
+                            </div>
+
+                            <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white leading-tight tracking-tight">
+                                Database <span class="text-indigo-600 dark:text-indigo-400">MySQL</span>, Koneksi <span class="text-purple-600 dark:text-purple-400">PHP-MySQL</span>, &amp; Simpan/Tampil Data (<span class="text-emerald-600 dark:text-emerald-400">CRUD</span>)
+                            </h2>
+
+                            <p class="text-xs sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Pada Pertemuan 9, kita berhasil menghubungkan formulir HTML dengan PHP di folder <code>belajar-php/</code>, tetapi data pesanannya masih hilang begitu browser ditutup. Hari ini kita melengkapinya dengan ${term('database_mysql', 'Database MySQL')} melalui ${term('phpmyadmin', 'phpMyAdmin')} agar katalog produk diambil langsung dari tabel dan setiap pesanan tersimpan permanen!
+                            </p>
+
+                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5">
+                                <div class="font-extrabold text-indigo-700 dark:text-indigo-300 uppercase text-[11px]">Tujuan Pertemuan Hari Ini:</div>
+                                <ol class="list-decimal list-inside space-y-1 text-slate-600 dark:text-slate-300">
+                                    <li>Memahami struktur database relasional (Database, Tabel, Kolom, Baris, <em>Primary Key</em>) dan membuat tabel di <strong>phpMyAdmin</strong>.</li>
+                                    <li>Menghubungkan PHP ke MySQL memakai file <code>koneksi.php</code> (<code>mysqli_connect</code>).</li>
+                                    <li>Mempraktikkan <strong>READ (<code>SELECT</code>)</strong> untuk menampilkan katalog serta <strong>CREATE (<code>INSERT INTO</code>)</strong> untuk menyimpan pesanan dari formulir Pertemuan 9.</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5">
+                            <div class="p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2.5">
+                                <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Alur 14 Slide (Teori &rarr; Praktik Bertahap)</div>
+                                <div class="space-y-2 text-xs">
+                                    <button type="button" onclick="goToSlide(1)" class="w-full text-left flex items-start gap-3 p-2.5 rounded-2xl bg-white hover:bg-indigo-50/50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition">
+                                        <span class="w-7 h-7 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center shrink-0">1</span>
+                                        <div><strong class="text-slate-900 dark:text-white block">Konsep Database, Tabel, &amp; SQL (Slide 2 s/d 5)</strong><span class="text-slate-500">Struktur tabel, phpMyAdmin, CRUD, &amp; simulasi SELECT/INSERT.</span></div>
+                                    </button>
+                                    <button type="button" onclick="goToSlide(5)" class="w-full text-left flex items-start gap-3 p-2.5 rounded-2xl bg-white hover:bg-indigo-50/50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition">
+                                        <span class="w-7 h-7 rounded-xl bg-sky-600 text-white font-extrabold flex items-center justify-center shrink-0">2</span>
+                                        <div><strong class="text-slate-900 dark:text-white block">Koneksi PHP-MySQL &amp; Diagnosis (Slide 6 s/d 7)</strong><span class="text-slate-500">4 langkah mysqli &amp; perbandingan error koneksi di lab.</span></div>
+                                    </button>
+                                    <button type="button" onclick="goToSlide(7)" class="w-full text-left flex items-start gap-3 p-2.5 rounded-2xl bg-white hover:bg-emerald-50/60 dark:bg-slate-900 border border-emerald-300 dark:border-emerald-800 transition">
+                                        <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white font-extrabold flex items-center justify-center shrink-0">3</span>
+                                        <div><strong class="text-slate-900 dark:text-white block">6 Tahap Praktik phpMyAdmin + VS Code (Slide 8 s/d 13)</strong><span class="text-slate-500">Buat tabel, koneksi.php, katalog, cari, simpan &amp; daftar pesanan.</span></div>
+                                    </button>
+                                    <button type="button" onclick="goToSlide(13)" class="w-full text-left flex items-start gap-3 p-2.5 rounded-2xl bg-white hover:bg-indigo-50/50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition">
+                                        <span class="w-7 h-7 rounded-xl bg-purple-600 text-white font-extrabold flex items-center justify-center shrink-0">4</span>
+                                        <div><strong class="text-slate-900 dark:text-white block">Tugas Mandiri &amp; Evaluasi (Slide 14)</strong><span class="text-slate-500">4 tantangan mandiri, panduan error, 4 kasus &amp; 5 kuis.</span></div>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Kita mulai di Slide 2 (Teori 1): mengapa toko online tidak cukup memakai array di PHP, dan bagaimana anatomi tabel MySQL disusun?")}
+                </div>
+            `;
+        }
+
+        function renderSlide2() {
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Menghubungkan Pertemuan 9 ke Pertemuan 10: memindahkan data produk dan pesanan dari array sementara ke penyimpanan permanen MySQL.")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Teori 1 • ${term('database_mysql', 'Database MySQL')} &amp; ${term('tabel_pk', 'Anatomi Tabel')}</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Struktur Database Relasional &amp; 4 Tipe Data Dasar MySQL</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs my-auto">
+                        <div class="lg:col-span-6 space-y-2.5">
+                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                                <div class="font-extrabold text-indigo-700 dark:text-indigo-300">1. Hierarki Penyimpanan di MySQL</div>
+                                <ul class="list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    <li><strong>Database (<code>db_toko</code>):</strong> Satu "lemari arsip" utama untuk 1 aplikasi website toko.</li>
+                                    <li><strong>Tabel (<code>produk</code>, <code>pesanan</code>):</strong> Masing-masing "buku catatan" di dalam database, mirip <em>sheet</em> di Excel.</li>
+                                    <li><strong>Kolom &amp; Baris:</strong> Kolom adalah jenis data (<code>nama</code>, <code>harga</code>); 1 Baris adalah 1 rekaman utuh (1 produk atau 1 nota).</li>
+                                    <li><strong>Primary Key (<code>id</code> + <code>AUTO_INCREMENT</code>):</strong> Nomor identitas unik tiap baris yang terisi otomatis (1, 2, 3, dst) agar data tidak tertukar.</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800">
+                                <div class="font-extrabold text-emerald-800 dark:text-emerald-300 mb-1">Contoh Bentuk Tabel <code>produk</code>:</div>
+                                <table class="w-full text-left border-collapse rounded-lg overflow-hidden text-[11px]">
+                                    <thead class="bg-emerald-600 text-white">
+                                        <tr><th class="p-1.5">id (PK)</th><th class="p-1.5">nama</th><th class="p-1.5">kategori</th><th class="p-1.5">harga</th></tr>
+                                    </thead>
+                                    <tbody class="bg-white dark:bg-slate-900">
+                                        <tr class="border-t dark:border-slate-700"><td class="p-1.5 font-mono">1</td><td class="p-1.5 font-bold">Kopi Susu Gula Aren</td><td class="p-1.5">Minuman</td><td class="p-1.5 font-mono">20000</td></tr>
+                                        <tr class="border-t dark:border-slate-700"><td class="p-1.5 font-mono">2</td><td class="p-1.5 font-bold">Arabika Gayo 250g</td><td class="p-1.5">Biji Kopi</td><td class="p-1.5 font-mono">65000</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
+                                <div>
+                                    <span class="px-2 py-0.5 rounded bg-indigo-600 text-white font-mono text-[10.5px] font-extrabold">INT</span>
+                                    <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">Angka bulat tanpa koma. Dipakai untuk <code>id</code>, <code>harga</code>, <code>jumlah</code>, dan <code>total</code> agar mudah dihitung.</p>
+                                </div>
+                                <code class="mt-2 p-1.5 rounded bg-slate-900 text-emerald-300 text-[10.5px]">Contoh: 20000, 3</code>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
+                                <div>
+                                    <span class="px-2 py-0.5 rounded bg-purple-600 text-white font-mono text-[10.5px] font-extrabold">VARCHAR(100)</span>
+                                    <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">Teks pendek dengan batas maksimal karakter (misal 100 huruf). Cocok untuk <code>nama</code>, <code>kategori</code>, dan nomor HP.</p>
+                                </div>
+                                <code class="mt-2 p-1.5 rounded bg-slate-900 text-emerald-300 text-[10.5px]">Contoh: "Kopi Susu"</code>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
+                                <div>
+                                    <span class="px-2 py-0.5 rounded bg-sky-600 text-white font-mono text-[10.5px] font-extrabold">TEXT</span>
+                                    <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">Teks panjang tanpa batas pendek. Cocok untuk <code>alamat</code> pengiriman, deskripsi produk, atau catatan pesanan.</p>
+                                </div>
+                                <code class="mt-2 p-1.5 rounded bg-slate-900 text-emerald-300 text-[10.5px]">Contoh: "Jl. Khatib..."</code>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
+                                <div>
+                                    <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-mono text-[10.5px] font-extrabold">TIMESTAMP</span>
+                                    <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">Tanggal &amp; jam transaksi otomatis (pakai bawaan <code>CURRENT_TIMESTAMP</code>) untuk mencatat kapan pesanan masuk.</p>
+                                </div>
+                                <code class="mt-2 p-1.5 rounded bg-slate-900 text-emerald-300 text-[10.5px]">2026-12-21 10:30:00</code>
+                            </div>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Selanjutnya di Slide 3 (Teori 2): bagaimana peran phpMyAdmin dan alur komunikasi 3 lapis antara Browser, PHP, dan MySQL?")}
+                </div>
+            `;
+        }
+
+        function renderSlide3() {
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Perbedaan besar dibanding Pertemuan 9: kini ada 2 layanan yang harus menyala di XAMPP, yaitu Apache (PHP) dan MySQL (Database).")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Teori 2 • Alur 3 Lapis &amp; ${term('phpmyadmin', 'phpMyAdmin')}</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Cara Kerja Browser &harr; PHP &harr; MySQL &amp; Mengenal phpMyAdmin</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs my-auto">
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+                            <span class="px-2.5 py-0.5 rounded bg-sky-600 text-white font-extrabold text-[10.5px] inline-block">1. BROWSER (CLIENT)</span>
+                            <h3 class="font-extrabold text-slate-900 dark:text-white text-sm">Tampilan &amp; Formulir HTML</h3>
+                            <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Pelanggan membuka <code>katalog_db.php</code> atau mengirim pesanan dari <code>pesan_db.html</code>. Browser <strong>tidak pernah</strong> berbicara langsung dengan MySQL.</p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border-2 border-purple-500 space-y-2">
+                            <span class="px-2.5 py-0.5 rounded bg-purple-600 text-white font-extrabold text-[10.5px] inline-block">2. APACHE + PHP (PERANTARA)</span>
+                            <h3 class="font-extrabold text-slate-900 dark:text-white text-sm">Pengolah &amp; Pengirim SQL</h3>
+                            <p class="text-slate-700 dark:text-slate-200 leading-relaxed">PHP bertindak sebagai jembatan: membuka koneksi ke MySQL, mengirim perintah SQL (<code>SELECT</code> atau <code>INSERT</code>), menerima hasilnya, lalu merakitnya ke HTML.</p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border-2 border-emerald-500 space-y-2">
+                            <span class="px-2.5 py-0.5 rounded bg-emerald-600 text-white font-extrabold text-[10.5px] inline-block">3. MYSQL (PENYIMPANAN)</span>
+                            <h3 class="font-extrabold text-slate-900 dark:text-white text-sm">Gudang Data Permanen</h3>
+                            <p class="text-slate-700 dark:text-slate-200 leading-relaxed">Menyimpan seluruh baris produk &amp; pesanan secara permanen di hard disk server. Data tetap aman walau browser ditutup atau laptop dimatikan.</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs text-amber-950 dark:text-amber-100 space-y-1.5">
+                        <div class="font-extrabold"><i class="fa-solid fa-sliders text-amber-600 mr-1.5"></i>Syarat Wajib Praktikum Hari Ini di XAMPP / Laragon:</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11.5px]">
+                            <div class="p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-amber-200 dark:border-amber-800"><strong>1. Start Apache &amp; MySQL:</strong> Keduanya wajib berwarna hijau di XAMPP Control Panel.</div>
+                            <div class="p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-amber-200 dark:border-amber-800"><strong>2. Buka phpMyAdmin:</strong> Akses <code>http://localhost/phpmyadmin</code> untuk kelola tabel secara visual.</div>
+                            <div class="p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-amber-200 dark:border-amber-800"><strong>3. Akun Default XAMPP:</strong> Host <code>localhost</code>, User <code>root</code>, Password <code>""</code> (kosong).</div>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Selanjutnya di Slide 4 (Teori 3): mengenal konsep CRUD dan 2 perintah SQL inti (SELECT & INSERT) yang dipakai PHP untuk berbicara dengan MySQL.")}
+                </div>
+            `;
+        }
+
+        function renderSlide4() {
+            const cruds = [
+                { l: "C", n: "Create (Simpan)", sql: "INSERT INTO ...", status: "Fokus Hari Ini (P10)", cls: "bg-emerald-50/70 dark:bg-emerald-950/30 border-2 border-emerald-500", badge: "bg-emerald-600 text-white", desc: "Menambah data baru ke tabel (contoh: menyimpan pesanan baru dari form checkout)." },
+                { l: "R", n: "Read (Tampil)", sql: "SELECT ... FROM ...", status: "Fokus Hari Ini (P10)", cls: "bg-indigo-50/70 dark:bg-indigo-950/30 border-2 border-indigo-500", badge: "bg-indigo-600 text-white", desc: "Mengambil dan menampilkan data (contoh: katalog produk, pencarian, daftar pesanan kasir)." },
+                { l: "U", n: "Update (Ubah)", sql: "UPDATE ... SET ...", status: "Lanjutan P11", cls: "bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 opacity-85", badge: "bg-slate-500 text-white", desc: "Mengubah data yang sudah tersimpan (contoh: ubah harga produk atau status pesanan)." },
+                { l: "D", n: "Delete (Hapus)", sql: "DELETE FROM ...", status: "Lanjutan P11", cls: "bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 opacity-85", badge: "bg-slate-500 text-white", desc: "Menghapus baris data tertentu dari tabel (contoh: hapus produk yang sudah tidak dijual)." }
+            ];
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Hampir semua sistem bisnis online (toko, kasir, reservasi, dan inventaris) dibangun di atas 4 operasi dasar yang disebut CRUD.")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Teori 3 • ${term('crud_sql', 'Konsep CRUD &amp; Bahasa SQL')}</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Empat Operasi CRUD &amp; Pola Perintah <code>SELECT</code> / <code>INSERT</code></h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                        ${cruds.map(c => `
+                            <div class="p-3.5 rounded-2xl ${c.cls} flex flex-col justify-between gap-2">
+                                <div class="space-y-1">
+                                    <div class="flex items-center justify-between">
+                                        <span class="w-7 h-7 rounded-lg ${c.badge} font-extrabold flex items-center justify-center text-sm">${c.l}</span>
+                                        <span class="text-[10px] font-extrabold opacity-80">${c.status}</span>
+                                    </div>
+                                    <div class="font-extrabold text-slate-900 dark:text-white pt-1">${c.n}</div>
+                                    <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">${c.desc}</p>
+                                </div>
+                                <code class="p-1.5 rounded bg-slate-900 text-amber-200 font-mono text-[10.5px] block">${c.sql}</code>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs my-auto">
+                        <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1.5">
+                            <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-extrabold uppercase">Pola 1: ${term('sql_select', 'SELECT')} (Ambil Data)</span>
+                            <pre class="text-sky-300 font-mono text-[11px] overflow-x-auto leading-relaxed">/* Ambil semua produk: */
+SELECT * FROM produk;
+
+/* Cari produk mengandung kata "Kopi": */
+SELECT * FROM produk WHERE nama LIKE '%Kopi%';</pre>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1.5">
+                            <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold uppercase">Pola 2: ${term('sql_insert', 'INSERT INTO')} (Simpan Data Baru)</span>
+                            <pre class="text-emerald-300 font-mono text-[11px] overflow-x-auto leading-relaxed">/* Tambah 1 baris pesanan baru (id terisi otomatis): */
+INSERT INTO pesanan (nama_pemesan, produk, jumlah, total)
+VALUES ('Budi', 'Kopi Susu', 2, 40000);</pre>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Mari uji langsung efek perintah SELECT, WHERE LIKE, dan INSERT INTO pada Simulasi Interaktif 1 (Slide 5)!")}
+                </div>
+            `;
+        }
+
+        function renderSlide5() {
+            const baseProduk = [
+                { id: 1, nama: "Kopi Susu Gula Aren", kategori: "Minuman", harga: 20000 },
+                { id: 2, nama: "Arabika Gayo 250g", kategori: "Biji Kopi", harga: 65000 },
+                { id: 3, nama: "Pisang Goreng Cokelat", kategori: "Makanan", harga: 15000 }
+            ];
+            let sqlText = "", rows = [], title = "", note = "";
+
+            if (s5SqlMode === 'select_all') {
+                sqlText = "SELECT * FROM produk;";
+                rows = baseProduk;
+                title = "Hasil Query: Menampilkan Semua 3 Baris Tabel produk";
+                note = "Tanda bintang (*) artinya 'ambil seluruh kolom' (id, nama, kategori, harga) dari tabel produk.";
+            } else if (s5SqlMode === 'select_like') {
+                sqlText = "SELECT * FROM produk WHERE nama LIKE '%Kopi%';";
+                rows = [baseProduk[0]];
+                title = "Hasil Query: Hanya 1 Baris yang Namanya Mengandung 'Kopi'";
+                note = "Tanda persen (%) di kiri dan kanan berarti 'boleh ada huruf apa saja sebelum atau sesudah kata Kopi'. Sangat cocok untuk kotak cari!";
+            } else {
+                sqlText = "INSERT INTO produk (nama, kategori, harga)\nVALUES ('Matcha Latte', 'Minuman', 25000);";
+                rows = [...baseProduk, { id: 4, nama: "Matcha Latte", kategori: "Minuman", harga: 25000, isNew: true }];
+                title = "Hasil Query: 1 Baris Baru (ID 4) Otomatis Bertambah ke Tabel!";
+                note = "Perhatikan kita tidak perlu menyebut kolom id. MySQL otomatis memberinya nomor 4 berkat AUTO_INCREMENT. Teks diapit tanda kutip, angka tidak.";
+            }
+
+            const trHtml = rows.map(r => `
+                <tr class="border-t dark:border-slate-700 ${r.isNew ? 'bg-emerald-50 dark:bg-emerald-950/50 font-bold' : ''}">
+                    <td class="p-2 font-mono">${r.id}${r.isNew ? ' <span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] ml-1">BARU</span>' : ''}</td>
+                    <td class="p-2 font-bold">${escapeHtml(r.nama)}</td>
+                    <td class="p-2">${escapeHtml(r.kategori)}</td>
+                    <td class="p-2 font-mono">Rp ${r.harga.toLocaleString('id-ID')}</td>
+                </tr>`).join('');
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Klik ketiga perintah SQL di bawah ini untuk melihat bagaimana MySQL merespons SELECT, pencarian LIKE, dan penambahan data INSERT!")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">Simulasi Visual 1 • Cara Kerja Perintah SQL</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Simulasi Query <code>SELECT</code>, <code>WHERE LIKE</code>, &amp; <code>INSERT INTO</code></h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                        <button type="button" onclick="setS5Sql('select_all')" class="p-3 rounded-2xl border-2 text-left transition ${s5SqlMode === 'select_all' ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
+                            <div class="text-[10px] font-bold uppercase opacity-80">Read 1 (Semua)</div>
+                            <div class="font-extrabold mt-0.5 font-mono">SELECT * FROM produk</div>
+                        </button>
+                        <button type="button" onclick="setS5Sql('select_like')" class="p-3 rounded-2xl border-2 text-left transition ${s5SqlMode === 'select_like' ? 'bg-sky-600 text-white border-sky-600 shadow-xs' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
+                            <div class="text-[10px] font-bold uppercase opacity-80">Read 2 (Cari Kata)</div>
+                            <div class="font-extrabold mt-0.5 font-mono">WHERE nama LIKE '%Kopi%'</div>
+                        </button>
+                        <button type="button" onclick="setS5Sql('insert')" class="p-3 rounded-2xl border-2 text-left transition ${s5SqlMode === 'insert' ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
+                            <div class="text-[10px] font-bold uppercase opacity-80">Create (Tambah Baris)</div>
+                            <div class="font-extrabold mt-0.5 font-mono">INSERT INTO produk ...</div>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch my-auto text-xs">
+                        <div class="lg:col-span-5 p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col justify-between gap-3">
+                            <div>
+                                <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-extrabold uppercase">Perintah SQL yang Dikirim PHP</span>
+                                <pre class="mt-2 p-3 rounded-xl bg-slate-900 text-amber-200 font-mono text-[11.5px] whitespace-pre-wrap leading-relaxed">${escapeHtml(sqlText)}</pre>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 leading-relaxed">
+                                <i class="fa-solid fa-circle-info text-sky-400 mr-1.5"></i>${note}
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                            <div class="font-extrabold text-slate-900 dark:text-white">${title}</div>
+                            <div class="rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-900">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                                        <tr><th class="p-2">id</th><th class="p-2">nama</th><th class="p-2">kategori</th><th class="p-2">harga</th></tr>
+                                    </thead>
+                                    <tbody>${trHtml}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Selanjutnya di Slide 6 (Teori 4): bagaimana cara PHP mengirim perintah SQL di atas ke MySQL memakai 4 fungsi mysqli?")}
+                </div>
+            `;
+        }
+
+        function renderSlide6() {
+            const steps = [
+                { n: "1", fn: 'mysqli_connect("localhost", "root", "", "db_toko")', title: "Buka Koneksi", desc: "Menyambungkan PHP ke server MySQL dan memilih database db_toko. Hasilnya disimpan ke variabel $conn (ditulis di koneksi.php)." },
+                { n: "2", fn: 'mysqli_query($conn, "SELECT * FROM produk")', title: "Kirim Perintah SQL", desc: "Mengirim kalimat SQL (SELECT atau INSERT INTO) melalui sambungan $conn agar dieksekusi oleh MySQL." },
+                { n: "3", fn: 'mysqli_fetch_assoc($hasil)', title: "Ambil Baris Jadi Array", desc: "Khusus untuk SELECT: mengubah 1 baris hasil database menjadi array asosiatif ($p[\"nama\"], $p[\"harga\"]) seperti di Pertemuan 9." },
+                { n: "4", fn: 'while ($p = mysqli_fetch_assoc($hasil))', title: "Cetak Semua ke HTML", desc: "Mengulang pengambilan baris satu per satu sampai habis lalu mencetaknya ke tag HTML memakai <?= $p[\"nama\"] ?>." }
+            ];
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Hanya ada 4 langkah inti untuk menghubungkan PHP dengan MySQL. Semua file praktik kita sebentar lagi memakai pola yang sama persis ini!")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Teori 4 • ${term('mysqli_connect', 'mysqli_connect()')} &amp; ${term('mysqli_fetch', 'mysqli_query / fetch')}</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Empat Langkah Standar Integrasi PHP dengan MySQL (<code>mysqli</code>)</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 my-auto text-xs">
+                        ${steps.map(s => `
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col justify-between gap-2.5">
+                                <div class="space-y-1">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white font-extrabold flex items-center justify-center text-[11px]">${s.n}</span>
+                                        <span class="font-extrabold text-slate-900 dark:text-white text-sm">${s.title}</span>
+                                    </div>
+                                    <p class="text-slate-600 dark:text-slate-300 leading-relaxed pt-0.5">${s.desc}</p>
+                                </div>
+                                <pre class="p-2.5 rounded-xl bg-slate-900 text-emerald-300 font-mono text-[10.5px] overflow-x-auto">${escapeHtml(s.fn)}</pre>
+                            </div>
+                        `).join('')}
+                    </div>
+                    ${slideBridgeNext("Sebelum praktik, lihat dulu Simulasi Visual 2 (Slide 7): 3 kondisi koneksi MySQL yang paling sering muncul di komputer lab.")}
+                </div>
+            `;
+        }
+
+        function renderSlide7() {
+            const views = {
+                ok: {
+                    badge: "BERHASIL: Terhubung ke db_toko",
+                    badgeCls: "bg-emerald-600 text-white",
+                    borderCls: "border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/20",
+                    code: '$conn = mysqli_connect("localhost", "root", "", "db_toko");',
+                    out: "Koneksi ke database db_toko BERHASIL!",
+                    outCls: "text-emerald-300",
+                    fix: "Apache menyala, MySQL menyala, dan nama database 'db_toko' persis sama dengan yang dibuat di phpMyAdmin. Siap menjalankan SELECT dan INSERT!"
+                },
+                mysql_off: {
+                    badge: "GAGAL: Layanan MySQL Belum Start",
+                    badgeCls: "bg-rose-600 text-white",
+                    borderCls: "border-rose-500 bg-rose-50/50 dark:bg-rose-950/20",
+                    code: '$conn = mysqli_connect("localhost", "root", "", "db_toko");',
+                    out: "Fatal error: mysqli_sql_exception: No connection could be made because the target machine actively refused it",
+                    outCls: "text-rose-300",
+                    fix: "Penyebab paling sering di lab! Buka XAMPP Control Panel lalu klik Start pada baris MySQL sampai berwarna hijau."
+                },
+                wrong_db: {
+                    badge: "GAGAL: Nama Database Salah Ketik",
+                    badgeCls: "bg-amber-500 text-slate-950",
+                    borderCls: "border-amber-500 bg-amber-50/50 dark:bg-amber-950/20",
+                    code: '$conn = mysqli_connect("localhost", "root", "", "db_tokoo"); // Typo!',
+                    out: "Fatal error: mysqli_sql_exception: Unknown database 'db_tokoo'",
+                    outCls: "text-amber-300",
+                    fix: "Periksa ejaan nama database di parameter ke-4 mysqli_connect() dan cocokkan dengan daftar sebelah kiri di phpMyAdmin."
+                }
+            };
+            const cur = views[s7ConnMode];
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Kenali pesan error koneksi MySQL sejak sekarang supaya tidak panik saat praktikum di lab!")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">Simulasi Visual 2 • Diagnosis Koneksi PHP-MySQL</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Tiga Status Koneksi <code>mysqli_connect()</code> &amp; Cara Mengatasinya</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                        <button type="button" onclick="setS7Conn('ok')" class="p-3 rounded-2xl border-2 text-left transition ${s7ConnMode === 'ok' ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
+                            <div class="text-[10px] font-bold uppercase opacity-80">Kondisi 1</div>
+                            <div class="font-extrabold mt-0.5"><i class="fa-solid fa-circle-check mr-1"></i>Koneksi Normal (Berhasil)</div>
+                        </button>
+                        <button type="button" onclick="setS7Conn('mysql_off')" class="p-3 rounded-2xl border-2 text-left transition ${s7ConnMode === 'mysql_off' ? 'bg-rose-600 text-white border-rose-600 shadow-xs' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
+                            <div class="text-[10px] font-bold uppercase opacity-80">Error Lab 1</div>
+                            <div class="font-extrabold mt-0.5"><i class="fa-solid fa-power-off mr-1"></i>Lupa Start MySQL di XAMPP</div>
+                        </button>
+                        <button type="button" onclick="setS7Conn('wrong_db')" class="p-3 rounded-2xl border-2 text-left transition ${s7ConnMode === 'wrong_db' ? 'bg-amber-500 text-slate-950 border-amber-500 shadow-xs' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
+                            <div class="text-[10px] font-bold uppercase opacity-80">Error Lab 2</div>
+                            <div class="font-extrabold mt-0.5"><i class="fa-solid fa-spell-check mr-1"></i>Salah Nama Database</div>
+                        </button>
+                    </div>
+
+                    <div class="p-5 rounded-3xl border-2 ${cur.borderCls} space-y-3 my-auto text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <code class="px-3 py-1 rounded-lg bg-slate-900 text-purple-200 font-mono text-[11px] break-all">${escapeHtml(cur.code)}</code>
+                            <span class="px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold ${cur.badgeCls}">${cur.badge}</span>
+                        </div>
+                        <div class="font-extrabold text-slate-800 dark:text-slate-100">Output di Browser:</div>
+                        <pre class="p-3 rounded-xl bg-slate-900 ${cur.outCls} font-mono text-[11px] whitespace-pre-wrap">${escapeHtml(cur.out)}</pre>
+                        <div class="p-3 rounded-xl bg-white/85 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-700 font-medium text-slate-700 dark:text-slate-200 leading-relaxed">
+                            <i class="fa-solid fa-wrench text-indigo-600 mr-1.5"></i><strong>Solusi:</strong> ${cur.fix}
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Teori tuntas! Mulai Slide 8, kita kerjakan 6 tahap praktik bertahap dari membuat database di phpMyAdmin hingga dashboard pesanan masuk!")}
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 4. RENDER SLIDE 8 S/D SLIDE 13 (6 TAHAP PRAKTIK BERTAHAP MYSQL + VS CODE)
+        // =========================================================================
+        function renderSlide8() {
+            const sqlSetup = [
+                'CREATE TABLE produk (',
+                '  id INT AUTO_INCREMENT PRIMARY KEY,',
+                '  nama VARCHAR(100),',
+                '  kategori VARCHAR(50),',
+                '  harga INT',
+                ');',
+                '',
+                'INSERT INTO produk (nama, kategori, harga) VALUES',
+                '  ("Kopi Susu Gula Aren", "Minuman", 20000),',
+                '  ("Arabika Gayo 250g",   "Biji Kopi", 65000),',
+                '  ("Pisang Goreng Cokelat", "Makanan", 15000);',
+                '',
+                'CREATE TABLE pesanan (',
+                '  id INT AUTO_INCREMENT PRIMARY KEY,',
+                '  nama_pemesan VARCHAR(100),',
+                '  produk VARCHAR(100),',
+                '  jumlah INT,',
+                '  total INT,',
+                '  waktu TIMESTAMP DEFAULT CURRENT_TIMESTAMP',
+                ');'
+            ];
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-3.5">
+                    ${slideBridgeTop("Tahap 1: Menyiapkan database db_toko beserta 2 tabel (produk dan pesanan) di phpMyAdmin sambil memahami tiap baris SQL-nya.")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Praktik Tahap 1/6 • Setup Database di phpMyAdmin</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Membuat Database <code>db_toko</code> &amp; Tabel <code>produk</code> + <code>pesanan</code></h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch my-auto text-xs">
+                        <div class="lg:col-span-5 space-y-2.5 flex flex-col justify-between">
+                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                                <div class="font-extrabold text-emerald-700 dark:text-emerald-400">Langkah di Browser (phpMyAdmin):</div>
+                                <ol class="list-decimal list-inside space-y-1 text-slate-700 dark:text-slate-200 leading-relaxed">
+                                    <li>Nyalakan <strong>Apache</strong> dan <strong>MySQL</strong> di XAMPP Control Panel.</li>
+                                    <li>Buka <code>http://localhost/phpmyadmin</code>.</li>
+                                    <li>Klik <strong>New / Baru</strong> &rarr; ketik <strong><code>db_toko</code></strong> &rarr; klik <strong>Create</strong>.</li>
+                                    <li>Pilih <code>db_toko</code>, klik tab <strong>SQL</strong>, ketik kode di samping lalu klik <strong>Go / Kirim</strong>!</li>
+                                </ol>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 space-y-1">
+                                <div class="font-extrabold text-indigo-800 dark:text-indigo-300"><i class="fa-solid fa-magnifying-glass mr-1"></i>Bedah Sintaks SQL:</div>
+                                <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-200 leading-snug text-[11px]">
+                                    <li><code>AUTO_INCREMENT PRIMARY KEY</code>: nomor <code>id</code> unik otomatis (1, 2, 3...).</li>
+                                    <li><code>VARCHAR(100)</code>: teks maks. 100 huruf; <code>INT</code>: angka bulat.</li>
+                                    <li><code>DEFAULT CURRENT_TIMESTAMP</code>: jam pesanan terisi otomatis.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7">
+                            ${renderNumberedCode('Tab SQL di phpMyAdmin (db_toko)', 'SQL', sqlSetup, 'Ketik di Tab SQL')}
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Database db_toko siap! Sekarang di Tahap 2 (Slide 9), kita tulis file koneksi.php di folder belajar-php/ (VS Code).")}
+                </div>
+            `;
+        }
+
+        function renderSlide9() {
+            const codeConn = [
+                '<?php',
+                '  $host = "localhost";',
+                '  $user = "root";',
+                '  $pass = "";',
+                '  $db   = "db_toko";',
+                '',
+                '  $conn = mysqli_connect($host, $user, $pass, $db);',
+                '',
+                '  if (!$conn) {',
+                '    die("Koneksi gagal: " . mysqli_connect_error());',
+                '  }',
+                '?>'
+            ];
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Tahap 2: Membuat 1 file jembatan (koneksi.php) di folder C:&#92;xampp&#92;htdocs&#92;belajar-php&#92; agar bisa dipanggil oleh semua halaman lain.")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Praktik Tahap 2/6 • Jembatan Database (<code>koneksi.php</code>)</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Menghubungkan PHP ke MySQL dengan <code>mysqli_connect()</code></h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch my-auto text-xs">
+                        <div class="lg:col-span-6 flex flex-col justify-between gap-3">
+                            ${renderNumberedCode('koneksi.php', 'PHP', codeConn)}
+                            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                                <strong>Cara Uji:</strong> Buka <code>http://localhost/belajar-php/koneksi.php</code>. Jika layar <strong>putih bersih tanpa pesan error</strong>, berarti koneksi berhasil!
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6 space-y-3 flex flex-col justify-between">
+                            <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 space-y-2">
+                                <div class="font-extrabold text-indigo-800 dark:text-indigo-300"><i class="fa-solid fa-magnifying-glass mr-1"></i>Fungsi Tiap Baris:</div>
+                                <ul class="space-y-1.5 text-slate-700 dark:text-slate-200 leading-relaxed">
+                                    <li><strong>Baris 2 s/d 5:</strong> Menyimpan 4 identitas server MySQL lokal (host, user bawaan <code>root</code>, password kosong, dan nama database <code>db_toko</code>).</li>
+                                    <li><strong>Baris 7:</strong> Membuka sambungan ke MySQL dan menyimpannya ke variabel <code>$conn</code>.</li>
+                                    <li><strong>Baris 9 s/d 11:</strong> Jika sambungan gagal (<code>!$conn</code>), hentikan halaman (<code>die</code>) sambil menampilkan penyebab error-nya.</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 space-y-1.5">
+                                <div class="font-extrabold text-amber-900 dark:text-amber-300"><i class="fa-solid fa-flask mr-1"></i>Eksperimen Mini:</div>
+                                <p class="text-slate-700 dark:text-slate-200 leading-relaxed">
+                                    Tambahkan sementara <code>echo "Koneksi Berhasil!";</code> di baris 11 untuk melihat teks konfirmasi muncul di browser, lalu hapus lagi baris <code>echo</code> itu agar tidak ikut tercetak saat di-<code>include</code> di halaman lain!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Koneksi berhasil! Sekarang di Tahap 3 (Slide 10, READ), kita ganti daftar produk manual dari P9 dengan data live dari tabel produk MySQL!")}
+                </div>
+            `;
+        }
+
+        function renderSlide10() {
+            const codeRead = [
+                '<?php',
+                '  include "koneksi.php";',
+                '  $hasil = mysqli_query($conn, "SELECT * FROM produk");',
+                '?>',
+                '<!DOCTYPE html>',
+                '<html lang="id">',
+                '<body>',
+                '  <h2>Katalog Produk (Dari MySQL)</h2>',
+                '  <ul>',
+                '  <?php while ($p = mysqli_fetch_assoc($hasil)): ?>',
+                '    <li>',
+                '      <strong><?= $p["nama"] ?></strong> (<?= $p["kategori"] ?>)',
+                '      | Rp <?= number_format($p["harga"], 0, ",", ".") ?>',
+                '    </li>',
+                '  <?php endwhile; ?>',
+                '  </ul>',
+                '</body>',
+                '</html>'
+            ];
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideBridgeTop("Tahap 3 (READ): Mengganti array $katalog manual dari Pertemuan 9 menjadi data langsung dari tabel produk MySQL!")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Praktik Tahap 3/6 • Tampil Data / READ (<code>katalog_db.php</code>)</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Menampilkan Isi Tabel <code>produk</code> ke HTML dengan <code>SELECT</code> &amp; <code>while</code></h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch my-auto text-xs">
+                        <div class="lg:col-span-6">
+                            ${renderNumberedCode('katalog_db.php', 'PHP + HTML', codeRead)}
+                        </div>
+
+                        <div class="lg:col-span-6 space-y-3 flex flex-col justify-between">
+                            <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 space-y-2">
+                                <div class="font-extrabold text-indigo-800 dark:text-indigo-300"><i class="fa-solid fa-magnifying-glass mr-1"></i>Bedah Integrasi MySQL &rarr; HTML:</div>
+                                <ul class="space-y-1.5 text-slate-700 dark:text-slate-200 leading-relaxed">
+                                    <li><strong>Baris 2:</strong> Memanggil <code>koneksi.php</code> sehingga variabel <code>$conn</code> siap dipakai.</li>
+                                    <li><strong>Baris 3:</strong> Menjalankan query <code>SELECT * FROM produk</code> lalu menampung hasilnya di <code>$hasil</code>.</li>
+                                    <li><strong>Baris 10 &amp; 15 (<code>while ... endwhile;</code>):</strong> Menggantikan <code>foreach</code> di P9 dengan mengambil 1 baris per putaran dari MySQL ke variabel <code>$p</code>.</li>
+                                    <li><strong>Baris 12 s/d 13:</strong> Kunci <code>$p["nama"]</code>, <code>$p["kategori"]</code>, dan <code>$p["harga"]</code> harus sama persis dengan nama kolom di phpMyAdmin!</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 space-y-1.5">
+                                <div class="font-extrabold text-amber-900 dark:text-amber-300"><i class="fa-solid fa-flask mr-1"></i>Eksperimen Dinamis (Wajib Coba!):</div>
+                                <p class="text-slate-700 dark:text-slate-200 leading-relaxed">
+                                    Buka <strong>phpMyAdmin</strong> &rarr; klik tabel <code>produk</code> &rarr; tab <strong>Insert / Tambahkan</strong> &rarr; tambahkan 1 produk baru. Lalu cukup <strong>refresh</strong> <code>katalog_db.php</code>, produk baru langsung muncul tanpa mengedit kode PHP!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Katalog MySQL sudah tampil! Sekarang di Tahap 4 (Slide 11), kita sambungkan pencarian form GET ke database MySQL.")}
+                </div>
+            `;
+        }
+
+        function renderSlide11() {
+            const htmlCari = [
+                '<h2>Cari Produk (Database MySQL)</h2>',
+                '<form action="cari_db.php" method="GET">',
+                '  <input type="text" name="q" placeholder="Ketik nama produk...">',
+                '  <button type="submit">Cari</button>',
+                '</form>'
+            ];
+            const phpCari = [
+                '<?php',
+                '  include "koneksi.php";',
+                '  $q = $_GET["q"] ?? "";',
+                '  $sql = "SELECT * FROM produk WHERE nama LIKE \'%$q%\'";',
+                '  $hasil = mysqli_query($conn, $sql);',
+                '?>',
+                '<h2>Hasil Pencarian: <?= $q ?></h2>',
+                '<?php if (mysqli_num_rows($hasil) === 0): ?>',
+                '  <p>Produk tidak ditemukan di database.</p>',
+                '<?php else: ?>',
+                '  <ul>',
+                '  <?php while ($p = mysqli_fetch_assoc($hasil)): ?>',
+                '    <li><?= $p["nama"] ?> | Rp <?= number_format($p["harga"], 0, ",", ".") ?></li>',
+                '  <?php endwhile; ?>',
+                '  </ul>',
+                '<?php endif; ?>',
+                '<a href="cari_db.html">&larr; Cari Lagi</a>'
+            ];
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-3.5">
+                    ${slideBridgeTop("Tahap 4 (READ + Filter): Menggabungkan $_GET dari Pertemuan 9 dengan query SQL WHERE ... LIKE '%...%'!")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Praktik Tahap 4/6 • Pencarian Database (<code>cari_db.php</code>)</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Menyambungkan Form <code>GET</code> ke Pencarian MySQL (<code>WHERE LIKE</code>)</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start my-auto">
+                        <div class="lg:col-span-5 space-y-3">
+                            ${renderNumberedCode('cari_db.html (Form Pencarian)', 'HTML', htmlCari)}
+                            <div class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 text-xs space-y-1.5">
+                                <div class="font-extrabold text-indigo-800 dark:text-indigo-300">Fungsi Sintaks Baru:</div>
+                                <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-200 leading-relaxed">
+                                    <li><strong><code>WHERE nama LIKE '%$q%'</code>:</strong> Menyaring tabel <code>produk</code> langsung di sisi MySQL.</li>
+                                    <li><strong><code>mysqli_num_rows($hasil)</code>:</strong> Menghitung berapa banyak baris yang ditemukan (jika <code>0</code>, tampilkan pesan tidak ketemu).</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-7 space-y-3">
+                            ${renderNumberedCode('cari_db.php (Query + Tampil)', 'PHP + HTML', phpCari)}
+                            <div class="p-3 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 text-xs text-slate-700 dark:text-slate-200">
+                                <strong><i class="fa-solid fa-flask text-amber-600 mr-1"></i>Eksperimen Mini:</strong> Coba cari kata <em>"Gayo"</em>, lalu coba cari kata acak <em>"Bakso"</em> untuk memastikan pesan <em>"Produk tidak ditemukan"</em> muncul!
+                            </div>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Sekarang masuk operasi CREATE (Slide 12): menyimpan data formulir pemesanan POST secara permanen ke tabel pesanan MySQL!")}
+                </div>
+            `;
+        }
+
+        function renderSlide12() {
+            const htmlPesan = [
+                '<h2>Form Pemesanan Toko (Simpan ke MySQL)</h2>',
+                '<form action="simpan_pesan.php" method="POST">',
+                '  Nama: <input type="text" name="nama" required><br>',
+                '  Produk: <input type="text" name="produk" value="Kopi Susu"><br>',
+                '  Harga: <input type="number" name="harga" value="20000"><br>',
+                '  Jumlah: <input type="number" name="jumlah" value="2"><br>',
+                '  <button type="submit">Kirim &amp; Simpan Pesanan</button>',
+                '</form>'
+            ];
+            const phpSimpan = [
+                '<?php',
+                '  include "koneksi.php";',
+                '  $nama   = $_POST["nama"] ?? "";',
+                '  $produk = $_POST["produk"] ?? "";',
+                '  $harga  = (int) ($_POST["harga"] ?? 0);',
+                '  $jumlah = (int) ($_POST["jumlah"] ?? 0);',
+                '  $total  = $harga * $jumlah;',
+                '',
+                '  $sql = "INSERT INTO pesanan (nama_pemesan, produk, jumlah, total)',
+                '          VALUES (\'$nama\', \'$produk\', $jumlah, $total)";',
+                '  mysqli_query($conn, $sql);',
+                '?>',
+                '<h2>Pesanan Berhasil Disimpan ke Database!</h2>',
+                '<p>Terima kasih, <strong><?= $nama ?></strong>. Total: Rp <?= number_format($total, 0, ",", ".") ?></p>',
+                '<a href="daftar_pesanan.php">Lihat Semua Pesanan Masuk &rarr;</a>'
+            ];
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-3.5">
+                    ${slideBridgeTop("Tahap 5 (CREATE): Mengirim data dari form POST lalu menyimpannya secara permanen ke tabel pesanan memakai INSERT INTO.")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Praktik Tahap 5/6 • Simpan Data / CREATE (<code>simpan_pesan.php</code>)</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Menyimpan Form <code>POST</code> ke Tabel <code>pesanan</code> dengan <code>INSERT INTO</code></h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start my-auto">
+                        <div class="lg:col-span-5">${renderNumberedCode('pesan_db.html (Form POST)', 'HTML', htmlPesan)}</div>
+                        <div class="lg:col-span-7">${renderNumberedCode('simpan_pesan.php (Simpan MySQL)', 'PHP + HTML', phpSimpan)}</div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 text-xs">
+                        <div class="lg:col-span-7 p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 space-y-1">
+                            <div class="font-extrabold text-indigo-800 dark:text-indigo-300">Perhatikan Penulisan Baris 9 s/d 11:</div>
+                            <p class="text-slate-700 dark:text-slate-200 leading-relaxed">
+                                1) Urutan kolom <code>(nama_pemesan, produk, jumlah, total)</code> harus persis sama dengan urutan nilai di <code>VALUES (...)</code>.
+                                2) Nilai teks (<code>'$nama'</code>, <code>'$produk'</code>) diapit tanda kutip tunggal; nilai angka (<code>$jumlah</code>, <code>$total</code>) tanpa kutip.
+                                3) Kolom <code>id</code> dan <code>waktu</code> tidak perlu diisi karena otomatis dibuat oleh MySQL!
+                            </p>
+                        </div>
+                        <div class="lg:col-span-5 p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 space-y-1">
+                            <div class="font-extrabold text-amber-900 dark:text-amber-300"><i class="fa-solid fa-flask mr-1"></i>Bukti Tersimpan Permanen:</div>
+                            <p class="text-slate-700 dark:text-slate-200 leading-relaxed">
+                                Kirim 2 pesanan berbeda lewat <code>pesan_db.html</code>, lalu buka <strong>phpMyAdmin &rarr; db_toko &rarr; pesanan</strong>, pastikan kedua pesanan sudah masuk beserta jam otomatisnya!
+                            </p>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Pesanan sudah masuk ke MySQL! Di Tahap 6 (Slide 13), kita buat halaman daftar_pesanan.php supaya kasir bisa melihat semua pesanan masuk dalam bentuk tabel HTML.")}
+                </div>
+            `;
+        }
+
+        function renderSlide13() {
+            const codeDash = [
+                '<?php',
+                '  include "koneksi.php";',
+                '  $sql = "SELECT * FROM pesanan ORDER BY id DESC";',
+                '  $hasil = mysqli_query($conn, $sql);',
+                '?>',
+                '<h2>Daftar Pesanan Masuk (Kasir)</h2>',
+                '<table border="1" cellpadding="8" cellspacing="0">',
+                '  <tr>',
+                '    <th>ID</th><th>Pemesan</th><th>Produk</th><th>Qty</th><th>Total</th><th>Waktu</th>',
+                '  </tr>',
+                '  <?php while ($row = mysqli_fetch_assoc($hasil)): ?>',
+                '  <tr>',
+                '    <td>#<?= $row["id"] ?></td>',
+                '    <td><?= $row["nama_pemesan"] ?></td>',
+                '    <td><?= $row["produk"] ?></td>',
+                '    <td><?= $row["jumlah"] ?></td>',
+                '    <td>Rp <?= number_format($row["total"], 0, ",", ".") ?></td>',
+                '    <td><?= $row["waktu"] ?></td>',
+                '  </tr>',
+                '  <?php endwhile; ?>',
+                '</table>',
+                '<br><a href="pesan_db.html">+ Buat Pesanan Baru</a>'
+            ];
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-3.5">
+                    ${slideBridgeTop("Tahap 6 (Dashboard Mini): Menyambungkan seluruh alur bisnis agar pesanan dari form pembeli langsung terbaca kasir dalam bentuk tabel HTML!")}
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Praktik Tahap 6/6 • Rekap Pesanan Masuk (<code>daftar_pesanan.php</code>)</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Menampilkan Pesanan Terbaru ke <code>&lt;table&gt;</code> HTML (<code>ORDER BY id DESC</code>)</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch my-auto text-xs">
+                        <div class="lg:col-span-7">
+                            ${renderNumberedCode('daftar_pesanan.php', 'PHP + HTML', codeDash)}
+                        </div>
+
+                        <div class="lg:col-span-5 space-y-3 flex flex-col justify-between">
+                            <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 space-y-2">
+                                <div class="font-extrabold text-indigo-800 dark:text-indigo-300"><i class="fa-solid fa-magnifying-glass mr-1"></i>Fungsi Sintaks Penting:</div>
+                                <ul class="space-y-1.5 text-slate-700 dark:text-slate-200 leading-relaxed">
+                                    <li><strong><code>ORDER BY id DESC</code> (Baris 3):</strong> Mengurutkan pesanan dari ID terbesar ke terkecil, sehingga <strong>pesanan paling baru selalu muncul di baris paling atas</strong> untuk kasir.</li>
+                                    <li><strong><code>while</code> di dalam <code>&lt;table&gt;</code> (Baris 11 s/d 20):</strong> Mencetak 1 baris <code>&lt;tr&gt;</code> baru untuk setiap pesanan yang tersimpan di MySQL.</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 space-y-1.5">
+                                <div class="font-extrabold text-emerald-800 dark:text-emerald-300"><i class="fa-solid fa-check-double mr-1"></i>Uji Alur Lengkap Bisnis:</div>
+                                <p class="text-slate-700 dark:text-slate-200 leading-relaxed">
+                                    Klik <em>+ Buat Pesanan Baru</em> &rarr; isi nama teman Anda &rarr; kirim &rarr; klik <em>Lihat Semua Pesanan Masuk</em>. Nama teman Anda otomatis muncul di baris paling atas!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    ${slideBridgeNext("Semua 6 tahap MySQL + CRUD Dasar (Create & Read) selesai! Lanjut ke Slide 14 untuk 4 Tugas Mandiri dan Evaluasi.")}
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 5. SLIDE 14: TUGAS MANDIRI, PANDUAN ERROR MYSQL, & EVALUASI
+        // =========================================================================
+        function renderSlide14() {
+            let tabBodyHtml = '';
+
+            if (activeEvalTab === 'tugas') {
+                tabBodyHtml = `
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 my-auto text-xs">
+                        <div class="lg:col-span-7 p-4 sm:p-5 rounded-3xl bg-emerald-50/60 dark:bg-emerald-950/25 border-2 border-emerald-500 space-y-2.5">
+                            <span class="px-2.5 py-0.5 rounded bg-emerald-600 text-white font-extrabold text-[10px] uppercase">4 Tantangan Mandiri di phpMyAdmin &amp; VS Code</span>
+                            <ol class="space-y-2.5 text-slate-800 dark:text-slate-100 list-decimal list-inside leading-relaxed">
+                                <li><strong>Form Tambah Produk Baru (<code>tambah_produk.html</code> &amp; <code>simpan_produk.php</code>):</strong> Buat formulir POST untuk menambah produk baru (<code>nama</code>, <code>kategori</code>, <code>harga</code>) ke tabel <code>produk</code>, lalu cek hasilnya langsung muncul di <code>katalog_db.php</code>!</li>
+                                <li><strong>Tambah Kolom Metode Bayar:</strong> Melalui tab <strong>Structure</strong> di phpMyAdmin, tambahkan 1 kolom <code>metode_bayar VARCHAR(30)</code> ke tabel <code>pesanan</code>, tambahkan dropdown-nya di <code>pesan_db.html</code>, simpan di <code>simpan_pesan.php</code>, dan tampilkan di <code>daftar_pesanan.php</code>.</li>
+                                <li><strong>Tampilkan Total Omzet di <code>daftar_pesanan.php</code>:</strong> Siapkan variabel <code>$omzet = 0;</code> sebelum <code>while</code>, tambahkan <code>$omzet += $row["total"];</code> di dalam <code>while</code>, lalu cetak <strong>Total Omzet Masuk</strong> di bawah tabel!</li>
+                                <li><strong>Hias Tampilan dengan <code>style.css</code>:</strong> Hubungkan file CSS agar <code>katalog_db.php</code>, <code>pesan_db.html</code>, dan <code>daftar_pesanan.php</code> tampak rapi seperti dashboard toko sungguhan.</li>
+                            </ol>
+                        </div>
+
+                        <div class="lg:col-span-5 p-4 sm:p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5 flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <span class="px-2.5 py-0.5 rounded bg-rose-600 text-white font-extrabold text-[10px] uppercase">Panduan Cepat Error MySQL di Lab</span>
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                                    <strong class="text-rose-600 dark:text-rose-400">Connection Refused:</strong> Layanan <strong>MySQL</strong> di XAMPP belum dinyalakan (klik Start sampai hijau).
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                                    <strong class="text-amber-600 dark:text-amber-400">Unknown database / Table doesn't exist:</strong> Nama database atau nama tabel di kode PHP tidak sama dengan di phpMyAdmin.
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                                    <strong class="text-indigo-600 dark:text-indigo-400">Column count doesn't match value count:</strong> Jumlah kolom di <code>INSERT INTO (...)</code> berbeda dengan jumlah nilai di <code>VALUES (...)</code>.
+                                </div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-[11px] font-semibold text-indigo-900 dark:text-indigo-200">
+                                <strong>Lanjut Pertemuan 11:</strong> Melengkapi CRUD penuh dengan menambahkan fitur <strong>Edit (<code>UPDATE</code>)</strong> dan <strong>Hapus (<code>DELETE</code>)</strong> data produk serta status pesanan!
+                            </div>
+                        </div>
+                    </div>`;
+            } else if (activeEvalTab === 'kasus') {
+                tabBodyHtml = '<div class="grid grid-cols-1 lg:grid-cols-2 gap-3 my-auto">' + BIZ_CASES.map(sc => {
+                    const chosenIdx = bizChoices[sc.id];
+                    const hasAns = chosenIdx !== undefined;
+                    const optsHtml = sc.opts.map((o, j) => {
+                        let btnCls = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-indigo-500';
+                        let badgeCls = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+                        if (hasAns) {
+                            if (o.correct) { btnCls = 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-900 dark:text-emerald-200'; badgeCls = 'bg-emerald-600 text-white'; }
+                            else if (chosenIdx === j) { btnCls = 'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-900 dark:text-rose-200'; badgeCls = 'bg-rose-600 text-white'; }
+                            else { btnCls = 'opacity-60 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'; }
+                        }
+                        return '<button type="button" ' + (hasAns ? 'disabled' : '') + ' onclick="chooseBizCase(' + sc.id + ', ' + j + ')" class="w-full text-left p-2.5 rounded-xl border-2 font-semibold text-xs flex items-start gap-2.5 transition ' + btnCls + '"><span class="w-5 h-5 rounded-md font-mono text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5 ' + badgeCls + '">' + o.ltr + '</span><span>' + escapeHtml(o.text) + '</span></button>';
+                    }).join('');
+                    let fbHtml = '';
+                    if (hasAns) {
+                        const sel = sc.opts[chosenIdx];
+                        fbHtml = '<div class="p-2 rounded-xl border-l-4 ' + (sel.correct ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-900 dark:text-emerald-200' : 'bg-rose-50 dark:bg-rose-950/50 border-rose-500 text-rose-900 dark:text-rose-200') + ' text-[11px] leading-relaxed">' + escapeHtml(sel.explain) + '</div>';
+                    }
+                    return '<div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-2"><div class="space-y-1"><span class="inline-block px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950 text-orange-800 dark:text-orange-300 text-[10px] font-extrabold uppercase">' + sc.badge + '</span><p class="text-xs font-bold text-slate-900 dark:text-white leading-snug">' + escapeHtml(sc.title) + '</p></div><div class="space-y-1.5">' + optsHtml + fbHtml + '</div></div>';
+                }).join('') + '</div>';
+            } else {
+                tabBodyHtml = '<div class="space-y-2 my-auto">' + TF_QUIZ.map(q => {
+                    const chosen = tfChoices[q.id];
+                    const hasAns = chosen !== undefined;
+                    const isOk = chosen === q.answer;
+                    const rowCls = !hasAns ? 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800' : (isOk ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-500' : 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-500');
+                    const numCls = !hasAns ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : (isOk ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white');
+                    const btnCls = (val) => {
+                        if (!hasAns) return 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 hover:border-indigo-500';
+                        if (chosen === val) return isOk ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-rose-600 border-rose-600 text-white';
+                        if (q.answer === val) return 'bg-emerald-100 dark:bg-emerald-950 border-emerald-500 text-emerald-800 dark:text-emerald-300';
+                        return 'opacity-50 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800';
+                    };
+                    return '<div class="p-3 rounded-2xl border ' + rowCls + ' space-y-1.5"><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div class="flex items-start gap-2.5 text-xs font-bold text-slate-900 dark:text-white"><span class="w-5 h-5 rounded-md font-mono text-[11px] flex items-center justify-center shrink-0 ' + numCls + '">' + q.id + '</span><span>' + escapeHtml(q.text) + '</span></div><div class="flex gap-1.5 shrink-0"><button type="button" ' + (hasAns ? 'disabled' : '') + ' onclick="answerTf(' + q.id + ', \'true\')" class="px-3 py-1 rounded-xl border font-extrabold text-xs ' + btnCls('true') + '">Benar</button><button type="button" ' + (hasAns ? 'disabled' : '') + ' onclick="answerTf(' + q.id + ', \'false\')" class="px-3 py-1 rounded-xl border font-extrabold text-xs ' + btnCls('false') + '">Salah</button></div></div>' + (hasAns ? '<div class="p-2 rounded-xl bg-white/80 dark:bg-slate-900/80 border-l-4 ' + (isOk ? 'border-emerald-600' : 'border-rose-600') + ' text-[11px] text-slate-700 dark:text-slate-200">' + escapeHtml(q.explain) + '</div>' : '') + '</div>';
+                }).join('') + '</div>';
+            }
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Penutup • Tugas Mandiri &amp; Evaluasi MySQL</span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Tantangan Praktik VS Code &amp; Cek Pemahaman Pertemuan 10</h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                <button type="button" onclick="activeEvalTab='tugas';renderCurrentSlide();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${activeEvalTab === 'tugas' ? 'bg-emerald-600 text-white' : 'text-slate-600 dark:text-slate-300'}">💻 4 Tugas Mandiri</button>
+                                <button type="button" onclick="activeEvalTab='kasus';renderCurrentSlide();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${activeEvalTab === 'kasus' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'}">🎯 4 Kasus</button>
+                                <button type="button" onclick="activeEvalTab='kuis';renderCurrentSlide();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${activeEvalTab === 'kuis' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'}">⚡ 5 Kuis</button>
+                            </div>
+                            <button type="button" onclick="resetEvalMode()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 transition">Reset</button>
+                        </div>
+                    </div>
+                    ${tabBodyHtml}
+                    <div class="p-3 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-emerald-600 text-white text-center text-xs font-bold">
+                        <i class="fa-solid fa-pen-to-square mr-1.5"></i>Pertemuan 10 Selesai! Lanjut ke Pertemuan 11: Melengkapi CRUD Penuh (Edit / UPDATE &amp; Hapus / DELETE Data di MySQL)!
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 6. DAFTAR 14 SLIDE, NAVIGASI, & MODAL KAMUS
+        // =========================================================================
+        const SLIDES = [
+            { id: 1,  category: "Pengantar",              title: "Database MySQL, Koneksi PHP-MySQL, & Simpan/Tampil Data",        render: renderSlide1 },
+            { id: 2,  category: "Teori 1 • Struktur DB",  title: "Anatomi Database Relasional, Primary Key, & 4 Tipe Data MySQL",  render: renderSlide2 },
+            { id: 3,  category: "Teori 2 • phpMyAdmin",   title: "Alur Browser <-> PHP <-> MySQL & Syarat Wajib XAMPP",            render: renderSlide3 },
+            { id: 4,  category: "Teori 3 • CRUD & SQL",   title: "Empat Operasi CRUD & Pola Perintah SELECT / INSERT INTO",        render: renderSlide4 },
+            { id: 5,  category: "Simulasi 1 • SQL",       title: "Simulasi Query SELECT, WHERE LIKE, & INSERT INTO",               render: renderSlide5 },
+            { id: 6,  category: "Teori 4 • mysqli",       title: "Empat Langkah Standar Integrasi PHP dengan MySQL (mysqli)",      render: renderSlide6 },
+            { id: 7,  category: "Simulasi 2 • Koneksi",   title: "Diagnosis 3 Status Koneksi mysqli_connect() di Lab",             render: renderSlide7 },
+            { id: 8,  category: "Praktik 1 • phpMyAdmin", title: "Tahap 1: Buat Database db_toko & Tabel produk + pesanan",        render: renderSlide8 },
+            { id: 9,  category: "Praktik 2 • koneksi.php",title: "Tahap 2: Menghubungkan PHP ke MySQL (mysqli_connect)",           render: renderSlide9 },
+            { id: 10, category: "Praktik 3 • READ",       title: "Tahap 3: Tampilkan Tabel produk ke HTML (katalog_db.php)",       render: renderSlide10 },
+            { id: 11, category: "Praktik 4 • Cari DB",    title: "Tahap 4: Sambungkan Form GET ke WHERE LIKE (cari_db.php)",       render: renderSlide11 },
+            { id: 12, category: "Praktik 5 • CREATE",     title: "Tahap 5: Simpan Form POST ke MySQL (simpan_pesan.php)",          render: renderSlide12 },
+            { id: 13, category: "Praktik 6 • Dashboard",  title: "Tahap 6: Halaman Daftar Pesanan Masuk Kasir (daftar_pesanan.php)",render: renderSlide13 },
+            { id: 14, category: "Penutup • Tugas & Kuis", title: "4 Tantangan Mandiri VS Code, Panduan Error, 4 Kasus & 5 Kuis",   render: renderSlide14 }
+        ];
+
+        function renderCurrentSlide() {
+            const slide = SLIDES[currentSlideIndex];
+            const viewport = document.getElementById('slideViewport');
+            if (!viewport || !slide) return;
+            viewport.innerHTML = slide.render();
+
+            const pct = Math.round(((currentSlideIndex + 1) / TOTAL_SLIDES) * 100);
+            document.getElementById('topProgressBar').style.width = pct + '%';
+            document.getElementById('slideCounterBadge').textContent = (currentSlideIndex + 1) + ' / ' + TOTAL_SLIDES;
+            document.getElementById('mobileFooterCounter').textContent = (currentSlideIndex + 1) + ' / ' + TOTAL_SLIDES;
+            document.getElementById('slideCategoryPill').textContent = slide.category;
+            document.getElementById('headerSlideTitle').textContent = slide.title;
+
+            const prevBtn = document.getElementById('prevSlideBtn');
+            const nextBtn = document.getElementById('nextSlideBtn');
+            const nextBtnText = document.getElementById('nextBtnText');
+
+            prevBtn.disabled = currentSlideIndex === 0;
+            if (currentSlideIndex === TOTAL_SLIDES - 1) {
+                nextBtnText.textContent = "Selesai";
+                nextBtn.disabled = true;
+            } else {
+                nextBtnText.textContent = "Selanjutnya";
+                nextBtn.disabled = false;
+            }
+            renderDotsAndDrawer();
+        }
+
+        function renderDotsAndDrawer() {
+            const dotsContainer = document.getElementById('slideDotsContainer');
+            let dotsHtml = '';
+            let drawerHtml = '';
+            for (let idx = 0; idx < SLIDES.length; idx++) {
+                const s = SLIDES[idx];
+                const isActive = idx === currentSlideIndex;
+                const isLab = s.category.indexOf('Praktik') !== -1 || s.category.indexOf('Tugas') !== -1;
+                const isSim = s.category.indexOf('Simulasi') !== -1;
+
+                const dotClass = isActive
+                    ? 'w-6 bg-indigo-600 dark:bg-indigo-400'
+                    : isLab
+                    ? 'w-2.5 bg-emerald-500 hover:bg-emerald-600'
+                    : isSim
+                    ? 'w-2.5 bg-amber-400 dark:bg-amber-500 hover:bg-amber-600'
+                    : 'w-1.5 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400';
+                dotsHtml += '<button type="button" onclick="goToSlide(' + idx + ')" title="Slide ' + s.id + ': ' + escapeHtml(s.title) + '" class="h-2 rounded-full transition-all ' + dotClass + '"></button>';
+
+                const itemClass = isActive ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 font-bold' : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300';
+                const badgeClass = isActive
+                    ? 'bg-indigo-600 text-white'
+                    : isLab
+                    ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300'
+                    : isSim
+                    ? 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500';
+                drawerHtml += '<button type="button" onclick="selectSlideFromDrawer(' + idx + ')" class="w-full text-left p-2.5 rounded-xl transition flex items-start gap-3 ' + itemClass + '"><span class="w-6 h-6 rounded-lg text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5 ' + badgeClass + '">' + s.id + '</span><div class="min-w-0 flex-1"><div class="text-[10px] uppercase tracking-wider opacity-75">' + escapeHtml(s.category) + '</div><div class="text-xs leading-snug break-words">' + escapeHtml(s.title) + '</div></div></button>';
+            }
+            if (dotsContainer) dotsContainer.innerHTML = dotsHtml;
+            const drawerList = document.getElementById('drawerSlideList');
+            if (drawerList) drawerList.innerHTML = drawerHtml;
+        }
+
+        function selectSlideFromDrawer(index) {
+            goToSlide(index);
+            toggleSlideDrawer();
+        }
+
+        function changeSlide(direction) {
+            const nextIdx = currentSlideIndex + direction;
+            if (nextIdx >= 0 && nextIdx < TOTAL_SLIDES) {
+                currentSlideIndex = nextIdx;
+                renderCurrentSlide();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function goToSlide(index) {
+            if (index >= 0 && index < TOTAL_SLIDES) {
+                currentSlideIndex = index;
+                renderCurrentSlide();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function toggleSlideDrawer() {
+            const drawer = document.getElementById('slideDrawer');
+            const backdrop = document.getElementById('slideDrawerBackdrop');
+            const isClosed = drawer.classList.contains('-translate-x-full');
+            if (isClosed) {
+                backdrop.classList.remove('hidden');
+                setTimeout(function () { backdrop.classList.remove('opacity-0'); }, 10);
+                drawer.classList.remove('-translate-x-full');
+            } else {
+                backdrop.classList.add('opacity-0');
+                drawer.classList.add('-translate-x-full');
+                setTimeout(function () { backdrop.classList.add('hidden'); }, 200);
+            }
+        }
+
+        function setS5Sql(mode) { s5SqlMode = mode; renderCurrentSlide(); }
+        function setS7Conn(mode) { s7ConnMode = mode; renderCurrentSlide(); }
+        function chooseBizCase(id, idx) { bizChoices[id] = idx; renderCurrentSlide(); }
+        function answerTf(id, val) { tfChoices[id] = val; renderCurrentSlide(); }
+        function resetEvalMode() {
+            bizChoices = {};
+            tfChoices = {};
+            renderCurrentSlide();
+        }
+
+        function showTerm(key) {
+            const item = GLOSSARY_DB[key];
+            if (!item) return;
+            document.getElementById('termCategoryBadge').textContent = item.category;
+            document.getElementById('termTitle').textContent = item.title;
+            document.getElementById('termMainDesc').textContent = item.main;
+            document.getElementById('termDetailDesc').textContent = item.detail;
+            document.getElementById('termSourceName').textContent = "Topik: " + item.source;
+            const modal = document.getElementById('termModalBackdrop');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeTermModal() {
+            const modal = document.getElementById('termModalBackdrop');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openGlossaryIndex() {
+            document.getElementById('glossarySearchInput').value = '';
+            renderGlossaryList('');
+            const modal = document.getElementById('glossaryModalBackdrop');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeGlossaryIndex() {
+            const modal = document.getElementById('glossaryModalBackdrop');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function selectGlossaryTerm(key) {
+            closeGlossaryIndex();
+            showTerm(key);
+        }
+
+        function renderGlossaryList(query) {
+            const q = String(query || '').trim().toLowerCase();
+            const allKeys = Object.keys(GLOSSARY_DB);
+            const matchedKeys = [];
+            for (let i = 0; i < allKeys.length; i++) {
+                const k = allKeys[i];
+                const item = GLOSSARY_DB[k];
+                if (item.title.toLowerCase().indexOf(q) !== -1 || item.category.toLowerCase().indexOf(q) !== -1 || item.main.toLowerCase().indexOf(q) !== -1) {
+                    matchedKeys.push(k);
+                }
+            }
+            const container = document.getElementById('glossaryListGrid');
+            if (matchedKeys.length === 0) {
+                container.innerHTML = '<div class="col-span-2 text-center py-8 text-xs text-slate-500">Istilah tidak ditemukan.</div>';
+                return;
+            }
+            let html = '';
+            for (let i = 0; i < matchedKeys.length; i++) {
+                const k = matchedKeys[i];
+                const item = GLOSSARY_DB[k];
+                html += '<button type="button" onclick="selectGlossaryTerm(\'' + k + '\')" class="text-left p-4 rounded-2xl bg-slate-50 hover:bg-indigo-50/60 dark:bg-slate-800/50 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 transition space-y-1"><div class="flex items-center justify-between"><span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">' + escapeHtml(item.category) + '</span><span class="text-[10px] text-slate-400">' + escapeHtml(item.source) + '</span></div><div class="text-sm font-extrabold text-slate-900 dark:text-white leading-snug">' + escapeHtml(item.title) + '</div><p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">' + escapeHtml(item.main) + '</p></button>';
+            }
+            container.innerHTML = html;
+        }
+
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            htmlEl.classList.toggle('dark');
+            const isDark = htmlEl.classList.contains('dark');
+            icon.className = isDark ? 'fa-solid fa-sun text-amber-400 text-sm' : 'fa-solid fa-moon text-sm';
+        }
+
+        document.addEventListener('keydown', function (e) {
+            const activeTag = document.activeElement && document.activeElement.tagName ? document.activeElement.tagName.toLowerCase() : '';
+            if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') return;
+            if (e.key === 'ArrowRight') changeSlide(1);
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+            if (e.key === 'Escape') { closeTermModal(); closeGlossaryIndex(); }
+        });
+
+        window.onload = function () {
+            renderCurrentSlide();
+        };
+    </script>
+</body>
+</html>
