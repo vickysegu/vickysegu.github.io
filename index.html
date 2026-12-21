@@ -120,6 +120,16 @@ header h2{text-transform:lowercase}mark,.tag,.field,.btn,#toast{border-radius:0}
 @media(min-width:800px){#more{display:none}}
 .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:18px}.kpi div{background:#603cba;color:#fff;padding:12px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between}.kpi b{font-weight:300;font-size:40px;line-height:1}
 .bars i{background:#8b63e6}#view #pubs{display:block}#pubs h4{font-size:30px;font-weight:300;color:#8b63e6;margin:20px 0 4px}#pubs .paper{background:none;border:0;border-bottom:1px solid var(--ln);padding:14px 0;margin:0}#pubs .paper h3{font-size:17px;line-height:1.35}#pq{margin:0}.meta{display:flex;justify-content:space-between;gap:12px;margin-top:8px}.meta button{font-size:13px;color:#a98bf0;flex:none}body.light .meta button{color:#603cba}
+.mat em{position:absolute;left:9px;top:10px;right:46%;font:300 19px/1.2 "Segoe UI",sans-serif}
+.deck{position:absolute;right:0;top:0;bottom:0;width:46%}.deck u{position:absolute;left:50%;top:50%;width:42%;max-width:64px;aspect-ratio:3/4;margin:-28% 0 0 -21%;background:#fff;box-shadow:0 6px 14px #0004;text-decoration:none;animation:deck 9s cubic-bezier(.7,0,.2,1) infinite}
+.deck u::before{content:"";position:absolute;left:12%;right:12%;top:14%;height:36%;background:repeating-linear-gradient(#bbb 0 2px,transparent 2px 7px)}.deck s{position:absolute;left:0;right:0;bottom:0;padding:3px;background:var(--c);color:#fff;text-decoration:none;text-align:center;font:700 11px sans-serif}
+@keyframes deck{0%,25%{transform:none;z-index:3}33%,58%{transform:translate(42%,8%) rotate(13deg) scale(.86);z-index:1}66%,92%{transform:translate(-42%,8%) rotate(-13deg) scale(.86);z-index:2}100%{transform:none;z-index:3}}
+#tiles .tile,[data-file]{-webkit-touch-callout:none;user-select:none}.tiles.edit .tile{transform:scale(.9);opacity:.65}.tiles.edit .sel{transform:none;opacity:1;outline:3px solid var(--fg)}.tile.sm>i{display:block}.tile.sm b,.mat.sm em,.mat.sm .deck{display:none}.tile:not(.sm):not(.mat)>em{font:600 40px/1 "Segoe UI",sans-serif;margin:auto}
+#sheet{position:fixed;inset:0;z-index:25;background:#000a;display:none;align-items:flex-end;justify-content:center}#sheet.on{display:flex}#sheet>div{background:var(--pn);width:min(520px,100%);padding:18px 22px calc(22px + env(safe-area-inset-bottom));overflow-wrap:anywhere}#sheet button{display:block;width:100%;font-size:24px;font-weight:300;padding:10px 0}#qr{background:#fff;padding:14px;width:288px;margin:0 auto 12px}
+@media(min-width:800px){#sheet{align-items:center}}
+#last em,#info em{position:absolute;left:9px;right:9px;top:8px;font:300 18px/1.2 "Segoe UI",sans-serif;text-align:left;overflow-wrap:anywhere;margin:0}#last.sm em,#info.sm em{display:none}.meet{grid-column:1/-1;margin:8px 0 0}#pwa[hidden]{display:none}
+#info{color:#2b2400;box-shadow:inset 0 10px 0 #0000000f}#info::after{content:"";position:absolute;right:0;bottom:0;border:11px solid;border-color:#0003 var(--bg) var(--bg) #0003}#info small{position:absolute;left:9px;top:16px;color:#6b5a00;font-size:11px}#info em{top:34px;font-style:normal}#info.sm small{display:none}
+#sheet>.notes{background:none;padding:20px;max-height:100%;overflow:auto;width:min(380px,100%);align-self:center}.notes article{background:#ffe066;color:#2b2400;padding:30px 22px 24px;margin:14px 0;position:relative;transform:rotate(-1.5deg);box-shadow:0 12px 24px #0006}.notes article:nth-child(even){background:#b8f0a0;transform:rotate(1.5deg)}.notes article::before{content:"";position:absolute;left:50%;top:-10px;width:86px;height:22px;margin-left:-43px;background:#fff9;box-shadow:0 1px 3px #0003}.notes small{color:inherit;opacity:.7}.notes h3{font-size:26px;margin:6px 0 10px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -134,6 +144,7 @@ header h2{text-transform:lowercase}mark,.tag,.field,.btn,#toast{border-radius:0}
 <div id="viewer" role="dialog" aria-modal="true"><div id="vbody"></div></div>
 <div id="toast" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 'use strict';
 const $=i=>document.getElementById(i),ic=n=>`<i class="icons10 icons10-${n}" aria-hidden="true"></i>`;
@@ -151,6 +162,7 @@ const none=t=>`<p style="color:var(--mut);padding:20px 0">${t}</p>`;
 const row=(i,t,s,attr='',tag='div')=>`<${tag} class="row" ${attr}><span class="sq">${i}</span><span>${t}<small>${s}</small></span></${tag}>`;
 const pivot=(key,list)=>`<div class="pivot">${list.map(([v,l])=>`<button data-set="${key}" data-v="${esc(v)}" class="${String(S[key])===String(v)?'on':''}">${esc(l)}</button>`).join('')}</div>`;
 
+let news=[];
 function tiles(){
  const n={t:D.mengajar.reduce((a,k)=>a+(k.mata_kuliah||[]).length,0),p:D.publikasi.length,s:D.pengabdian.length};
  const live=(t,c)=>t?`<span class="live" style="--c:${c}">${esc(t)}</span>`:'';
@@ -159,12 +171,12 @@ function tiles(){
  $('tiles').innerHTML=`<a class="tile photo" href="#edu"><img src="profile.jpg" alt=""><span>Kontak</span></a>`+
  tile('#teach','','#00a300','user-group','Kelas',n.t,D.mengajar[0]?.mata_kuliah?.[0]?.nama,1)+
  tile('#pub','wide','#603cba','document','Penelitian',n.p,newest&&newest.judul,2)+
- tile('#github','wide','#d39000','folder','Perkuliahan','','Buka materi kuliah, langsung pratinjau di sini',3)+
+ `<a class="tile wide mat" href="#github" style="background:#d39000;animation-delay:150ms"><div class="deck" aria-hidden="true">${[['PDF','#c8102e'],['PPT','#d24726'],['DOC','#2b579a']].map(([x,c],k)=>`<u style="--c:${c};animation-delay:${-k*3}s"><s>${x}</s></u>`).join('')}</div><span>Perkuliahan</span><em id="mk">Materi siap dibuka</em></a>`+
  tile('#srv','','#da532c','calendar','Pengabdian',n.s,D.pengabdian[0]?.judul,4)+
  tile('#search','','var(--a)','search','Cari','','',5)+
  LINKS.map(([l,u],k)=>`<a class="tile sm" href="${u}" target="_blank" rel="noopener"><em>${['in','GS','S'][k]}</em><span>${['LinkedIn','Scholar','SINTA'][k]}</span></a>`).join('')+
  `<button class="tile sm" data-copy="${EMAIL}" ><em>@</em><span>Salin email</span></button>`;
- document.querySelectorAll('.pn').forEach(e=>e.textContent=tc(D.profil.nama)||'Profil');
+ extra();document.querySelectorAll('.pn').forEach(e=>e.textContent=tc(D.profil.nama)||'Profil');
 }
 setInterval(()=>{const l=document.querySelectorAll('.tile:has(.live)');if(l.length)l[Math.random()*l.length|0].classList.toggle('flip')},3500);
 
@@ -190,12 +202,12 @@ github(){return `<div class="bar crumb" id="crumb"></div><div class="bar"><input
 search(){return `<input class="field" id="q" style="width:100%" placeholder="Cari materi, publikasi, mata kuliah, pengabdian" aria-label="Cari"><div id="hits"></div>`}
 };
 let tree;
-async function loadTree(){if(tree)return;try{const r=await fetch(`https://api.github.com/repos/${REPO}/git/trees/HEAD?recursive=1`);if(!r.ok)throw 0;tree=(await r.json()).tree.filter(f=>f.path.startsWith('Materi/'));if($('q'))hits()}catch(e){toast('Daftar materi gagal dimuat')}}
+async function loadTree(){if(tree)return;try{const s=await fetch('materi.json');if(!s.ok)throw 0;tree=(await s.json()).files;for(const f of tree)if(f.text!==undefined)texts[f.path]=f.text;if($('q'))hits();return}catch(e){}try{const r=await fetch(`https://api.github.com/repos/${REPO}/git/trees/HEAD?recursive=1`);if(!r.ok)throw 0;tree=(await r.json()).tree.filter(f=>f.path.startsWith('Materi/'));if($('q'))hits()}catch(e){toast('Daftar materi gagal dimuat')}}
 function hits(){const q=$('q').value.trim().toLowerCase();if(!q){$('hits').innerHTML='<h3 class="sec">Folder materi</h3>'+((tree||[]).filter(f=>f.type==='tree'&&f.path.split('/').length===2).map(f=>row(ic('folder'),esc(f.path.slice(7)),'Buka folder',`data-go="${esc(f.path)}"`,'button')).join('')||none(tree?'Belum ada folder.':'Memuat…'));return}
  const has=t=>t.toLowerCase().includes(q);
  const m=(tree||[]).filter(f=>has(f.path.slice(7))).slice(0,30).map(f=>row(ic(f.type==='tree'?'folder':'document'),esc(f.path.split('/').pop()),esc(f.path),f.type==='tree'?`data-go="${esc(f.path)}"`:`data-file="${esc(f.path)}"`,'button'));
  const d=[...D.publikasi.map(p=>['pub',p.judul,'Penelitian '+(p.tahun||''),'document']),...D.pengabdian.map(p=>['srv',p.judul,'Pengabdian '+(p.tahun||''),'calendar']),...D.mengajar.flatMap(k=>(k.mata_kuliah||[]).map(x=>['teach',x.nama,'Kelas di '+k.nama_kampus,'user-group']))].filter(x=>has(x[1]+' '+x[2])).slice(0,40).map(x=>row(ic(x[3]),esc(x[1]),esc(x[2]),`href="#${x[0]}"`,'a'));
- $('hits').innerHTML=(m.length?'<h3 class="sec">Materi</h3>'+m.join(''):'')+(d.length?'<h3 class="sec">Lainnya</h3>'+d.join(''):'')||none(tree?'Tidak ada hasil.':'Memuat materi…')}
+ $('hits').innerHTML=(m.length?'<h3 class="sec">Materi</h3>'+m.join(''):'')+(d.length?'<h3 class="sec">Lainnya</h3>'+d.join(''):'')||none(tree?'Tidak ada nama yang cocok.':'Memuat materi…');deep(q)}
 
 const REPO='vickysegu/vickysegu.github.io',SITE='https://vickysegu.github.io/';
 let path='Materi',files=[],cache={};
@@ -203,13 +215,14 @@ const ext=n=>n.includes('.')?n.split('.').pop().toLowerCase():'file',url=p=>SITE
 const isImg=x=>/^(png|jpe?g|gif|webp|svg)$/.test(x);
 const COL={pdf:'#c8102e',ppt:'#d24726',pptx:'#d24726',doc:'#2b579a',docx:'#2b579a',xls:'#217346',xlsx:'#217346',zip:'#8e44ad',rar:'#8e44ad',html:'#e3641c'};
 async function open_(p){path=p;const at=p;$('crumb').innerHTML=p.split('/').map((s,i,a)=>`<button data-path="${esc(a.slice(0,i+1).join('/'))}">${esc(s)}</button>`).join('›');$('files').innerHTML=none('Memuat…');
- try{if(!cache[p]){const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${p.split('/').map(encodeURIComponent).join('/')}`);if(!r.ok)throw r.status;cache[p]=(await r.json()).sort((a,b)=>(a.type!=='dir')-(b.type!=='dir')||a.name.localeCompare(b.name,'id',{numeric:true}))}
+ try{if(!cache[p]){await loadTree();const k=(tree||[]).filter(f=>f.path.slice(0,f.path.lastIndexOf('/'))===p).map(f=>({path:f.path,name:f.path.slice(p.length+1),type:f.type==='tree'?'dir':'file'}));if(k.length)cache[p]=k.sort((a,b)=>(a.type!=='dir')-(b.type!=='dir')||a.name.localeCompare(b.name,'id',{numeric:true}))}if(!cache[p]){const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${p.split('/').map(encodeURIComponent).join('/')}`);if(!r.ok)throw r.status;cache[p]=(await r.json()).sort((a,b)=>(a.type!=='dir')-(b.type!=='dir')||a.name.localeCompare(b.name,'id',{numeric:true}))}
   if(path!==at||cur!=='github')return;files=cache[p];list()}
  catch(e){if($('files'))$('files').innerHTML=none(e===403?'Batas permintaan GitHub tercapai. Coba lagi nanti.':'Folder gagal dimuat. Cek koneksi, lalu ketuk nama folder di atas.')}}
+const meet=n=>+(n.match(/(?:pertemuan|pert|minggu|meeting)[\s_.-]*(\d{1,2})/i)?.[1]||0);
 function list(){const q=$('gq').value.toLowerCase();
- $('files').innerHTML=files.filter(f=>f.name.toLowerCase().includes(q)).map(f=>{const x=ext(f.name);
-  if(f.type==='dir')return `<button class="file" data-path="${esc(f.path)}"><div class="thumb">${ic('folder').replace('class="','class="fold ')}</div><span>${esc(f.name)}</span></button>`;
-  return `<button class="file" data-file="${esc(f.path)}"><div class="thumb" data-thumb="${esc(f.path)}"><span class="ext" style="--c:${COL[x]||'#555'}">${esc(x.toUpperCase())}</span></div><span>${esc(f.name)}</span></button>`}).join('')||none('Tidak ada file.');
+ let prev;$('files').innerHTML=files.filter(f=>f.name.toLowerCase().includes(q)).sort((a,b)=>(meet(a.name)||999)-(meet(b.name)||999)).map(f=>{const x=ext(f.name),m=meet(f.name),head=m&&m!==prev?`<h3 class="sec meet">Pertemuan ${prev=m}</h3>`:'';
+  if(f.type==='dir')return head+`<button class="file" data-path="${esc(f.path)}"><div class="thumb">${ic('folder').replace('class="','class="fold ')}</div><span>${esc(f.name)}</span></button>`;
+  return head+`<button class="file" data-file="${esc(f.path)}"><div class="thumb" data-thumb="${esc(f.path)}"><span class="ext" style="--c:${COL[x]||'#555'}">${esc(x.toUpperCase())}</span></div><span>${esc(f.name)}</span></button>`}).join('')||none('Tidak ada file.');
  document.querySelectorAll('[data-thumb]').forEach(e=>io.observe(e))}
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 async function page(doc,n,w){const p=await doc.getPage(n),v=p.getViewport({scale:w/p.getViewport({scale:1}).width}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;return c}
@@ -219,7 +232,7 @@ const io=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)
  else if(x==='html')el.innerHTML=`<iframe src="${url(p)}" sandbox="" tabindex="-1" title=""></iframe>`;
  else if(x==='pdf')try{const d=await pdf(p);el.replaceChildren(await page(d,1,300))}catch(e){}}));
 let job=0;
-async function show(p){const x=ext(p),u=url(p),b=$('vbody'),id=++job;$('viewer').classList.add('on');if(!history.state?.v)history.pushState({v:1},'');b.innerHTML=none('Memuat…');document.activeElement.blur();
+async function show(p){try{localStorage.last=p;extra()}catch(e){}const x=ext(p),u=url(p),b=$('vbody'),id=++job;$('viewer').classList.add('on');if(!history.state?.v)history.pushState({v:1},'');b.innerHTML=none('Memuat…');document.activeElement.blur();
  try{
   if(isImg(x))b.innerHTML=`<img src="${u}" alt="">`;
   else if(x==='html')b.innerHTML=`<iframe src="${u}" title="Pratinjau" onload="try{this.contentWindow.addEventListener('keydown',e=>e.key==='Escape'&&close())}catch(e){}"></iframe>`;
@@ -229,7 +242,7 @@ async function show(p){const x=ext(p),u=url(p),b=$('vbody'),id=++job;$('viewer')
   else b.innerHTML=none(`File ini tidak bisa dipratinjau.<br><a class="btn" href="${u}" download>Unduh</a>`)
  }catch(e){if(id===job)b.innerHTML=none(`Pratinjau gagal.<br><a class="btn" href="${u}" download>Unduh</a>`)}}
 const close=()=>{if(history.state?.v)history.back();hide()};
-const hide=()=>{job++;$('viewer').classList.remove('on');$('vbody').innerHTML=''};
+const hide=()=>{if(document.fullscreenElement)document.exitFullscreen();job++;$('viewer').classList.remove('on');$('vbody').innerHTML=''};
 
 function render(){if(!cur)return;$('view').innerHTML=(err&&cur!=='github'?none(err):'')+R[cur]();
  if(cur==='github'){open_(path);$('gq').oninput=list;$('mode').onclick=()=>{S.list=!S.list;$('files').classList.toggle('list',S.list)}}
@@ -274,11 +287,56 @@ try{theme(!!localStorage.light)}catch(e){}
 $('all').insertAdjacentHTML('beforeend','<button class="row" id="tm"><span class="sq">◐</span><span></span></button>');
 const tmText=()=>$('tm').lastChild.textContent=document.body.classList.contains('light')?'Mode gelap':'Mode terang';tmText();
 $('tm').onclick=()=>{theme(!document.body.classList.contains('light'));tmText()};
-try{if(innerWidth<800&&!localStorage.hint){localStorage.hint=1;setTimeout(()=>toast('Geser ke kiri','Buka menu dan mode gelap'),900)}}catch(e){}
+function welcome(){try{if(sessionStorage.hi)return;sessionStorage.hi=1}catch(e){}if(cur)return;toast(`Selamat ${h<11?'pagi':h<15?'siang':h<18?'sore':'malam'}!`,innerWidth<800?'Selamat datang. Geser ke kiri untuk menu.':'Selamat datang. Silakan pilih menu.');$('toast').querySelector('i').textContent='☺';clearTimeout(toast.t);toast.t=setTimeout($('toast').onclick,4500)}
+setTimeout(welcome,700);
+let mi=0;setInterval(()=>{const e=$('mk'),l=D.mengajar.flatMap(k=>(k.mata_kuliah||[]).map(m=>m.nama));if(!e||!l.length||calm||document.hidden)return;e.textContent=l[mi++%l.length];e.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],350)},3000);
+// cari di dalam isi materi (html, txt, md)
+const texts={};let dt;
+function deep(q){clearTimeout(dt);if(q.length<3||!tree)return;dt=setTimeout(async()=>{
+ const box=document.createElement('div'),live=()=>box.isConnected,L=tree.filter(f=>f.type==='blob'&&/\.(html?|txt|md)$/i.test(f.path));
+ box.innerHTML='<h3 class="sec">Di dalam materi</h3><small>Membaca materi…</small>';$('hits').append(box);const st=box.querySelector('small');let i=0,n=0,bad=0;
+ await Promise.all([0,1,2,3].map(async()=>{while(i<L.length&&live()&&n<20){const p=L[i++].path;try{
+  if(texts[p]===undefined){const x=await fetch(url(p));if(!x.ok)throw 0;const d=new DOMParser().parseFromString(await x.text(),'text/html');d.querySelectorAll('script,style').forEach(e=>e.remove());texts[p]=(d.body?.textContent||'').replace(/\s+/g,' ')}
+  const t=texts[p],at=t.toLowerCase().indexOf(q);if(at>=0&&live()){n++;box.insertAdjacentHTML('beforeend',row(ic('document'),esc(p.split('/').pop()),esc('…'+t.slice(Math.max(0,at-40),at+70)+'…'),`data-file="${esc(p)}"`,'button'))}}catch(e){bad++}}}));
+ st.textContent=(n?`${n} materi memuat kata ini.`:'Tidak ditemukan di isi materi.')+(bad?` ${bad} file gagal dibaca.`:'')},400)}
+// tekan lama: menu file, atau atur tile
+document.body.insertAdjacentHTML('beforeend','<div id="sheet"></div>');
+const shut=()=>$('sheet').className='';
+function menu(p){const e=$('sheet');e.innerHTML=`<div><small></small><button data-a="o">buka</button><button data-a="p">mode presentasi</button><button data-a="q">tampilkan QR</button></div>`;e.querySelector('small').textContent=p.split('/').pop();e.className='on';
+ e.onclick=ev=>{const a=ev.target.dataset.a;if(!a){if(ev.target===e)shut();return}
+  if(a==='q'){if(!window.QRCode)return toast('Gagal membuat QR');e.firstChild.innerHTML='<div id="qr"></div><small>Pindai untuk membuka materi. Ketuk di luar untuk menutup.</small>';new QRCode($('qr'),{text:url(p),width:260,height:260,correctLevel:QRCode.CorrectLevel.L});return}
+  shut();if(a==='p')$('viewer').requestFullscreen?.().catch(()=>{});show(p).then(()=>$('vbody').querySelector('iframe')?.focus())}}
+let edit=false,sel=null,press,held=false,PX=0,PY=0;
+const key=t=>t.id||t.getAttribute('href')||'email',size=t=>t.classList.contains('sm')?'sm':t.classList.contains('wide')?'wide':'md';
+const save=()=>{try{localStorage.tiles=JSON.stringify([...$('tiles').children].map(t=>[key(t),size(t)]))}catch(e){}};
+function arrange(){try{for(const[k,z]of JSON.parse(localStorage.tiles||'[]')){const t=[...$('tiles').children].find(x=>key(x)===k);if(t){t.classList.remove('sm','wide');if(z!=='md')t.classList.add(z);$('tiles').append(t)}}}catch(e){}}
+function mark_(t){sel?.classList.remove('sel');sel=t;t?.classList.add('sel')}
+addEventListener('pointerdown',e=>{held=false;const t=e.target.closest('#tiles .tile,[data-file]');if(!t||edit)return;PX=e.clientX;PY=e.clientY;press=setTimeout(()=>{held=true;navigator.vibrate?.(30);if(t.dataset.file)menu(t.dataset.file);else{edit=true;$('tiles').classList.add('edit');mark_(t);toast('Atur tile','Ketuk tile lain untuk tukar, ketuk lagi untuk ubah ukuran, ketuk area kosong kalau selesai.')}},550)},true);
+addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-PX,e.clientY-PY)>10)clearTimeout(press)},true);
+for(const n of['pointerup','pointercancel','scroll'])addEventListener(n,()=>clearTimeout(press),true);
+addEventListener('click',e=>{if(e.target.closest('#toast,#sheet'))return;const t=e.target.closest('#tiles .tile');if(held){held=false;e.preventDefault();e.stopPropagation();return}if(!edit)return;e.preventDefault();e.stopPropagation();
+ if(!t){edit=false;$('tiles').classList.remove('edit');mark_(null);return}
+ if(t===sel){const z=size(t);t.classList.remove('sm','wide');if(z==='sm'){}else if(z==='md')t.classList.add('wide');else t.classList.add('sm')}
+ else if(sel){const m=document.createComment('');sel.replaceWith(m);t.replaceWith(sel);m.replaceWith(t)}else mark_(t);save()},true);
+addEventListener('contextmenu',e=>{const t=e.target.closest('#tiles .tile,[data-file]');if(!t)return;e.preventDefault();if(t.dataset.file)menu(t.dataset.file)});
+addEventListener('keydown',e=>{if(e.key==='Escape')shut()});addEventListener('hashchange',()=>{shut();if(cur==='github')try{if(!localStorage.hold){localStorage.hold=1;toast('Tekan lama sebuah file','Untuk mode presentasi atau QR.')}}catch(e){}});
+function extra(){const T=$('tiles');let last;try{last=localStorage.last}catch(e){}
+ const put=(id,cls,c,html)=>{let t=$(id);if(!t){t=document.createElement('button');t.id=id;t.className='tile wide '+cls;t.style.background=c;T.prepend(t)}t.innerHTML=html;return t};
+ if(last)put('last','','#00aba9',`<em>${esc(last.split('/').pop())}</em><span>Lanjutkan materi</span>`).dataset.file=last;
+ if(news.length){const n=news[0];put('info','','#ffe066',`<small>${tgl(n.tanggal)}</small><em>${esc(n.judul)}</em><span>Pengumuman${news.length>1?' ('+news.length+')':''}</span>`).onclick=notes}}
+const tgl=d=>d?new Date(d+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'';
+function notes(){const e=$('sheet');e.innerHTML=`<div class="notes">${news.map(n=>`<article><small>${tgl(n.tanggal)}</small><h3>${esc(n.judul)}</h3><p>${esc(n.isi||'')}</p></article>`).join('')}</div>`;e.className='on';e.onclick=ev=>{if(!ev.target.closest('article'))shut()}}
+fetch('pengumuman.json?t='+Date.now()).then(r=>r.json()).then(l=>{const d=new Date().toLocaleDateString('sv');news=l.filter(x=>!x.sampai||x.sampai>=d);tiles();arrange()}).catch(()=>{});
+// 2. PWA
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let ask;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
+$('all').insertAdjacentHTML('beforeend','<button class="row" id="pwa"><span class="sq">↓</span><span>Pasang aplikasi</span></button>');
+if(matchMedia('(display-mode:standalone)').matches)$('pwa').hidden=true;
+$('pwa').onclick=async()=>{if(ask){ask.prompt();await ask.userChoice;ask=null}else toast('Pasang aplikasi',/iPhone|iPad/.test(navigator.userAgent)?'Ketuk Bagikan, lalu Tambah ke Layar Utama.':'Buka menu browser, lalu pilih Instal atau Tambahkan ke layar utama.')};
 addEventListener('hashchange',route);
-tiles();route();
-fetch('./data.json?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D={...D,...d};for(const k of['publikasi','pengabdian']){const seen=new Set();D[k]=D[k].filter(x=>{const n=String(x.judul).toLowerCase().replace(/[^a-z0-9]/g,'');return !seen.has(n)&&seen.add(n)})}})
-.catch(()=>err='data.json gagal dimuat. Buka lewat GitHub Pages atau Live Server.').finally(()=>{tiles();render()});
+tiles();arrange();route();
+fetch('./data.json?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D={...D,...d};for(const k of['publikasi','pengabdian']){const seen=new Set();D[k].sort((a,b)=>!!b.link-!!a.link);D[k]=D[k].filter(x=>{const n=String(x.judul).toLowerCase().replace(/[^a-z0-9]/g,'');return !seen.has(n)&&seen.add(n)})}})
+.catch(()=>err='data.json gagal dimuat. Buka lewat GitHub Pages atau Live Server.').finally(()=>{tiles();arrange();render()});
 </script>
 </body>
 </html>
