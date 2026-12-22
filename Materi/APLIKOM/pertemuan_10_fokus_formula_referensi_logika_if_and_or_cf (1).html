@@ -1,0 +1,3387 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Pertemuan 10: Fokus Formula — Referensi Absolut ($), Logika IF/AND/OR &amp; Conditional Formatting (D3 TLM)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+       1. GAYA INTI & LAYOUT PRESENTASI BERSIH (FOKUS FORMULA, TANPA RIBBON)
+       ========================================================================= */
+    :root {
+      --brand: #15803d;
+      --brand-dark: #166534;
+      --brand-soft: #ecfdf5;
+      --grid-line: #d4d9d6;
+      --grid-head: #f4f6f5;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Slide Visibility */
+    .slide-panel {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+    .slide-panel.active { display: flex; }
+    .slide-panel.slide-fixed { overflow: hidden; }
+
+    /* Hero Background (Slide 1) */
+    .hero-grid-bg {
+      background-color: #14532d;
+      background-image:
+        linear-gradient(135deg, rgba(20, 83, 45, 0.95) 0%, rgba(22, 101, 52, 0.90) 58%, rgba(15, 68, 37, 0.96) 100%),
+        linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+      background-size: 100% 100%, 34px 34px, 34px 34px;
+    }
+
+    /* Split Workspace Anti-Overlap (Desktop) */
+    .formula-split {
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(320px, 0.92fr);
+      gap: 14px;
+      min-height: 0;
+      min-width: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+    .formula-split > * { min-width: 0; min-height: 0; }
+
+    /* =========================================================================
+       2. FORMULA WORKBENCH & KISI TABEL MINIMALIS (BEBAS CHROME EXCEL)
+       ========================================================================= */
+    .fw-card {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    /* Bar Formula Ringkas */
+    .fw-fbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      flex-shrink: 0;
+      min-width: 0;
+    }
+
+    .fw-namebox {
+      width: 68px;
+      height: 32px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #166534;
+      outline: none;
+      flex-shrink: 0;
+    }
+    .fw-namebox:focus { border-color: #15803d; }
+
+    .fw-input-wrap {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      height: 32px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      position: relative;
+      min-width: 0;
+      transition: border-color 0.15s;
+    }
+    .fw-input-wrap:focus-within {
+      border-color: #15803d;
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
+    }
+
+    .fw-fx-badge {
+      padding: 0 10px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      border-right: 1px solid #e2e8f0;
+      background: #f1f5f9;
+      border-radius: 6px 0 0 6px;
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 13px;
+      color: #15803d;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .fw-input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+      padding: 0 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: #0f172a;
+      background: transparent;
+    }
+
+    /* Autocomplete / ScreenTip Rumus */
+    .fw-screentip {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      z-index: 60;
+      min-width: 240px;
+      max-width: min(440px, 86vw);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+      display: none;
+      overflow: hidden;
+      font-size: 12px;
+    }
+    .fw-screentip.show { display: block; }
+    .fw-tip-item {
+      padding: 7px 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .fw-tip-item:last-child { border-bottom: none; }
+    .fw-tip-item:hover, .fw-tip-item.active { background: #ecfdf5; color: #166534; }
+
+    /* Bilah Simbol Formula Cepat */
+    .fw-symbar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      background: #f0fdf4;
+      border-bottom: 1px solid #bbf7d0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .fw-symbar::-webkit-scrollbar { display: none; }
+
+    .fw-sym-btn {
+      flex: 0 0 auto;
+      height: 28px;
+      min-width: 30px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid #86efac;
+      background: #ffffff;
+      color: #166534;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s;
+    }
+    .fw-sym-btn:hover { background: #dcfce7; }
+    .fw-sym-btn.is-f4 {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+    .fw-sym-btn.is-f4:hover { background: #fde68a; }
+
+    /* Area Tabel Grid Interaktif */
+    .fw-grid-scroll {
+      flex: 1 1 auto;
+      overflow: auto;
+      background: #f8fafc;
+      min-height: 0;
+      min-width: 0;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .fw-table {
+      border-collapse: separate;
+      border-spacing: 0;
+      background: #ffffff;
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      table-layout: fixed;
+      user-select: none;
+    }
+
+    .fw-corner {
+      position: sticky;
+      top: 0;
+      left: 0;
+      z-index: 15;
+      width: 36px;
+      height: 26px;
+      background: var(--grid-head);
+      border-right: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    .fw-col-hdr {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      height: 26px;
+      background: var(--grid-head);
+      color: #475569;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      border-right: 1px solid var(--grid-line);
+      border-bottom: 1px solid #cbd5e1;
+      cursor: pointer;
+    }
+    .fw-col-hdr.is-active {
+      background: #dcfce7;
+      color: #166534;
+      box-shadow: inset 0 -2px 0 #15803d;
+    }
+
+    .fw-row-hdr {
+      position: sticky;
+      left: 0;
+      z-index: 9;
+      width: 36px;
+      height: 30px;
+      background: var(--grid-head);
+      color: #475569;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+      border-right: 1px solid #cbd5e1;
+      border-bottom: 1px solid var(--grid-line);
+      cursor: pointer;
+    }
+    .fw-row-hdr.is-active {
+      background: #dcfce7;
+      color: #166534;
+      box-shadow: inset -2px 0 0 #15803d;
+    }
+
+    .fw-cell {
+      height: 30px;
+      padding: 0 8px;
+      border-right: 1px solid var(--grid-line);
+      border-bottom: 1px solid var(--grid-line);
+      background: #ffffff;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      position: relative;
+      cursor: cell;
+      vertical-align: middle;
+    }
+    .fw-cell.is-in-range {
+      background-image: linear-gradient(rgba(21, 128, 61, 0.11), rgba(21, 128, 61, 0.11));
+    }
+    .fw-cell.is-selected {
+      outline: 2px solid #15803d;
+      outline-offset: -2px;
+      z-index: 4;
+    }
+    .fw-cell.is-target-empty {
+      background-color: #fffbeb;
+    }
+    .fw-cell.is-error-cell {
+      color: #dc2626 !important;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      background-color: #fef2f2 !important;
+    }
+    .fw-cell.is-ref-0 { outline: 2px dashed #2563eb; outline-offset: -2px; background-color: rgba(37, 99, 235, 0.09) !important; z-index: 5; }
+    .fw-cell.is-ref-1 { outline: 2px dashed #dc2626; outline-offset: -2px; background-color: rgba(220, 38, 38, 0.09) !important; z-index: 5; }
+    .fw-cell.is-ref-2 { outline: 2px dashed #7c3aed; outline-offset: -2px; background-color: rgba(124, 58, 237, 0.09) !important; z-index: 5; }
+
+    .fw-fill-handle {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      width: 9px;
+      height: 9px;
+      background: #15803d;
+      border: 1.5px solid #ffffff;
+      border-radius: 2px;
+      cursor: crosshair;
+      z-index: 8;
+      touch-action: none;
+    }
+
+    .fw-cell-editor {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+      padding: 0 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      color: #0f172a;
+      background: #ffffff;
+      z-index: 7;
+    }
+
+    /* =========================================================================
+       3. SLIDE CARD KANAN & BOTTOM SHEET MOBILE
+       ========================================================================= */
+    .guide-deck {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .ind-step {
+      flex: 1 1 0;
+      min-width: 30px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .ind-step:hover { border-color: #15803d; color: #166534; background: #f0fdf4; }
+    .ind-step.active { background: #15803d; border-color: #15803d; color: #ffffff; }
+    .ind-step.done { background: #dcfce7; border-color: #86efac; color: #15803d; }
+    .ind-step.active.done { background: #166534; border-color: #166534; color: #ffffff; }
+
+    .deck-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: none;
+      background: #cbd5e1;
+      cursor: pointer;
+      transition: width 0.2s, background 0.2s;
+    }
+    .deck-dot.done { background: #4ade80; }
+    .deck-dot.active { width: 22px; background: #15803d; }
+
+    .mobile-sheet-trigger { display: none; }
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 90;
+      display: none;
+    }
+    .sheet-backdrop.show { display: block; }
+    .sheet-close-btn { display: none; }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 150;
+    }
+    .modal-backdrop.show { display: flex; }
+
+    .toast-box {
+      position: fixed;
+      bottom: 58px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
+    .toast-box.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* =========================================================================
+       4. RESPONSIVITAS TABLET & MOBILE
+       ========================================================================= */
+    @media (max-width: 1024px) {
+      .formula-split {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .mobile-sheet-trigger { display: flex; }
+      .sheet-close-btn { display: inline-flex; }
+      #btnToggleS6Eval { display: none; }
+
+      .guide-deck {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        max-height: 80dvh;
+        border-radius: 18px 18px 0 0;
+        border-bottom: none;
+        box-shadow: 0 -10px 36px rgba(15, 23, 42, 0.24);
+        z-index: 110;
+        transform: translateY(105%);
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .guide-deck.sheet-open { transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .fw-fbar { padding: 6px 8px; }
+      .fw-namebox { width: 58px; height: 36px; font-size: 13px; }
+      .fw-input-wrap { height: 36px; }
+      .fw-input, .fw-cell-editor { font-size: 16px; }
+      .fw-cell { height: 35px; font-size: 13.5px; }
+      .fw-row-hdr { height: 35px; width: 32px; }
+      .fw-col-hdr { height: 30px; font-size: 12px; }
+      .fw-corner { width: 32px; height: 30px; }
+      .fw-fill-handle { width: 13px; height: 13px; right: -5px; bottom: -5px; }
+      .slide-lead-hide-mob { display: none; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900">
+  <div class="flex flex-col w-screen h-[100dvh] overflow-hidden">
+
+    <!-- =====================================================================
+         BILAH NAVIGASI ATAS
+         ===================================================================== -->
+    <header class="h-14 bg-white border-b border-slate-200 px-3 sm:px-5 flex items-center justify-between gap-3 shrink-0 z-40">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-emerald-700 text-white font-extrabold text-sm grid place-items-center shrink-0 shadow-sm">fx</div>
+        <div class="leading-tight min-w-0 hidden sm:block">
+          <div class="text-sm font-bold text-slate-900 truncate">Pertemuan 10: Fokus Formula Excel</div>
+          <div class="text-[11px] text-slate-500 truncate">Program Studi D3 Teknologi Laboratorium Medis</div>
+        </div>
+      </div>
+
+      <!-- Desktop Pills -->
+      <nav id="slidePills" class="hidden lg:flex items-center gap-1 overflow-x-auto">
+        <button class="pill px-2.5 py-1.5 rounded-lg text-xs font-semibold transition" data-slide="1">1. Pengantar</button>
+        <button class="pill px-2.5 py-1.5 rounded-lg text-xs font-semibold transition" data-slide="2">2. Referensi ($)</button>
+        <button class="pill px-2.5 py-1.5 rounded-lg text-xs font-semibold transition" data-slide="3">3. Fungsi IF</button>
+        <button class="pill px-2.5 py-1.5 rounded-lg text-xs font-semibold transition" data-slide="4">4. AND/OR &amp; CF</button>
+        <span class="w-px h-4 bg-slate-200 mx-1"></span>
+        <button class="pill px-2.5 py-1.5 rounded-lg text-xs font-semibold transition inline-flex items-center gap-1.5" data-slide="5">
+          <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Latihan 2</span>5. Ketentuan
+        </button>
+        <button class="pill px-2.5 py-1.5 rounded-lg text-xs font-semibold transition inline-flex items-center gap-1.5" data-slide="6">
+          <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Latihan 2</span>6. Ruang Uji Coba
+        </button>
+      </nav>
+
+      <!-- Mobile/Tablet Dropdown -->
+      <select id="mobileSlideSelect" class="lg:hidden flex-1 max-w-[260px] h-9 px-2.5 rounded-lg border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-800 outline-none focus:border-emerald-600" aria-label="Pilih Slide">
+        <option value="1">1. Pengantar Pertemuan 10</option>
+        <option value="2">2. Referensi Relatif &amp; Absolut ($)</option>
+        <option value="3">3. Fungsi Logika IF</option>
+        <option value="4">4. AND, OR &amp; Conditional Formatting</option>
+        <option value="5">5. Latihan 2: Ketentuan</option>
+        <option value="6">6. Latihan 2: Ruang Uji Coba</option>
+      </select>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnOpenKbd" class="h-8 px-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5" title="Referensi Pintasan Rumus">
+          <span>&#9000;</span><span class="hidden md:inline">Pintasan</span>
+        </button>
+        <button id="btnFullscreen" class="h-8 px-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5" title="Layar Penuh">
+          <span>&#x26F6;</span><span class="hidden md:inline">Layar Penuh</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         AREA UTAMA 6 SLIDE
+         ===================================================================== -->
+    <main class="flex-1 min-h-0 relative overflow-hidden">
+
+      <!-- ===================================================================
+           SLIDE 1 — PENGANTAR PERTEMUAN 10
+           =================================================================== -->
+      <section class="slide-panel active p-4 sm:p-6" id="slide-1">
+        <div class="max-w-7xl w-full mx-auto flex-1 flex">
+          <div class="hero-grid-bg w-full rounded-2xl p-6 sm:p-10 text-white shadow-lg grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-5">
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold uppercase tracking-wider">
+                Pertemuan 10 &bull; D3 Teknologi Laboratorium Medis
+              </span>
+              <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight">
+                Referensi Absolut (<span class="text-yellow-300">$</span>),<br />
+                Fungsi Logika &amp; <span class="text-yellow-300">Conditional Formatting</span>
+              </h1>
+              <p class="text-sm sm:text-base text-emerald-50/90 leading-relaxed max-w-xl">
+                Modul praktikum ini dirancang khusus tanpa distraksi menu aplikasi agar mahasiswa berfokus penuh pada logika penyusunan rumus: mengunci sel acuan menggunakan tanda dolar (<code>$</code>), menyusun keputusan otomatis dengan fungsi <code>IF</code>, <code>AND</code>, dan <code>OR</code>, serta menyorot nilai abnormal laboratorium secara otomatis melalui <em>Conditional Formatting</em>.
+              </p>
+              <div class="flex flex-wrap gap-3 pt-1">
+                <button data-goto="2" class="px-5 py-3 rounded-xl bg-white hover:bg-emerald-50 text-emerald-900 font-bold text-sm shadow transition">
+                  &#9654; Mulai Praktik Formula ($)
+                </button>
+                <button data-goto="5" class="px-5 py-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-bold text-sm shadow transition">
+                  Lihat Ketentuan Latihan 2
+                </button>
+              </div>
+            </div>
+
+            <aside class="lg:col-span-5 bg-white/10 border border-white/20 backdrop-blur-md rounded-2xl p-5 space-y-2">
+              <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-emerald-100 pb-2 border-b border-white/15">
+                <span>Peta Alur Praktikum</span>
+                <span>6 Slide</span>
+              </div>
+              <div class="text-[10.5px] font-bold uppercase tracking-wider text-yellow-300 pt-1">Bagian I &mdash; Materi &amp; Lab Formula</div>
+              <button data-goto="1" class="w-full text-left px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition flex items-center gap-3">
+                <span class="w-6 h-6 rounded-full bg-white/20 text-xs font-extrabold grid place-items-center shrink-0">1</span>
+                <div><div class="text-xs font-bold">Pengantar &amp; Tujuan Pembelajaran</div><div class="text-[11px] text-emerald-100/80">Fokus logika pengolahan data laboratorium</div></div>
+              </button>
+              <button data-goto="2" class="w-full text-left px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition flex items-center gap-3">
+                <span class="w-6 h-6 rounded-full bg-yellow-400 text-slate-900 text-xs font-extrabold grid place-items-center shrink-0">2</span>
+                <div><div class="text-xs font-bold">Referensi Relatif, Absolut ($) &amp; Campuran</div><div class="text-[11px] text-emerald-100/80">Mengunci sel PPN &amp; anggaran saat disalin</div></div>
+              </button>
+              <button data-goto="3" class="w-full text-left px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition flex items-center gap-3">
+                <span class="w-6 h-6 rounded-full bg-white/20 text-xs font-extrabold grid place-items-center shrink-0">3</span>
+                <div><div class="text-xs font-bold">Fungsi Logika IF Tunggal &amp; Bertingkat</div><div class="text-[11px] text-emerald-100/80">Status stok reagen &amp; klasifikasi Glukosa Puasa</div></div>
+              </button>
+              <button data-goto="4" class="w-full text-left px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition flex items-center gap-3">
+                <span class="w-6 h-6 rounded-full bg-white/20 text-xs font-extrabold grid place-items-center shrink-0">4</span>
+                <div><div class="text-xs font-bold">Kombinasi AND / OR &amp; Conditional Formatting</div><div class="text-[11px] text-emerald-100/80">Syarat majemuk &amp; pewarnaan hasil abnormal</div></div>
+              </button>
+
+              <div class="text-[10.5px] font-bold uppercase tracking-wider text-yellow-300 pt-2">Bagian II &mdash; Latihan 2</div>
+              <button data-goto="5" class="w-full text-left px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition flex items-center gap-3">
+                <span class="w-6 h-6 rounded-full bg-white/20 text-xs font-extrabold grid place-items-center shrink-0">5</span>
+                <div><div class="text-xs font-bold">Latihan 2: Ketentuan &amp; Unduh Berkas (.xlsx)</div><div class="text-[11px] text-emerald-100/80">Dataset pemeriksaan glukosa darah puasa</div></div>
+              </button>
+              <button data-goto="6" class="w-full text-left px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition flex items-center gap-3">
+                <span class="w-6 h-6 rounded-full bg-white/20 text-xs font-extrabold grid place-items-center shrink-0">6</span>
+                <div><div class="text-xs font-bold">Latihan 2: Ruang Uji Coba &amp; Evaluasi Otomatis</div><div class="text-[11px] text-emerald-100/80">Cek 8 kriteria formula/CF &amp; unduh hasil (.xlsx)</div></div>
+              </button>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 2 — REFERENSI RELATIF, ABSOLUT ($) & CAMPURAN
+           =================================================================== -->
+      <section class="slide-panel slide-fixed p-3 sm:p-4" id="slide-2">
+        <div class="max-w-7xl w-full mx-auto flex-1 flex flex-col gap-2.5 min-h-0">
+          <div class="flex flex-wrap items-end justify-between gap-2 pb-2 border-b border-slate-200 shrink-0">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Bagian I &bull; Materi 1</div>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">Referensi Relatif, Absolut (<code>$</code>) &amp; Campuran</h2>
+              <p class="slide-lead-hide-mob text-xs text-slate-600 mt-0.5">
+                Ketik rumus di sel berwarna kuning, gunakan tombol <strong>$ (F4)</strong> untuk mengunci sel acuan tetap, lalu tarik titik hijau pojok sel (<em>Fill Handle</em>) ke bawah dan amati hasilnya.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnToggleFormulasS2" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">Tampilkan Rumus</button>
+              <button id="btnResetS2" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">&#8635; Reset</button>
+            </div>
+          </div>
+
+          <div class="formula-split">
+            <!-- Mobile Bottom Sheet Trigger -->
+            <div id="s2MobileTrigger" class="mobile-sheet-trigger items-center justify-between gap-2 bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-2 cursor-pointer shrink-0">
+              <div class="min-w-0">
+                <div id="s2MstKicker" class="text-[10.5px] font-extrabold uppercase text-emerald-800">Kasus 1 / 4</div>
+                <div id="s2MstSummary" class="text-xs font-semibold text-slate-800 truncate">Referensi Relatif</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold shrink-0">Panduan &#9652;</span>
+            </div>
+
+            <!-- Kiri: Formula Workbench Minimalis -->
+            <div id="s2Host" class="flex flex-col flex-1 min-h-0 min-w-0"></div>
+
+            <!-- Kanan: Slide Card Panduan -->
+            <aside id="s2Deck" class="guide-deck">
+              <div class="p-3.5 bg-emerald-50/70 border-b border-slate-200 flex flex-col gap-2 shrink-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="s2CardBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-[11px] font-extrabold uppercase">Kasus 1 / 4</span>
+                  <div class="flex items-center gap-2">
+                    <span id="s2CardTarget" class="text-xs font-semibold text-slate-500">Target: D5:D8</span>
+                    <button class="sheet-close-btn px-2 py-0.5 rounded border border-slate-300 bg-white text-xs font-bold" data-close-sheet>Tutup &times;</button>
+                  </div>
+                </div>
+                <div id="s2Indicators" class="flex items-center gap-1.5 flex-wrap"></div>
+              </div>
+              <div id="s2CardBody" class="flex-1 overflow-y-auto p-4 flex flex-col gap-3 min-h-0"></div>
+              <div class="p-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+                <button id="btnS2Prev" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold disabled:opacity-40">&#8592; Sebelumnya</button>
+                <div id="s2Dots" class="flex items-center gap-1.5"></div>
+                <button id="btnS2Next" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold disabled:opacity-40">Selanjutnya &#8594;</button>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 3 — FUNGSI LOGIKA IF TUNGGAL & IF BERTINGKAT
+           =================================================================== -->
+      <section class="slide-panel slide-fixed p-3 sm:p-4" id="slide-3">
+        <div class="max-w-7xl w-full mx-auto flex-1 flex flex-col gap-2.5 min-h-0">
+          <div class="flex flex-wrap items-end justify-between gap-2 pb-2 border-b border-slate-200 shrink-0">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Bagian I &bull; Materi 2</div>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">Fungsi Logika <code>IF</code> Tunggal &amp; <code>IF</code> Bertingkat</h2>
+              <p class="slide-lead-hide-mob text-xs text-slate-600 mt-0.5">
+                Susun keputusan otomatis berbasis syarat perbandingan. Teks keluaran di dalam rumus diapit tanda kutip ganda (<code>"..."</code>).
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnToggleFormulasS3" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">Tampilkan Rumus</button>
+              <button id="btnResetS3" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">&#8635; Reset Tab</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div id="s3ModeTabs" class="flex items-center gap-2 overflow-x-auto">
+              <button data-s3mode="if_single" class="s3-tab px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-emerald-700 text-white border-emerald-700">1. IF Tunggal &mdash; 2 Kondisi (<span id="s3CntSingle">0</span>/3)</button>
+              <button data-s3mode="if_nested" class="s3-tab px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-white text-slate-600 border-slate-300 hover:border-emerald-600">2. IF Bertingkat &mdash; 3 Kondisi (<span id="s3CntNested">0</span>/3)</button>
+            </div>
+            <span class="hidden md:inline text-xs text-slate-500 font-medium">Mendukung pemisah argumen koma (<code>,</code>) maupun titik koma (<code>;</code>)</span>
+          </div>
+
+          <div class="formula-split">
+            <div id="s3MobileTrigger" class="mobile-sheet-trigger items-center justify-between gap-2 bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-2 cursor-pointer shrink-0">
+              <div class="min-w-0">
+                <div id="s3MstKicker" class="text-[10.5px] font-extrabold uppercase text-emerald-800">Kasus 1 / 3</div>
+                <div id="s3MstSummary" class="text-xs font-semibold text-slate-800 truncate">IF Tunggal</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold shrink-0">Panduan &#9652;</span>
+            </div>
+
+            <div id="s3Host" class="flex flex-col flex-1 min-h-0 min-w-0"></div>
+
+            <aside id="s3Deck" class="guide-deck">
+              <div class="p-3.5 bg-emerald-50/70 border-b border-slate-200 flex flex-col gap-2 shrink-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="s3CardBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-[11px] font-extrabold uppercase">Kasus 1 / 3</span>
+                  <div class="flex items-center gap-2">
+                    <span id="s3CardTarget" class="text-xs font-semibold text-slate-500">Target: D5</span>
+                    <button class="sheet-close-btn px-2 py-0.5 rounded border border-slate-300 bg-white text-xs font-bold" data-close-sheet>Tutup &times;</button>
+                  </div>
+                </div>
+                <div id="s3Indicators" class="flex items-center gap-1.5 flex-wrap"></div>
+              </div>
+              <div id="s3CardBody" class="flex-1 overflow-y-auto p-4 flex flex-col gap-3 min-h-0"></div>
+              <div class="p-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+                <button id="btnS3Prev" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold disabled:opacity-40">&#8592; Sebelumnya</button>
+                <div id="s3Dots" class="flex items-center gap-1.5"></div>
+                <button id="btnS3Next" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold disabled:opacity-40">Selanjutnya &#8594;</button>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 4 — KOMBINASI AND / OR & CONDITIONAL FORMATTING
+           =================================================================== -->
+      <section class="slide-panel slide-fixed p-3 sm:p-4" id="slide-4">
+        <div class="max-w-7xl w-full mx-auto flex-1 flex flex-col gap-2.5 min-h-0">
+          <div class="flex flex-wrap items-end justify-between gap-2 pb-2 border-b border-slate-200 shrink-0">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Bagian I &bull; Materi 3</div>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">Kombinasi Logika (<code>AND</code>, <code>OR</code>) &amp; <em>Conditional Formatting</em></h2>
+              <p class="slide-lead-hide-mob text-xs text-slate-600 mt-0.5">
+                Gabungkan beberapa syarat sekaligus menggunakan <code>AND</code> atau <code>OR</code>, lalu terapkan penandaan warna otomatis untuk hasil abnormal melalui tombol <strong>Conditional Formatting</strong>.
+              </p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="btnOpenCfS4" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Atur Conditional Formatting</button>
+              <button id="btnToggleFormulasS4" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">Tampilkan Rumus</button>
+              <button id="btnResetS4" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">&#8635; Reset</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div id="s4ModeTabs" class="flex items-center gap-2 overflow-x-auto">
+              <button data-s4mode="and_or" class="s4-tab px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-emerald-700 text-white border-emerald-700">1. Kombinasi IF + AND / OR (<span id="s4CntAndOr">0</span>/3)</button>
+              <button data-s4mode="cf" class="s4-tab px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-white text-slate-600 border-slate-300 hover:border-emerald-600">2. Conditional Formatting (<span id="s4CntCf">0</span>/3)</button>
+            </div>
+            <span class="hidden md:inline text-xs text-slate-500 font-medium">Blok rentang sel terlebih dahulu sebelum menekan tombol Conditional Formatting</span>
+          </div>
+
+          <div class="formula-split">
+            <div id="s4MobileTrigger" class="mobile-sheet-trigger items-center justify-between gap-2 bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-2 cursor-pointer shrink-0">
+              <div class="min-w-0">
+                <div id="s4MstKicker" class="text-[10.5px] font-extrabold uppercase text-emerald-800">Kasus 1 / 3</div>
+                <div id="s4MstSummary" class="text-xs font-semibold text-slate-800 truncate">Kombinasi AND / OR</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold shrink-0">Panduan &#9652;</span>
+            </div>
+
+            <div id="s4Host" class="flex flex-col flex-1 min-h-0 min-w-0"></div>
+
+            <aside id="s4Deck" class="guide-deck">
+              <div class="p-3.5 bg-emerald-50/70 border-b border-slate-200 flex flex-col gap-2 shrink-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="s4CardBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-[11px] font-extrabold uppercase">Kasus 1 / 3</span>
+                  <div class="flex items-center gap-2">
+                    <span id="s4CardTarget" class="text-xs font-semibold text-slate-500">Target: E5</span>
+                    <button class="sheet-close-btn px-2 py-0.5 rounded border border-slate-300 bg-white text-xs font-bold" data-close-sheet>Tutup &times;</button>
+                  </div>
+                </div>
+                <div id="s4Indicators" class="flex items-center gap-1.5 flex-wrap"></div>
+              </div>
+              <div id="s4CardBody" class="flex-1 overflow-y-auto p-4 flex flex-col gap-3 min-h-0"></div>
+              <div class="p-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+                <button id="btnS4Prev" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold disabled:opacity-40">&#8592; Sebelumnya</button>
+                <div id="s4Dots" class="flex items-center gap-1.5"></div>
+                <button id="btnS4Next" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold disabled:opacity-40">Selanjutnya &#8594;</button>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 5 — LATIHAN 2: KETENTUAN & UNDUH BERKAS SOAL (.XLSX)
+           =================================================================== -->
+      <section class="slide-panel p-4 sm:p-6" id="slide-5">
+        <div class="max-w-7xl w-full mx-auto flex flex-col gap-4 pb-6">
+          <div class="pb-2 border-b border-slate-200">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Bagian II &bull; Latihan 2</div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Latihan 2: Interpretasi Glukosa Darah Puasa, Kunci Absolut &amp; Conditional Formatting</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Unduh berkas soal awal (<code>.xlsx</code>) untuk dikerjakan di komputer, atau praktikkan langsung di Ruang Uji Coba (Slide 6) yang sudah terformat rapi sehingga Anda bisa fokus 100% menyusun formula dan aturan warna otomatis.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Kiri: Unduh & Pratinjau Data -->
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="text-sm font-bold text-emerald-900">Soal_Latihan_2_Excel_D3_TLM.xlsx</div>
+                  <div class="text-xs text-slate-600">Dataset Rekap Pemeriksaan Glukosa Darah Puasa &amp; Estimasi Biaya.</div>
+                </div>
+                <button id="btnDownloadSoalS5" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm">
+                  &#11015; Unduh Berkas Soal (.xlsx)
+                </button>
+              </div>
+
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-2">Parameter Acuan Tetap (Baris 2)</div>
+                <div class="grid grid-cols-3 gap-2 text-xs">
+                  <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200"><div class="text-[10.5px] text-amber-800 font-bold">B2 (PPN)</div><div class="font-mono font-bold text-slate-900">11% (0.11)</div></div>
+                  <div class="p-2.5 rounded-lg bg-blue-50 border border-blue-200"><div class="text-[10.5px] text-blue-800 font-bold">D2 (Batas Bawah)</div><div class="font-mono font-bold text-slate-900">70 mg/dL</div></div>
+                  <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200"><div class="text-[10.5px] text-rose-800 font-bold">F2 (Batas Atas)</div><div class="font-mono font-bold text-slate-900">100 mg/dL</div></div>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs border-collapse border border-slate-200">
+                  <thead>
+                    <tr class="bg-slate-100 text-slate-700">
+                      <th class="border border-slate-200 p-2 text-center">A (Kode)</th>
+                      <th class="border border-slate-200 p-2 text-left">B (Nama Pasien)</th>
+                      <th class="border border-slate-200 p-2 text-center">C (Glukosa)</th>
+                      <th class="border border-slate-200 p-2 text-center">D (Puasa)</th>
+                      <th class="border border-slate-200 p-2 text-right">E (Biaya Dasar)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="border border-slate-200 p-1.5 text-center">GD-01</td><td class="border border-slate-200 p-1.5">Andi Pratama</td><td class="border border-slate-200 p-1.5 text-center font-mono">62</td><td class="border border-slate-200 p-1.5 text-center">Ya</td><td class="border border-slate-200 p-1.5 text-right font-mono">Rp 45.000</td></tr>
+                    <tr><td class="border border-slate-200 p-1.5 text-center">GD-02</td><td class="border border-slate-200 p-1.5">Budi Santoso</td><td class="border border-slate-200 p-1.5 text-center font-mono">88</td><td class="border border-slate-200 p-1.5 text-center">Ya</td><td class="border border-slate-200 p-1.5 text-right font-mono">Rp 45.000</td></tr>
+                    <tr><td class="border border-slate-200 p-1.5 text-center">GD-03</td><td class="border border-slate-200 p-1.5">Citra Lestari</td><td class="border border-slate-200 p-1.5 text-center font-mono">142</td><td class="border border-slate-200 p-1.5 text-center">Ya</td><td class="border border-slate-200 p-1.5 text-right font-mono">Rp 65.000</td></tr>
+                    <tr><td class="border border-slate-200 p-1.5 text-center">GD-04</td><td class="border border-slate-200 p-1.5">Dewi Anggraini</td><td class="border border-slate-200 p-1.5 text-center font-mono">95</td><td class="border border-slate-200 p-1.5 text-center">Tidak</td><td class="border border-slate-200 p-1.5 text-right font-mono">Rp 45.000</td></tr>
+                    <tr><td class="border border-slate-200 p-1.5 text-center">GD-05</td><td class="border border-slate-200 p-1.5">Eko Saputra</td><td class="border border-slate-200 p-1.5 text-center font-mono">68</td><td class="border border-slate-200 p-1.5 text-center">Ya</td><td class="border border-slate-200 p-1.5 text-right font-mono">Rp 45.000</td></tr>
+                    <tr><td class="border border-slate-200 p-1.5 text-center">GD-06</td><td class="border border-slate-200 p-1.5">Fitri Handayani</td><td class="border border-slate-200 p-1.5 text-center font-mono">118</td><td class="border border-slate-200 p-1.5 text-center">Ya</td><td class="border border-slate-200 p-1.5 text-right font-mono">Rp 65.000</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <button data-goto="6" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                Lanjut ke Ruang Uji Coba Formula Latihan 2 (Slide 6) &#8594;
+              </button>
+            </div>
+
+            <!-- Kanan: Instruksi Fokus Formula & CF -->
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1.5">A. Instruksi Formula Referensi Absolut &amp; Logika</div>
+                <ol class="list-decimal pl-5 text-xs sm:text-[13px] text-slate-700 space-y-2 leading-relaxed">
+                  <li><strong>Biaya + PPN (<code>F5:F10</code>):</strong> Hitung biaya akhir dengan mengunci sel PPN <code>$B$2</code>, misalnya <code>=E5*(1+$B$2)</code> atau <code>=E5+(E5*$B$2)</code>, lalu salin ke bawah.</li>
+                  <li><strong>Status Glukosa (<code>G5:G10</code>):</strong> Gunakan <strong>IF Bertingkat</strong> yang mengunci sel batas <code>$D$2</code> (70) dan <code>$F$2</code> (100) untuk menghasilkan <code>"Rendah"</code> (&lt; 70), <code>"Tinggi"</code> (&gt; 100), atau <code>"Normal"</code> (70&ndash;100).</li>
+                  <li><strong>Validasi Sampel (<code>H5:H10</code>):</strong> Gunakan <strong>IF + AND</strong> untuk mengecek apakah pasien berpuasa (<code>D5="Ya"</code>) <strong>dan</strong> glukosa dalam rentang normal (<code>C5&gt;=$D$2</code> serta <code>C5&lt;=$F$2</code>). Hasilkan <code>"Normal Valid"</code> jika seluruh syarat terpenuhi, atau <code>"Tindak Lanjut"</code> jika tidak.</li>
+                  <li><strong>Ringkasan Statistik (Baris 12):</strong> Hitung rata-rata kadar glukosa di <code>C12</code> (<code>AVERAGE</code>) dan total Biaya + PPN di <code>F12</code> (<code>SUM</code>).</li>
+                </ol>
+              </div>
+
+              <div class="pt-3 border-t border-slate-200">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1.5">B. Instruksi Conditional Formatting Otomatis</div>
+                <ol class="list-decimal pl-5 text-xs sm:text-[13px] text-slate-700 space-y-1.5 leading-relaxed">
+                  <li>Blok rentang <code>C5:C10</code> lalu tambahkan aturan: sorot <strong>Merah (Bad)</strong> jika nilai <strong>Greater Than 100</strong>.</li>
+                  <li>Blok rentang <code>G5:G10</code> lalu tambahkan 2 aturan: sorot <strong>Hijau (Good)</strong> untuk teks <code>Normal</code> dan <strong>Merah (Bad)</strong> untuk teks <code>Tinggi</code>.</li>
+                </ol>
+              </div>
+
+              <div class="pt-3 border-t border-slate-200">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-2">C. Komponen Penilaian Latihan 2</div>
+                <table class="w-full text-xs border-collapse border border-slate-200">
+                  <thead>
+                    <tr class="bg-slate-50"><th class="border border-slate-200 p-2 text-left">Aspek Penilaian</th><th class="border border-slate-200 p-2 w-20 text-center">Bobot</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="border border-slate-200 p-2">Penguncian Referensi Absolut (<code>$</code>) pada PPN &amp; batas rujukan</td><td class="border border-slate-200 p-2 text-center font-bold">30%</td></tr>
+                    <tr><td class="border border-slate-200 p-2">Ketepatan <code>IF</code> Bertingkat &amp; kombinasi <code>IF + AND</code></td><td class="border border-slate-200 p-2 text-center font-bold">40%</td></tr>
+                    <tr><td class="border border-slate-200 p-2">Ringkasan statistik (<code>AVERAGE</code> &amp; <code>SUM</code>)</td><td class="border border-slate-200 p-2 text-center font-bold">15%</td></tr>
+                    <tr><td class="border border-slate-200 p-2">Ketepatan aturan <em>Conditional Formatting</em> otomatis</td><td class="border border-slate-200 p-2 text-center font-bold">15%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SLIDE 6 — LATIHAN 2: RUANG UJI COBA FORMULA & EVALUASI (8 KRITERIA)
+           =================================================================== -->
+      <section class="slide-panel slide-fixed p-3 sm:p-4" id="slide-6">
+        <div class="max-w-7xl w-full mx-auto flex-1 flex flex-col gap-2.5 min-h-0">
+          <div class="flex flex-wrap items-end justify-between gap-2 pb-2 border-b border-slate-200 shrink-0">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Bagian II &bull; Latihan 2</div>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">Ruang Uji Coba Formula Latihan 2 (Evaluasi Otomatis)</h2>
+              <p class="slide-lead-hide-mob text-xs text-slate-600 mt-0.5">
+                Tabel sudah terformat rapi agar Anda fokus penuh pada penyusunan rumus dan <em>Conditional Formatting</em>. Setelah selesai, unduh berkas hasil kerja beserta rumus &amp; warnanya.
+              </p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="btnOpenCfS6" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">Conditional Formatting</button>
+              <button id="btnToggleFormulasS6" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">Tampilkan Rumus</button>
+              <button id="btnToggleS6Eval" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">Sembunyikan Evaluasi</button>
+              <button id="btnDownloadHasilS6" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">&#11015; Unduh Hasil (.xlsx)</button>
+              <button id="btnResetS6" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">&#8635; Reset</button>
+            </div>
+          </div>
+
+          <div id="s6SplitLayout" class="formula-split">
+            <div id="s6MobileTrigger" class="mobile-sheet-trigger items-center justify-between gap-2 bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-2 cursor-pointer shrink-0">
+              <div class="min-w-0">
+                <div id="s6MstKicker" class="text-[10.5px] font-extrabold uppercase text-emerald-800">Skor: 0 / 8 Kriteria</div>
+                <div id="s6MstSummary" class="text-xs font-semibold text-slate-800 truncate">Kriteria 1: Kunci Absolut PPN</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold shrink-0">Cek Evaluasi &#9652;</span>
+            </div>
+
+            <div id="s6Host" class="flex flex-col flex-1 min-h-0 min-w-0"></div>
+
+            <aside id="s6Deck" class="guide-deck">
+              <div class="p-3.5 bg-emerald-50/70 border-b border-slate-200 flex flex-col gap-2 shrink-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="s6ScoreBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-[11px] font-extrabold uppercase">Skor: 0 / 8 Kriteria</span>
+                  <div class="flex items-center gap-2">
+                    <span id="s6CritCounter" class="text-xs font-semibold text-slate-500">Kriteria 1 / 8</span>
+                    <button class="sheet-close-btn px-2 py-0.5 rounded border border-slate-300 bg-white text-xs font-bold" data-close-sheet>Tutup &times;</button>
+                  </div>
+                </div>
+                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                  <div id="s6ScoreBar" class="h-full bg-emerald-600 transition-all duration-300" style="width:0%;"></div>
+                </div>
+                <div id="s6Indicators" class="flex items-center gap-1.5 flex-wrap"></div>
+              </div>
+              <div id="s6CardBody" class="flex-1 overflow-y-auto p-4 flex flex-col gap-3 min-h-0"></div>
+              <div class="p-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+                <button id="btnS6Prev" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold disabled:opacity-40">&#8592; Sebelumnya</button>
+                <div id="s6Dots" class="flex items-center gap-1.5"></div>
+                <button id="btnS6Next" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold disabled:opacity-40">Selanjutnya &#8594;</button>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- =====================================================================
+         BILAH BAWAH NAVIGASI PRESENTASI
+         ===================================================================== -->
+    <footer class="h-12 bg-white border-t border-slate-200 px-3 sm:px-5 flex items-center justify-between gap-4 shrink-0 z-40">
+      <div class="flex items-center gap-3 flex-1 max-w-md min-w-0">
+        <span id="slideCounter" class="text-xs font-bold text-slate-600 whitespace-nowrap">Slide 1 / 6</span>
+        <div class="hidden sm:block flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="progressFill" class="h-full bg-emerald-700 transition-all duration-300" style="width:16.66%;"></div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnPrev" disabled class="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 disabled:opacity-40">&#8592; Sebelumnya</button>
+        <button id="btnNext" class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold disabled:opacity-40">Selanjutnya &#8594;</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Backdrop Bottom Sheet Mobile -->
+  <div id="sheetBackdrop" class="sheet-backdrop"></div>
+
+  <!-- =======================================================================
+       TEMPLATE FORMULA WORKBENCH MINIMALIS (BEBAS RIBBON & CHROME EXCEL)
+       ======================================================================= -->
+  <template id="formulaWorkbenchTpl">
+    <div class="fw-card">
+      <!-- Bar Formula Fokus -->
+      <div class="fw-fbar">
+        <input type="text" class="fw-namebox" data-role="nameBox" value="A1" aria-label="Alamat Sel Aktif" title="Alamat sel aktif (ketik alamat lalu Enter untuk lompat)" />
+        <div class="fw-input-wrap">
+          <span class="fw-fx-badge">fx</span>
+          <input type="text" class="fw-input" data-role="formulaInput" placeholder="Ketik rumus diawali = (klik sel untuk memilih, tekan F4 untuk $)" aria-label="Input Rumus" />
+          <div class="fw-screentip" data-role="screenTip"></div>
+        </div>
+        <button type="button" data-action="commit" class="h-8 px-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shrink-0" title="Konfirmasi (Enter)">&#10003;</button>
+        <button type="button" data-action="cancel" class="h-8 px-2.5 rounded-lg border border-slate-300 bg-white hover:bg-rose-50 hover:text-rose-700 text-slate-600 text-xs font-bold shrink-0" title="Batal (Esc)">&times;</button>
+      </div>
+
+      <!-- Bilah Tombol Cepat Operator & Kunci Referensi ($) -->
+      <div class="fw-symbar" data-role="symbar">
+        <button type="button" class="fw-sym-btn" data-sym="=">=</button>
+        <button type="button" class="fw-sym-btn is-f4" data-sym="__F4__" title="Kunci / putar referensi sel (A1 → $A$1 → A$1 → $A1)">$ (F4)</button>
+        <button type="button" class="fw-sym-btn" data-sym="IF(">IF(</button>
+        <button type="button" class="fw-sym-btn" data-sym="AND(">AND(</button>
+        <button type="button" class="fw-sym-btn" data-sym="OR(">OR(</button>
+        <button type="button" class="fw-sym-btn" data-sym="&gt;">&gt;</button>
+        <button type="button" class="fw-sym-btn" data-sym="&lt;">&lt;</button>
+        <button type="button" class="fw-sym-btn" data-sym="&gt;=">&gt;=</button>
+        <button type="button" class="fw-sym-btn" data-sym="&lt;=">&lt;=</button>
+        <button type="button" class="fw-sym-btn" data-sym='"'>"</button>
+        <button type="button" class="fw-sym-btn" data-sym=",">,</button>
+        <button type="button" class="fw-sym-btn" data-sym="(">(</button>
+        <button type="button" class="fw-sym-btn" data-sym=")">)</button>
+        <button type="button" class="fw-sym-btn" data-sym="*">*</button>
+        <button type="button" class="fw-sym-btn" data-sym="/">/</button>
+      </div>
+
+      <!-- Kisi Tabel Interaktif -->
+      <div class="fw-grid-scroll" data-role="gridArea">
+        <table class="fw-table" data-role="gridTable"></table>
+      </div>
+    </div>
+  </template>
+
+  <!-- =======================================================================
+       DIALOG CONDITIONAL FORMATTING
+       ======================================================================= -->
+  <div id="cfModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[88dvh]">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Aturan Conditional Formatting</h3>
+          <p class="text-xs text-slate-500">Rentang terpilih: <strong id="cfTargetRangeLabel" class="font-mono text-emerald-700">C5:C10</strong></p>
+        </div>
+        <button id="btnCloseCf" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-50">Tutup &times;</button>
+      </div>
+
+      <div class="p-5 space-y-3.5 overflow-y-auto">
+        <div>
+          <label for="cfRuleType" class="block text-xs font-bold text-slate-700 mb-1">Jenis Aturan (Highlight Cells Rules)</label>
+          <select id="cfRuleType" class="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs bg-white outline-none focus:border-emerald-600">
+            <option value="gt">Greater Than (Lebih Besar Dari &gt;)</option>
+            <option value="lt">Less Than (Lebih Kecil Dari &lt;)</option>
+            <option value="between">Between (Di Antara Dua Nilai)</option>
+            <option value="contains">Text That Contains (Teks Mengandung)</option>
+            <option value="eq">Equal To (Sama Dengan =)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="cfVal1" id="cfVal1Label" class="block text-xs font-bold text-slate-700 mb-1">Nilai Batas / Teks</label>
+            <input id="cfVal1" type="text" placeholder="Contoh: 100 atau Normal" class="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs outline-none focus:border-emerald-600" />
+          </div>
+          <div id="cfVal2Wrap" class="hidden">
+            <label for="cfVal2" class="block text-xs font-bold text-slate-700 mb-1">Batas Atas</label>
+            <input id="cfVal2" type="text" placeholder="Contoh: 100" class="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs outline-none focus:border-emerald-600" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="cfStylePreset" class="block text-xs font-bold text-slate-700 mb-1">Warna Sorotan Otomatis</label>
+            <select id="cfStylePreset" class="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs bg-white outline-none focus:border-emerald-600">
+              <option value="bad">Merah — Light Red Fill with Dark Red Text (Bad)</option>
+              <option value="good">Hijau — Green Fill with Dark Green Text (Good)</option>
+              <option value="neutral">Kuning — Yellow Fill with Dark Yellow Text (Neutral)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-200">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-2">Aturan Aktif pada Tabel Ini</div>
+          <div id="cfActiveRulesList" class="space-y-1.5"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+        <button id="btnCfClearRules" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-rose-50 hover:text-rose-700 text-xs font-semibold">Hapus Semua</button>
+        <button id="btnCfApplyRule" class="px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Terapkan Aturan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL REFERENSI PINTASAN FORMULA
+       ======================================================================= -->
+  <div id="kbdModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85dvh]">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Pintasan Penting Penyusunan Formula</h3>
+          <p class="text-xs text-slate-500">Membantu mempercepat pengetikan dan pengujian rumus</p>
+        </div>
+        <button id="btnCloseKbd" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-50">Tutup &times;</button>
+      </div>
+      <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto text-xs">
+        <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+          <div><div class="font-bold text-slate-900">Kunci Referensi ($)</div><div class="text-slate-500">Putar A1 &rarr; $A$1 &rarr; A$1 &rarr; $A1 saat edit</div></div>
+          <kbd class="px-2 py-1 rounded bg-slate-100 border border-slate-300 font-mono font-bold">F4</kbd>
+        </div>
+        <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+          <div><div class="font-bold text-slate-900">Tampilkan Semua Rumus</div><div class="text-slate-500">Melihat struktur rumus seluruh sel</div></div>
+          <kbd class="px-2 py-1 rounded bg-slate-100 border border-slate-300 font-mono font-bold">Ctrl+`</kbd>
+        </div>
+        <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+          <div><div class="font-bold text-slate-900">Edit Isi Sel Aktif</div><div class="text-slate-500">Masuk mode edit tanpa menghapus rumus</div></div>
+          <kbd class="px-2 py-1 rounded bg-slate-100 border border-slate-300 font-mono font-bold">F2</kbd>
+        </div>
+        <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+          <div><div class="font-bold text-slate-900">Undo / Redo</div><div class="text-slate-500">Membatalkan atau mengulangi perubahan</div></div>
+          <kbd class="px-2 py-1 rounded bg-slate-100 border border-slate-300 font-mono font-bold">Ctrl+Z / Y</kbd>
+        </div>
+        <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+          <div><div class="font-bold text-slate-900">Konfirmasi / Batal</div><div class="text-slate-500">Simpan rumus atau batalkan ketikan</div></div>
+          <kbd class="px-2 py-1 rounded bg-slate-100 border border-slate-300 font-mono font-bold">Enter / Esc</kbd>
+        </div>
+        <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+          <div><div class="font-bold text-slate-900">Hapus Isi Sel</div><div class="text-slate-500">Mengosongkan rumus pada sel terpilih</div></div>
+          <kbd class="px-2 py-1 rounded bg-slate-100 border border-slate-300 font-mono font-bold">Delete</kbd>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="appToast" class="toast-box" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    /* =========================================================================
+       1. UTILITAS DASAR, NAVIGASI SLIDE & BOTTOM SHEET
+       ========================================================================= */
+    const TOTAL_SLIDES = 6;
+    let currentSlide = 1;
+    let activeLab = null;
+    let cfTargetLab = null;
+    let toastTimer = null;
+
+    const CF_PRESETS = {
+      bad:     { label: "Merah (Bad)",     bg: "#ffc7ce", color: "#9c0006" },
+      good:    { label: "Hijau (Good)",    bg: "#c6efce", color: "#006100" },
+      neutral: { label: "Kuning (Neutral)", bg: "#ffeb9c", color: "#9c6500" }
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("appToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function colToLet(idx) {
+      let out = "", n = idx + 1;
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        out = String.fromCharCode(65 + rem) + out;
+        n = Math.floor((n - 1) / 26);
+      }
+      return out;
+    }
+
+    function letToCol(str) {
+      let acc = 0;
+      const up = str.toUpperCase();
+      for (let i = 0; i < up.length; i++) acc = acc * 26 + (up.charCodeAt(i) - 64);
+      return acc - 1;
+    }
+
+    function parseRef(ref) {
+      const m = /^\$?([A-Z]+)\$?(\d+)$/i.exec(String(ref).trim());
+      if (!m) return null;
+      return { col: letToCol(m[1]), row: parseInt(m[2], 10) - 1 };
+    }
+
+    function toRef(c, r) { return colToLet(c) + (r + 1); }
+
+    function expandRefs(c1, r1, c2, r2) {
+      const arr = [];
+      for (let r = Math.min(r1, r2); r <= Math.max(r1, r2); r++) {
+        for (let c = Math.min(c1, c2); c <= Math.max(c1, c2); c++) arr.push(toRef(c, r));
+      }
+      return arr;
+    }
+
+    function expandRangeStr(rangeStr) {
+      const parts = String(rangeStr).split(":");
+      const p1 = parseRef(parts[0]);
+      const p2 = parts[1] ? parseRef(parts[1]) : p1;
+      if (!p1 || !p2) return [];
+      return expandRefs(p1.col, p1.row, p2.col, p2.row);
+    }
+
+    function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+    function openSheet(deckId) {
+      closeSheets();
+      const d = document.getElementById(deckId);
+      if (d) d.classList.add("sheet-open");
+      document.getElementById("sheetBackdrop").classList.add("show");
+    }
+
+    function closeSheets() {
+      document.querySelectorAll(".guide-deck.sheet-open").forEach((el) => el.classList.remove("sheet-open"));
+      document.getElementById("sheetBackdrop").classList.remove("show");
+    }
+
+    function goToSlide(num) {
+      if (num < 1 || num > TOTAL_SLIDES) return;
+      closeSheets();
+      closeCfModal();
+      if (activeLab && activeLab.editing) activeLab.commitEdit();
+      currentSlide = num;
+
+      for (let i = 1; i <= TOTAL_SLIDES; i++) {
+        const s = document.getElementById("slide-" + i);
+        if (s) s.classList.toggle("active", i === num);
+      }
+
+      document.querySelectorAll("#slidePills .pill").forEach((p) => {
+        const isAct = Number(p.dataset.slide) === num;
+        p.classList.toggle("bg-emerald-50", isAct);
+        p.classList.toggle("text-emerald-800", isAct);
+        p.classList.toggle("ring-1", isAct);
+        p.classList.toggle("ring-emerald-200", isAct);
+        p.classList.toggle("text-slate-600", !isAct);
+      });
+
+      const mSel = document.getElementById("mobileSlideSelect");
+      if (mSel) mSel.value = String(num);
+
+      document.getElementById("slideCounter").textContent = `Slide ${num} / ${TOTAL_SLIDES}`;
+      document.getElementById("progressFill").style.width = `${((num / TOTAL_SLIDES) * 100).toFixed(2)}%`;
+      document.getElementById("btnPrev").disabled = num === 1;
+      document.getElementById("btnNext").disabled = num === TOTAL_SLIDES;
+
+      if (num === 2) activeLab = labS2;
+      else if (num === 3) activeLab = labS3;
+      else if (num === 4) activeLab = labS4;
+      else if (num === 6) activeLab = labS6;
+      else activeLab = null;
+    }
+
+    /* =========================================================================
+       2. MESIN RUMUS EXCEL (AST PARSER: IF, AND, OR, NOT, $, PERBANDINGAN, STATISTIK)
+       ========================================================================= */
+    const XL_ERRORS = ["#DIV/0!", "#VALUE!", "#NAME?", "#REF!", "#N/A"];
+
+    const FN_LIST = [
+      { name: "IF",      syntax: "IF(syarat, nilai_benar, nilai_salah)", desc: "Mengembalikan hasil sesuai pengujian syarat" },
+      { name: "AND",     syntax: "AND(syarat1, syarat2, ...)",           desc: "TRUE hanya jika seluruh syarat terpenuhi" },
+      { name: "OR",      syntax: "OR(syarat1, syarat2, ...)",            desc: "TRUE jika minimal satu syarat terpenuhi" },
+      { name: "NOT",     syntax: "NOT(syarat)",                          desc: "Membalik nilai TRUE menjadi FALSE" },
+      { name: "SUM",     syntax: "SUM(rentang)",                         desc: "Menjumlahkan angka dalam rentang" },
+      { name: "AVERAGE", syntax: "AVERAGE(rentang)",                     desc: "Menghitung rata-rata dalam rentang" },
+      { name: "MAX",     syntax: "MAX(rentang)",                         desc: "Mencari nilai tertinggi" },
+      { name: "MIN",     syntax: "MIN(rentang)",                         desc: "Mencari nilai terendah" },
+      { name: "COUNT",   syntax: "COUNT(rentang)",                       desc: "Menghitung banyaknya sel berisi angka" }
+    ];
+
+    function isErr(v) { return typeof v === "string" && XL_ERRORS.includes(v.toUpperCase()); }
+
+    function tokenizeFormula(src) {
+      const tokens = [];
+      let i = 0;
+      const n = src.length;
+      while (i < n) {
+        const ch = src[i];
+        if (/\s/.test(ch)) { i++; continue; }
+        if (ch === '"') {
+          let str = "";
+          i++;
+          let closed = false;
+          while (i < n) {
+            if (src[i] === '"') {
+              if (src[i + 1] === '"') { str += '"'; i += 2; continue; }
+              i++; closed = true; break;
+            }
+            str += src[i++];
+          }
+          if (!closed) return { error: "#VALUE!" };
+          tokens.push({ t: "STR", v: str });
+          continue;
+        }
+        if (ch === "#") {
+          const rest = src.slice(i).toUpperCase();
+          const hit = XL_ERRORS.find((e) => rest.startsWith(e));
+          if (hit) { tokens.push({ t: "ERR", v: hit }); i += hit.length; continue; }
+          return { error: "#NAME?" };
+        }
+        if (/\d/.test(ch) || (ch === "." && /\d/.test(src[i + 1] || ""))) {
+          let numStr = "";
+          while (i < n && /[\d.]/.test(src[i])) numStr += src[i++];
+          let val = Number(numStr);
+          if (isNaN(val)) return { error: "#VALUE!" };
+          if (src[i] === "%") { val = val / 100; i++; }
+          tokens.push({ t: "NUM", v: val });
+          continue;
+        }
+        const two = src.slice(i, i + 2);
+        if (two === ">=" || two === "<=" || two === "<>") {
+          tokens.push({ t: "OP", v: two });
+          i += 2;
+          continue;
+        }
+        if ("+-*/=<>(),;:".includes(ch)) {
+          tokens.push({ t: "OP", v: ch });
+          i++;
+          continue;
+        }
+        if (ch === "$" || /[A-Za-z_]/.test(ch)) {
+          const rest = src.slice(i);
+          const cm = /^(\$?[A-Za-z]{1,2}\$?\d+)(?![A-Za-z0-9_(])/.exec(rest);
+          if (cm) {
+            tokens.push({ t: "CELL", v: cm[1].toUpperCase() });
+            i += cm[1].length;
+            continue;
+          }
+          const im = /^[A-Za-z_][A-Za-z0-9_]*/.exec(rest);
+          if (im) {
+            const up = im[0].toUpperCase();
+            if (up === "TRUE" || up === "FALSE") tokens.push({ t: "BOOL", v: up === "TRUE" });
+            else tokens.push({ t: "IDENT", v: up });
+            i += im[0].length;
+            continue;
+          }
+          return { error: "#NAME?" };
+        }
+        return { error: "#VALUE!" };
+      }
+      tokens.push({ t: "EOF", v: "" });
+      return { tokens };
+    }
+
+    function parseAST(tokens) {
+      let pos = 0;
+      const peek = () => tokens[pos];
+      const next = () => tokens[pos++];
+
+      function parseExpr() { return parseCmp(); }
+      function parseCmp() {
+        let left = parseAdd();
+        while (peek().t === "OP" && ["=", "<>", "<=", ">=", "<", ">"].includes(peek().v)) {
+          const op = next().v;
+          left = { t: "CMP", op, left, right: parseAdd() };
+        }
+        return left;
+      }
+      function parseAdd() {
+        let left = parseMul();
+        while (peek().t === "OP" && (peek().v === "+" || peek().v === "-")) {
+          const op = next().v;
+          left = { t: "BIN", op, left, right: parseMul() };
+        }
+        return left;
+      }
+      function parseMul() {
+        let left = parseUnary();
+        while (peek().t === "OP" && (peek().v === "*" || peek().v === "/")) {
+          const op = next().v;
+          left = { t: "BIN", op, left, right: parseUnary() };
+        }
+        return left;
+      }
+      function parseUnary() {
+        if (peek().t === "OP" && (peek().v === "+" || peek().v === "-")) {
+          const op = next().v;
+          return { t: "UNARY", op, expr: parseUnary() };
+        }
+        return parsePrimary();
+      }
+      function parsePrimary() {
+        const tk = peek();
+        if (tk.t === "NUM" || tk.t === "STR" || tk.t === "BOOL" || tk.t === "ERR") { next(); return tk; }
+        if (tk.t === "CELL") {
+          const a = next().v;
+          if (peek().t === "OP" && peek().v === ":") {
+            next();
+            if (peek().t !== "CELL") throw "#VALUE!";
+            return { t: "RANGE", start: a, end: next().v };
+          }
+          return { t: "CELL", ref: a.replace(/\$/g, "") };
+        }
+        if (tk.t === "IDENT") {
+          const name = next().v;
+          if (peek().t === "OP" && peek().v === "(") {
+            next();
+            const args = [];
+            if (!(peek().t === "OP" && peek().v === ")")) {
+              args.push(parseExpr());
+              while (peek().t === "OP" && (peek().v === "," || peek().v === ";")) {
+                next();
+                args.push(parseExpr());
+              }
+            }
+            if (!(peek().t === "OP" && peek().v === ")")) throw "#VALUE!";
+            next();
+            return { t: "CALL", name, args };
+          }
+          throw "#NAME?";
+        }
+        if (tk.t === "OP" && tk.v === "(") {
+          next();
+          const e = parseExpr();
+          if (!(peek().t === "OP" && peek().v === ")")) throw "#VALUE!";
+          next();
+          return e;
+        }
+        throw "#VALUE!";
+      }
+
+      const ast = parseExpr();
+      if (peek().t !== "EOF") throw "#VALUE!";
+      return ast;
+    }
+
+    function toNum(v) {
+      if (isErr(v)) return v;
+      if (v === "" || v === null || v === undefined) return 0;
+      if (typeof v === "number") return v;
+      if (typeof v === "boolean") return v ? 1 : 0;
+      const tr = String(v).trim();
+      return (tr !== "" && !isNaN(Number(tr))) ? Number(tr) : "#VALUE!";
+    }
+
+    function toBool(v) {
+      if (isErr(v)) return v;
+      if (typeof v === "boolean") return v;
+      if (typeof v === "number") return v !== 0;
+      if (typeof v === "string") {
+        const up = v.trim().toUpperCase();
+        if (up === "TRUE") return true;
+        if (up === "FALSE") return false;
+      }
+      return "#VALUE!";
+    }
+
+    function cmpValues(a, b, op) {
+      if (isErr(a)) return a;
+      if (isErr(b)) return b;
+      let va = a, vb = b;
+      if (va === "" && typeof vb === "number") va = 0;
+      if (vb === "" && typeof va === "number") vb = 0;
+
+      if (typeof va === "number" && typeof vb === "number") {
+        if (op === "=") return Math.abs(va - vb) < 1e-9;
+        if (op === "<>") return Math.abs(va - vb) >= 1e-9;
+        if (op === "<") return va < vb;
+        if (op === "<=") return va <= vb + 1e-9;
+        if (op === ">") return va > vb;
+        if (op === ">=") return va >= vb - 1e-9;
+      }
+      if (typeof va === "string" && typeof vb === "string") {
+        const sa = va.trim().toLowerCase(), sb = vb.trim().toLowerCase();
+        if (op === "=") return sa === sb;
+        if (op === "<>") return sa !== sb;
+        if (op === "<") return sa < sb;
+        if (op === "<=") return sa <= sb;
+        if (op === ">") return sa > sb;
+        if (op === ">=") return sa >= sb;
+      }
+      if (typeof va === "boolean" && typeof vb === "boolean") {
+        if (op === "=") return va === vb;
+        if (op === "<>") return va !== vb;
+      }
+      if (op === "=") return false;
+      if (op === "<>") return true;
+      return false;
+    }
+
+    function evaluateFormula(rawExpr, getCellVal, visited) {
+      const expr = String(rawExpr).trim();
+      if (!expr.startsWith("=")) return expr;
+      const body = expr.slice(1).trim();
+      if (!body) return "";
+
+      const tok = tokenizeFormula(body);
+      if (tok.error) return tok.error;
+
+      let ast;
+      try { ast = parseAST(tok.tokens); }
+      catch (err) { return typeof err === "string" && err.startsWith("#") ? err : "#VALUE!"; }
+
+      function expandNode(node) {
+        if (node.t === "RANGE") {
+          const p1 = parseRef(node.start), p2 = parseRef(node.end);
+          if (!p1 || !p2) return ["#VALUE!"];
+          const vals = [];
+          for (let r = Math.min(p1.row, p2.row); r <= Math.max(p1.row, p2.row); r++) {
+            for (let c = Math.min(p1.col, p2.col); c <= Math.max(p1.col, p2.col); c++) {
+              vals.push(getCellVal(toRef(c, r), visited));
+            }
+          }
+          return vals;
+        }
+        return [evalNode(node)];
+      }
+
+      function evalNode(node) {
+        if (!node) return "";
+        if (node.t === "NUM" || node.t === "STR" || node.t === "BOOL" || node.t === "ERR") return node.v;
+        if (node.t === "CELL") return getCellVal(node.ref, visited);
+        if (node.t === "RANGE") return "#VALUE!";
+        if (node.t === "UNARY") {
+          const v = toNum(evalNode(node.expr));
+          return isErr(v) ? v : (node.op === "-" ? -v : v);
+        }
+        if (node.t === "BIN") {
+          const l = toNum(evalNode(node.left)); if (isErr(l)) return l;
+          const r = toNum(evalNode(node.right)); if (isErr(r)) return r;
+          if (node.op === "+") return Math.round((l + r) * 1e9) / 1e9;
+          if (node.op === "-") return Math.round((l - r) * 1e9) / 1e9;
+          if (node.op === "*") return Math.round((l * r) * 1e9) / 1e9;
+          if (node.op === "/") return r === 0 ? "#DIV/0!" : Math.round((l / r) * 1e9) / 1e9;
+        }
+        if (node.t === "CMP") return cmpValues(evalNode(node.left), evalNode(node.right), node.op);
+        if (node.t === "CALL") {
+          const fn = node.name;
+          if (fn === "IF") {
+            if (node.args.length < 2 || node.args.length > 3) return "#VALUE!";
+            const cond = toBool(evalNode(node.args[0]));
+            if (isErr(cond)) return cond;
+            return cond ? evalNode(node.args[1]) : (node.args.length === 3 ? evalNode(node.args[2]) : false);
+          }
+          if (fn === "AND" || fn === "OR") {
+            if (!node.args.length) return "#VALUE!";
+            const bools = [];
+            for (const a of node.args) {
+              for (const v of expandNode(a)) {
+                if (isErr(v)) return v;
+                if (v === "" && a.t === "RANGE") continue;
+                const b = toBool(v);
+                if (isErr(b)) return b;
+                bools.push(b);
+              }
+            }
+            if (!bools.length) return "#VALUE!";
+            return fn === "AND" ? bools.every(Boolean) : bools.some(Boolean);
+          }
+          if (fn === "NOT") {
+            if (node.args.length !== 1) return "#VALUE!";
+            const b = toBool(evalNode(node.args[0]));
+            return isErr(b) ? b : !b;
+          }
+          if (["SUM", "AVERAGE", "MAX", "MIN", "COUNT"].includes(fn)) {
+            const nums = [];
+            for (const a of node.args) {
+              for (const v of expandNode(a)) {
+                if (isErr(v)) return v;
+                if (typeof v === "number" && !isNaN(v)) nums.push(v);
+              }
+            }
+            if (fn === "COUNT") return nums.length;
+            if (fn === "SUM") return Math.round(nums.reduce((x, y) => x + y, 0) * 1e9) / 1e9;
+            if (fn === "AVERAGE") return nums.length ? Math.round((nums.reduce((x, y) => x + y, 0) / nums.length) * 1e9) / 1e9 : "#DIV/0!";
+            if (fn === "MAX") return nums.length ? Math.max(...nums) : 0;
+            if (fn === "MIN") return nums.length ? Math.min(...nums) : 0;
+          }
+          return "#NAME?";
+        }
+        return "#VALUE!";
+      }
+
+      return evalNode(ast);
+    }
+
+    function shiftFormulaRefs(raw, dCol, dRow) {
+      const str = String(raw || "");
+      if (!str.startsWith("=")) return str;
+      let out = "", i = 0, inQ = false;
+      while (i < str.length) {
+        const ch = str[i];
+        if (ch === '"') { inQ = !inQ; out += ch; i++; continue; }
+        if (!inQ) {
+          const m = /^(\$?)([A-Z]{1,2})(\$?)(\d+)(?![A-Za-z0-9_(])/i.exec(str.slice(i));
+          if (m && (i === 0 || !/[A-Za-z0-9_]/.test(str[i - 1]))) {
+            const ca = m[1] === "$", ra = m[3] === "$";
+            const nc = ca ? letToCol(m[2]) : Math.max(0, letToCol(m[2]) + dCol);
+            const nr = ra ? parseInt(m[4], 10) - 1 : Math.max(0, parseInt(m[4], 10) - 1 + dRow);
+            out += (ca ? "$" : "") + colToLet(nc) + (ra ? "$" : "") + (nr + 1);
+            i += m[0].length;
+            continue;
+          }
+        }
+        out += ch;
+        i++;
+      }
+      return out;
+    }
+
+    function cycleLockToken(tok) {
+      const m = /^(\$?)([A-Z]{1,2})(\$?)(\d+)$/i.exec(tok);
+      if (!m) return tok;
+      const col = m[2].toUpperCase(), row = m[4];
+      const ca = m[1] === "$", ra = m[3] === "$";
+      if (!ca && !ra) return `$${col}$${row}`;
+      if (ca && ra) return `${col}$${row}`;
+      if (!ca && ra) return `$${col}${row}`;
+      return `${col}${row}`;
+    }
+
+    function formatDisplay(val, fmt) {
+      if (val === "" || val === null || val === undefined) return "";
+      if (typeof val === "boolean") return val ? "TRUE" : "FALSE";
+      if (typeof val === "string") return val;
+      if (typeof val !== "number" || isNaN(val)) return String(val);
+
+      const type = (fmt && fmt.numFmt) || "general";
+      const dec = fmt && typeof fmt.decimals === "number" ? fmt.decimals : null;
+      if (type === "currency") {
+        const d = dec !== null ? dec : 0;
+        const abs = Math.abs(val).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+        return (val < 0 ? "-Rp " : "Rp ") + abs;
+      }
+      if (type === "percent") {
+        const d = dec !== null ? dec : 0;
+        return (val * 100).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d }) + "%";
+      }
+      if (type === "number" || dec !== null) {
+        const d = dec !== null ? dec : 2;
+        return val.toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+      }
+      return Number.isInteger(val) ? String(val) : String(Math.round(val * 10000) / 10000);
+    }
+
+    function matchesCfRule(rule, evalVal) {
+      if (evalVal === "" || evalVal === null || evalVal === undefined || isErr(evalVal)) return false;
+      const v1 = Number(rule.val1), v2 = Number(rule.val2);
+      if (rule.type === "gt") return typeof evalVal === "number" && !isNaN(v1) && evalVal > v1;
+      if (rule.type === "lt") return typeof evalVal === "number" && !isNaN(v1) && evalVal < v1;
+      if (rule.type === "between") return typeof evalVal === "number" && !isNaN(v1) && !isNaN(v2) && evalVal >= Math.min(v1, v2) && evalVal <= Math.max(v1, v2);
+      if (rule.type === "contains") {
+        const q = String(rule.val1 || "").trim().toLowerCase();
+        return q !== "" && String(evalVal).toLowerCase().includes(q);
+      }
+      if (rule.type === "eq") {
+        if (typeof evalVal === "number" && !isNaN(v1) && String(rule.val1).trim() !== "") return Math.abs(evalVal - v1) < 1e-9;
+        return String(evalVal).trim().toLowerCase() === String(rule.val1 || "").trim().toLowerCase();
+      }
+      return false;
+    }
+
+    /* =========================================================================
+       3. KELAS MINIMALIS: FormulaLab (FOKUS FORMULA TANPA RIBBON EXCEL)
+       ========================================================================= */
+    class FormulaLab {
+      constructor(hostEl, cfg) {
+        this.host = hostEl;
+        this.cfg = Object.assign({
+          cols: 8,
+          rows: 10,
+          colWidths: null,
+          initialSheet: null,
+          targetCells: [],
+          onCellSelect: null,
+          onDataChange: null
+        }, cfg || {});
+
+        this.showFormulas = false;
+        this.selStart = { c: 0, r: 0 };
+        this.selEnd = { c: 0, r: 0 };
+        this.isDraggingSel = false;
+        this.isFillDragging = false;
+        this.fillEnd = null;
+        this.lastCellTap = { ref: "", time: 0 };
+
+        this.editing = false;
+        this.editCell = null;
+        this.editOriginVal = "";
+        this.isRefDragging = false;
+        this.refDragStart = null;
+        this.refTokenStart = null;
+        this.refTokenEnd = null;
+
+        this.undoStack = [];
+        this.redoStack = [];
+
+        this.initSheet();
+        this.mountDOM();
+        this.bindEvents();
+        this.renderGrid();
+        this.syncFormulaBar();
+      }
+
+      initSheet() {
+        const s = this.cfg.initialSheet || {};
+        this.sheet = {
+          name: s.name || "Sheet1",
+          cells: clone(s.cells || {}),
+          colWidths: s.colWidths ? [...s.colWidths] : this.defaultWidths(),
+          cfRules: clone(s.cfRules || [])
+        };
+      }
+
+      defaultWidths() {
+        if (this.cfg.colWidths) return [...this.cfg.colWidths];
+        const a = [];
+        for (let c = 0; c < this.cfg.cols; c++) a.push(c === 0 ? 150 : 102);
+        return a;
+      }
+
+      resetData(newSheet, newTargets) {
+        if (newSheet) this.cfg.initialSheet = clone(newSheet);
+        if (newTargets) this.cfg.targetCells = [...newTargets];
+        this.cancelEdit(false);
+        this.undoStack = [];
+        this.redoStack = [];
+        this.initSheet();
+        this.selStart = { c: 0, r: 0 };
+        this.selEnd = { c: 0, r: 0 };
+        this.renderGrid();
+        this.syncFormulaBar();
+      }
+
+      mountDOM() {
+        const tpl = document.getElementById("formulaWorkbenchTpl");
+        this.host.innerHTML = "";
+        this.host.appendChild(tpl.content.cloneNode(true));
+        this.root = this.host.querySelector(".fw-card");
+        this.el = (role) => this.root.querySelector(`[data-role="${role}"]`);
+      }
+
+      pushUndo() {
+        this.undoStack.push({ cells: clone(this.sheet.cells), cfRules: clone(this.sheet.cfRules) });
+        if (this.undoStack.length > 30) this.undoStack.shift();
+        this.redoStack = [];
+      }
+
+      getCellObj(ref) { return this.sheet.cells[ref] || { raw: "", fmt: {} }; }
+
+      ensureCell(ref) {
+        if (!this.sheet.cells[ref]) this.sheet.cells[ref] = { raw: "", fmt: {} };
+        if (!this.sheet.cells[ref].fmt) this.sheet.cells[ref].fmt = {};
+        return this.sheet.cells[ref];
+      }
+
+      evalCell(ref, visited = new Set()) {
+        const cell = this.sheet.cells[ref];
+        if (!cell || cell.raw === "" || cell.raw === undefined || cell.raw === null) return "";
+        const raw = String(cell.raw);
+        if (!raw.startsWith("=")) {
+          const tr = raw.trim();
+          return (tr !== "" && !isNaN(Number(tr))) ? Number(tr) : raw;
+        }
+        if (visited.has(ref)) return "#REF!";
+        const nv = new Set(visited); nv.add(ref);
+        return evaluateFormula(raw, (r, v) => this.evalCell(r, v), nv);
+      }
+
+      getCfStyle(ref, evalVal) {
+        let hit = null;
+        for (const rule of this.sheet.cfRules) {
+          if (expandRangeStr(rule.range).includes(ref) && matchesCfRule(rule, evalVal)) {
+            hit = CF_PRESETS[rule.style] || CF_PRESETS.bad;
+          }
+        }
+        return hit;
+      }
+
+      getRangeBounds() {
+        return {
+          c1: Math.min(this.selStart.c, this.selEnd.c),
+          c2: Math.max(this.selStart.c, this.selEnd.c),
+          r1: Math.min(this.selStart.r, this.selEnd.r),
+          r2: Math.max(this.selStart.r, this.selEnd.r)
+        };
+      }
+
+      getRangeLabel() {
+        const { c1, c2, r1, r2 } = this.getRangeBounds();
+        return (c1 === c2 && r1 === r2) ? toRef(c1, r1) : `${toRef(c1, r1)}:${toRef(c2, r2)}`;
+      }
+
+      selectRange(c1, r1, c2 = c1, r2 = r1) {
+        if (this.editing) this.commitEdit();
+        this.selStart = { c: Math.max(0, Math.min(this.cfg.cols - 1, c1)), r: Math.max(0, Math.min(this.cfg.rows - 1, r1)) };
+        this.selEnd = { c: Math.max(0, Math.min(this.cfg.cols - 1, c2)), r: Math.max(0, Math.min(this.cfg.rows - 1, r2)) };
+        this.renderSelectionOnly();
+        this.syncFormulaBar();
+        if (this.cfg.onCellSelect) this.cfg.onCellSelect(toRef(this.selStart.c, this.selStart.r), this);
+      }
+
+      toggleShowFormulas(btnEl) {
+        this.showFormulas = !this.showFormulas;
+        if (btnEl) {
+          btnEl.classList.toggle("bg-emerald-700", this.showFormulas);
+          btnEl.classList.toggle("text-white", this.showFormulas);
+          btnEl.classList.toggle("border-emerald-700", this.showFormulas);
+          btnEl.classList.toggle("bg-white", !this.showFormulas);
+          btnEl.classList.toggle("text-slate-700", !this.showFormulas);
+          btnEl.textContent = this.showFormulas ? "Tampilkan Hasil" : "Tampilkan Rumus";
+        }
+        this.renderGrid();
+      }
+
+      bindEvents() {
+        this.root.querySelector('[data-action="commit"]').addEventListener("click", () => this.commitEdit());
+        this.root.querySelector('[data-action="cancel"]').addEventListener("click", () => this.cancelEdit(true));
+
+        this.el("symbar").querySelectorAll(".fw-sym-btn").forEach((btn) => {
+          btn.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const sym = btn.dataset.sym;
+            if (sym === "__F4__") {
+              if (!this.applyF4Lock()) this.insertSymbol("$");
+              return;
+            }
+            this.insertSymbol(sym);
+          });
+        });
+
+        const nb = this.el("nameBox");
+        nb.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            const p = parseRef(nb.value);
+            if (p && p.col < this.cfg.cols && p.row < this.cfg.rows) this.selectRange(p.col, p.row);
+            else { showToast("Alamat sel tidak valid."); this.syncFormulaBar(); }
+            nb.blur();
+          }
+        });
+
+        const fb = this.el("formulaInput");
+        fb.addEventListener("focus", () => {
+          if (!this.editing) {
+            this.editing = true;
+            this.editCell = { ...this.selStart };
+            this.editOriginVal = this.getCellObj(toRef(this.selStart.c, this.selStart.r)).raw || "";
+          }
+          this.updateFormulaUI(fb.value);
+        });
+        fb.addEventListener("input", () => {
+          const inl = this.root.querySelector(".fw-cell-editor");
+          if (inl) inl.value = fb.value;
+          this.updateFormulaUI(fb.value);
+        });
+        fb.addEventListener("keydown", (e) => {
+          if (e.key === "F4") { e.preventDefault(); this.applyF4Lock(); return; }
+          if (e.key === "Tab" && this.acceptTip()) { e.preventDefault(); return; }
+          if (e.key === "Enter") {
+            e.preventDefault();
+            this.commitEdit();
+            this.selectRange(this.selStart.c, Math.min(this.cfg.rows - 1, this.selStart.r + 1));
+            fb.blur();
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            this.cancelEdit(true);
+            fb.blur();
+          }
+        });
+
+        window.addEventListener("pointermove", (e) => {
+          if (this.isFillDragging) {
+            const hit = document.elementFromPoint(e.clientX, e.clientY);
+            const td = hit && hit.closest("td.fw-cell");
+            if (td && this.root.contains(td)) {
+              const c = Number(td.dataset.c), r = Number(td.dataset.r);
+              if (!this.fillEnd || this.fillEnd.c !== c || this.fillEnd.r !== r) {
+                this.fillEnd = { c, r };
+                this.renderSelectionOnly();
+              }
+            }
+          }
+        });
+
+        window.addEventListener("pointerup", () => {
+          if (this.isDraggingSel) this.isDraggingSel = false;
+          if (this.isFillDragging) this.finishFillDrag();
+          if (this.isRefDragging) { this.isRefDragging = false; this.refDragStart = null; }
+        });
+      }
+
+      applyF4Lock() {
+        const inp = this.root.querySelector(".fw-cell-editor") || this.el("formulaInput");
+        if (!inp || !inp.value.trim().startsWith("=")) return false;
+        const val = inp.value;
+        const caret = typeof inp.selectionStart === "number" ? inp.selectionStart : val.length;
+        const re = /\$?[A-Za-z]{1,2}\$?\d+/g;
+        let m, target = null;
+        while ((m = re.exec(val)) !== null) {
+          const st = m.index, en = st + m[0].length;
+          if (caret >= st && caret <= en) { target = { st, en, text: m[0] }; break; }
+        }
+        if (!target) {
+          re.lastIndex = 0;
+          while ((m = re.exec(val)) !== null) {
+            if (m.index + m[0].length <= caret) target = { st: m.index, en: m.index + m[0].length, text: m[0] };
+          }
+        }
+        if (!target) return false;
+        const cycled = cycleLockToken(target.text);
+        const nextVal = val.slice(0, target.st) + cycled + val.slice(target.en);
+        this.setEditText(nextVal);
+        inp.focus();
+        inp.setSelectionRange(target.st + cycled.length, target.st + cycled.length);
+        return true;
+      }
+
+      insertSymbol(sym) {
+        if (!this.editing) {
+          this.startEdit(this.selStart.c, this.selStart.r, sym);
+          return;
+        }
+        const inp = this.root.querySelector(".fw-cell-editor") || this.el("formulaInput");
+        const val = inp.value;
+        const s = typeof inp.selectionStart === "number" ? inp.selectionStart : val.length;
+        const e = typeof inp.selectionEnd === "number" ? inp.selectionEnd : val.length;
+        const next = val.slice(0, s) + sym + val.slice(e);
+        this.setEditText(next);
+        this.refTokenStart = null;
+        this.refTokenEnd = null;
+        inp.focus();
+        inp.setSelectionRange(s + sym.length, s + sym.length);
+      }
+
+      isPickMode() { return this.editing && String(this.getEditText()).trim().startsWith("="); }
+      getEditText() {
+        const inl = this.root.querySelector(".fw-cell-editor");
+        return inl ? inl.value : this.el("formulaInput").value;
+      }
+      setEditText(v) {
+        const inl = this.root.querySelector(".fw-cell-editor");
+        if (inl) inl.value = v;
+        this.el("formulaInput").value = v;
+        this.updateFormulaUI(v);
+      }
+
+      updateFormulaUI(val) {
+        const isF = this.editing && String(val).trim().startsWith("=");
+        this.highlightRefs(isF ? val : "");
+        this.updateScreenTip(isF ? val : "");
+      }
+
+      highlightRefs(expr) {
+        this.root.querySelectorAll(".is-ref-0,.is-ref-1,.is-ref-2").forEach((td) => td.classList.remove("is-ref-0", "is-ref-1", "is-ref-2"));
+        if (!expr) return;
+        const stripped = expr.replace(/"[^"]*"/g, '""');
+        const ms = stripped.match(/\$?[A-Z]{1,2}\$?\d+(?:\s*:\s*\$?[A-Z]{1,2}\$?\d+)?/gi) || [];
+        ms.forEach((tok, idx) => {
+          const cls = "is-ref-" + (idx % 3);
+          expandRangeStr(tok).forEach((r) => {
+            const p = parseRef(r);
+            if (!p) return;
+            const td = this.root.querySelector(`td.fw-cell[data-c="${p.col}"][data-r="${p.row}"]`);
+            if (td) td.classList.add(cls);
+          });
+        });
+      }
+
+      updateScreenTip(val) {
+        const tip = this.el("screenTip");
+        if (!val) { tip.classList.remove("show"); return; }
+        const inFn = /([A-Z]+)\([^()]*$/i.exec(val);
+        if (inFn) {
+          const fn = FN_LIST.find((f) => f.name === inFn[1].toUpperCase());
+          if (fn) {
+            tip.innerHTML = `<div class="p-2.5 bg-amber-50/70"><div class="font-mono font-bold text-emerald-800">${fn.syntax}</div><div class="text-[11px] text-slate-600 mt-0.5">${fn.desc}</div></div>`;
+            tip.classList.add("show");
+            return;
+          }
+        }
+        const part = /(?:^=|[+\-*/(,;=<>&])\s*([A-Z]+)$/i.exec(val);
+        if (part) {
+          const q = part[1].toUpperCase();
+          const list = FN_LIST.filter((f) => f.name.startsWith(q));
+          if (list.length) {
+            tip.innerHTML = list.map((f, i) => `
+              <div class="fw-tip-item ${i === 0 ? "active" : ""}" data-fn-pick="${f.name}">
+                <span class="font-serif italic font-bold text-emerald-700">fx</span>
+                <div><strong>${f.name}</strong> <span class="text-slate-500 text-[11px]">&mdash; ${f.desc}</span></div>
+              </div>
+            `).join("");
+            tip.classList.add("show");
+            tip.querySelectorAll("[data-fn-pick]").forEach((it) => {
+              it.addEventListener("pointerdown", (e) => {
+                e.preventDefault();
+                this.insertFnTip(it.dataset.fnPick);
+              });
+            });
+            return;
+          }
+        }
+        tip.classList.remove("show");
+      }
+
+      insertFnTip(name) {
+        this.setEditText(this.getEditText().replace(/([A-Z]+)$/i, name + "("));
+        (this.root.querySelector(".fw-cell-editor") || this.el("formulaInput")).focus();
+      }
+
+      acceptTip() {
+        const tip = this.el("screenTip");
+        if (!tip.classList.contains("show")) return false;
+        const first = tip.querySelector("[data-fn-pick]");
+        if (!first) return false;
+        this.insertFnTip(first.dataset.fnPick);
+        return true;
+      }
+
+      startEdit(c, r, initText) {
+        if (this.editing && this.editCell && (this.editCell.c !== c || this.editCell.r !== r)) this.commitEdit();
+        this.selStart = { c, r };
+        this.selEnd = { c, r };
+        this.editing = true;
+        this.editCell = { c, r };
+        const ref = toRef(c, r);
+        const orig = this.getCellObj(ref).raw || "";
+        this.editOriginVal = orig;
+        const text = initText !== undefined ? initText : orig;
+
+        this.renderSelectionOnly();
+        const td = this.root.querySelector(`td.fw-cell[data-c="${c}"][data-r="${r}"]`);
+        if (!td) return;
+        td.innerHTML = "";
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "fw-cell-editor";
+        inp.value = text;
+        td.appendChild(inp);
+
+        this.el("formulaInput").value = text;
+        this.updateFormulaUI(text);
+        inp.focus();
+        inp.setSelectionRange(inp.value.length, inp.value.length);
+
+        inp.addEventListener("input", () => {
+          this.el("formulaInput").value = inp.value;
+          this.updateFormulaUI(inp.value);
+        });
+        inp.addEventListener("keydown", (e) => {
+          e.stopPropagation();
+          if (e.key === "F4") { e.preventDefault(); this.applyF4Lock(); return; }
+          if (e.key === "Tab") {
+            e.preventDefault();
+            if (this.acceptTip()) return;
+            this.commitEdit();
+            this.selectRange(Math.min(this.cfg.cols - 1, c + 1), r);
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            this.commitEdit();
+            this.selectRange(c, Math.min(this.cfg.rows - 1, r + 1));
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            this.cancelEdit(true);
+          }
+        });
+      }
+
+      commitEdit() {
+        if (!this.editing || !this.editCell) return;
+        const val = this.getEditText();
+        const ref = toRef(this.editCell.c, this.editCell.r);
+        if (val !== this.editOriginVal) {
+          this.pushUndo();
+          this.ensureCell(ref).raw = val;
+        }
+        this.editing = false;
+        this.editCell = null;
+        this.refTokenStart = null;
+        this.refTokenEnd = null;
+        this.el("screenTip").classList.remove("show");
+        this.highlightRefs("");
+        this.renderGrid();
+        this.syncFormulaBar();
+        if (this.cfg.onDataChange) this.cfg.onDataChange(this, ref);
+      }
+
+      cancelEdit(rerender) {
+        if (!this.editing) return;
+        this.editing = false;
+        this.editCell = null;
+        this.refTokenStart = null;
+        this.refTokenEnd = null;
+        this.el("screenTip").classList.remove("show");
+        this.highlightRefs("");
+        if (rerender) { this.renderGrid(); this.syncFormulaBar(); }
+      }
+
+      insertPickedRef(refStr, replaceLast) {
+        const inp = this.root.querySelector(".fw-cell-editor") || this.el("formulaInput");
+        let val = inp.value;
+        if (replaceLast && this.refTokenStart !== null && this.refTokenEnd !== null) {
+          val = val.slice(0, this.refTokenStart) + refStr + val.slice(this.refTokenEnd);
+          this.refTokenEnd = this.refTokenStart + refStr.length;
+        } else {
+          const p = typeof inp.selectionStart === "number" ? inp.selectionStart : val.length;
+          const prev = /(\$?[A-Z]{1,2}\$?\d+(?::\$?[A-Z]{1,2}\$?\d+)?)$/i.exec(val.slice(0, p));
+          if (prev) {
+            const st = p - prev[1].length;
+            val = val.slice(0, st) + refStr + val.slice(p);
+            this.refTokenStart = st;
+            this.refTokenEnd = st + refStr.length;
+          } else {
+            val = val.slice(0, p) + refStr + val.slice(p);
+            this.refTokenStart = p;
+            this.refTokenEnd = p + refStr.length;
+          }
+        }
+        this.setEditText(val);
+        inp.focus();
+        inp.setSelectionRange(this.refTokenEnd, this.refTokenEnd);
+      }
+
+      renderGrid() {
+        const tbl = this.el("gridTable");
+        const wsWidths = this.sheet.colWidths;
+        let h = `<colgroup><col style="width:36px;">`;
+        for (let c = 0; c < this.cfg.cols; c++) h += `<col style="width:${wsWidths[c] || 102}px;">`;
+        h += `</colgroup><thead><tr><th class="fw-corner"></th>`;
+        for (let c = 0; c < this.cfg.cols; c++) h += `<th class="fw-col-hdr" data-col="${c}">${colToLet(c)}</th>`;
+        h += `</tr></thead><tbody>`;
+
+        for (let r = 0; r < this.cfg.rows; r++) {
+          h += `<tr><th class="fw-row-hdr" data-row="${r}">${r + 1}</th>`;
+          for (let c = 0; c < this.cfg.cols; c++) {
+            const ref = toRef(c, r);
+            const cell = this.sheet.cells[ref];
+            const fmt = (cell && cell.fmt) || {};
+            const raw = cell && cell.raw !== undefined ? String(cell.raw) : "";
+            const evalVal = this.evalCell(ref);
+            const disp = (this.showFormulas && raw.startsWith("=")) ? raw : formatDisplay(evalVal, fmt);
+
+            const isError = !this.showFormulas && isErr(evalVal);
+            const isTargetEmpty = this.cfg.targetCells.includes(ref) && raw === "";
+            const isNum = typeof evalVal === "number" && !isNaN(evalVal) && !this.showFormulas;
+            const cfHit = !this.showFormulas ? this.getCfStyle(ref, evalVal) : null;
+
+            const st = [];
+            if (fmt.bold) st.push("font-weight:700");
+            if (cfHit) {
+              st.push(`background-color:${cfHit.bg}`);
+              st.push(`color:${cfHit.color};font-weight:700`);
+            } else {
+              if (fmt.bg) st.push(`background-color:${fmt.bg}`);
+              if (fmt.color) st.push(`color:${fmt.color}`);
+            }
+            if (this.showFormulas && raw.startsWith("=")) st.push("font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#1d4ed8");
+            else if (fmt.align) st.push(`text-align:${fmt.align}`);
+            else if (isNum) st.push("text-align:right");
+
+            const cls = ["fw-cell"];
+            if (isError) cls.push("is-error-cell");
+            if (isTargetEmpty && !cfHit) cls.push("is-target-empty");
+
+            h += `<td class="${cls.join(" ")}" data-c="${c}" data-r="${r}" style="${st.join(";")}" title="${esc(disp)}">${esc(disp)}</td>`;
+          }
+          h += `</tr>`;
+        }
+        h += `</tbody>`;
+        tbl.innerHTML = h;
+
+        this.bindGridEvents();
+        this.renderSelectionOnly();
+      }
+
+      bindGridEvents() {
+        const tbl = this.el("gridTable");
+        tbl.querySelectorAll(".fw-col-hdr").forEach((th) => {
+          const c = Number(th.dataset.col);
+          th.addEventListener("click", () => this.selectRange(c, 0, c, this.cfg.rows - 1));
+        });
+        tbl.querySelectorAll(".fw-row-hdr").forEach((th) => {
+          const r = Number(th.dataset.row);
+          th.addEventListener("click", () => this.selectRange(0, r, this.cfg.cols - 1, r));
+        });
+        tbl.querySelectorAll("td.fw-cell").forEach((td) => {
+          const c = Number(td.dataset.c), r = Number(td.dataset.r), ref = toRef(c, r);
+
+          td.addEventListener("pointerdown", (e) => {
+            if (e.button === 2 || e.target.classList.contains("fw-fill-handle")) return;
+            activeLab = this;
+
+            if (this.isPickMode() && !(this.editCell.c === c && this.editCell.r === r)) {
+              e.preventDefault();
+              if (e.pointerType === "mouse") { this.isRefDragging = true; this.refDragStart = { c, r }; }
+              this.insertPickedRef(ref, false);
+              return;
+            }
+            if (this.editing && this.editCell.c === c && this.editCell.r === r) return;
+
+            const now = Date.now();
+            const sameSel = this.selStart.c === c && this.selStart.r === r && this.selEnd.c === c && this.selEnd.r === r;
+            if (e.pointerType !== "mouse" && sameSel && this.lastCellTap.ref === ref && now - this.lastCellTap.time < 500) {
+              this.lastCellTap = { ref: "", time: 0 };
+              this.startEdit(c, r);
+              return;
+            }
+            this.lastCellTap = { ref, time: now };
+
+            if (this.editing) this.commitEdit();
+            if (e.shiftKey) this.selEnd = { c, r };
+            else {
+              this.selStart = { c, r };
+              this.selEnd = { c, r };
+              if (e.pointerType === "mouse") this.isDraggingSel = true;
+            }
+            this.renderSelectionOnly();
+            this.syncFormulaBar();
+            if (this.cfg.onCellSelect) this.cfg.onCellSelect(ref, this);
+          });
+
+          td.addEventListener("pointerenter", () => {
+            if (this.isRefDragging && this.refDragStart) {
+              const c1 = Math.min(this.refDragStart.c, c), c2 = Math.max(this.refDragStart.c, c);
+              const r1 = Math.min(this.refDragStart.r, r), r2 = Math.max(this.refDragStart.r, r);
+              this.insertPickedRef(c1 === c2 && r1 === r2 ? toRef(c1, r1) : `${toRef(c1, r1)}:${toRef(c2, r2)}`, true);
+              return;
+            }
+            if (this.isDraggingSel) {
+              this.selEnd = { c, r };
+              this.renderSelectionOnly();
+              this.syncFormulaBar();
+            }
+          });
+
+          td.addEventListener("dblclick", () => this.startEdit(c, r));
+        });
+      }
+
+      renderSelectionOnly() {
+        const tbl = this.el("gridTable");
+        const { c1, c2, r1, r2 } = this.getRangeBounds();
+
+        tbl.querySelectorAll(".fw-col-hdr").forEach((th) => th.classList.toggle("is-active", Number(th.dataset.col) >= c1 && Number(th.dataset.col) <= c2));
+        tbl.querySelectorAll(".fw-row-hdr").forEach((th) => th.classList.toggle("is-active", Number(th.dataset.row) >= r1 && Number(th.dataset.row) <= r2));
+        tbl.querySelectorAll(".fw-fill-handle").forEach((h) => h.remove());
+
+        tbl.querySelectorAll("td.fw-cell").forEach((td) => {
+          const c = Number(td.dataset.c), r = Number(td.dataset.r);
+          const inRg = c >= c1 && c <= c2 && r >= r1 && r <= r2;
+          td.classList.toggle("is-in-range", inRg && !(c1 === c2 && r1 === r2));
+          td.classList.toggle("is-selected", c === this.selStart.c && r === this.selStart.r);
+
+          if (c === c2 && r === r2 && !this.editing) {
+            const fh = document.createElement("div");
+            fh.className = "fw-fill-handle";
+            fh.title = "Fill Handle: seret ke bawah untuk menyalin rumus";
+            fh.addEventListener("pointerdown", (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              this.isFillDragging = true;
+              this.fillEnd = { c, r };
+            });
+            td.appendChild(fh);
+          }
+        });
+      }
+
+      finishFillDrag() {
+        this.isFillDragging = false;
+        if (!this.fillEnd) return;
+        const { c1, c2, r1, r2 } = this.getRangeBounds();
+        const tc = this.fillEnd.c, tr = this.fillEnd.r;
+        this.fillEnd = null;
+        if (tr <= r2 && tc <= c2) return;
+
+        this.pushUndo();
+        if (tr > r2) {
+          for (let c = c1; c <= c2; c++) {
+            const src = this.getCellObj(toRef(c, r2));
+            for (let r = r2 + 1; r <= tr; r++) {
+              const dst = this.ensureCell(toRef(c, r));
+              dst.raw = String(src.raw).startsWith("=") ? shiftFormulaRefs(src.raw, 0, r - r2) : src.raw;
+            }
+          }
+          this.selEnd = { c: c2, r: tr };
+        } else if (tc > c2) {
+          for (let r = r1; r <= r2; r++) {
+            const src = this.getCellObj(toRef(c2, r));
+            for (let c = c2 + 1; c <= tc; c++) {
+              const dst = this.ensureCell(toRef(c, r));
+              dst.raw = String(src.raw).startsWith("=") ? shiftFormulaRefs(src.raw, c - c2, 0) : src.raw;
+            }
+          }
+          this.selEnd = { c: tc, r: r2 };
+        }
+        this.renderGrid();
+        this.syncFormulaBar();
+        if (this.cfg.onDataChange) this.cfg.onDataChange(this, "FILL");
+      }
+
+      syncFormulaBar() {
+        this.el("nameBox").value = this.getRangeLabel();
+        if (!this.editing) {
+          this.el("formulaInput").value = this.getCellObj(toRef(this.selStart.c, this.selStart.r)).raw || "";
+        }
+      }
+
+      clearSelected() {
+        this.pushUndo();
+        const { c1, c2, r1, r2 } = this.getRangeBounds();
+        expandRefs(c1, r1, c2, r2).forEach((r) => { if (this.sheet.cells[r]) this.sheet.cells[r].raw = ""; });
+        this.renderGrid();
+        this.syncFormulaBar();
+        if (this.cfg.onDataChange) this.cfg.onDataChange(this, "CLEAR");
+      }
+
+      undo() {
+        if (!this.undoStack.length) return;
+        this.redoStack.push({ cells: clone(this.sheet.cells), cfRules: clone(this.sheet.cfRules) });
+        const p = this.undoStack.pop();
+        this.sheet.cells = p.cells;
+        this.sheet.cfRules = p.cfRules;
+        this.renderGrid();
+        this.syncFormulaBar();
+        if (this.cfg.onDataChange) this.cfg.onDataChange(this, "UNDO");
+      }
+
+      redo() {
+        if (!this.redoStack.length) return;
+        this.undoStack.push({ cells: clone(this.sheet.cells), cfRules: clone(this.sheet.cfRules) });
+        const n = this.redoStack.pop();
+        this.sheet.cells = n.cells;
+        this.sheet.cfRules = n.cfRules;
+        this.renderGrid();
+        this.syncFormulaBar();
+        if (this.cfg.onDataChange) this.cfg.onDataChange(this, "REDO");
+      }
+    }
+
+    /* =========================================================================
+       4. DIALOG CONDITIONAL FORMATTING
+       ========================================================================= */
+    function openCfModal(lab) {
+      if (!lab) return;
+      cfTargetLab = lab;
+      document.getElementById("cfTargetRangeLabel").textContent = lab.getRangeLabel();
+      document.getElementById("cfVal1").value = "";
+      document.getElementById("cfVal2").value = "";
+      renderCfRulesList();
+      document.getElementById("cfModal").classList.add("show");
+      document.getElementById("cfVal1").focus();
+    }
+
+    function closeCfModal() {
+      document.getElementById("cfModal").classList.remove("show");
+    }
+
+    function renderCfRulesList() {
+      const wrap = document.getElementById("cfActiveRulesList");
+      if (!cfTargetLab || !cfTargetLab.sheet.cfRules.length) {
+        wrap.innerHTML = `<div class="text-xs text-slate-400">Belum ada aturan aktif.</div>`;
+        return;
+      }
+      const names = { gt: ">", lt: "<", between: "antara", contains: "memuat", eq: "=" };
+      wrap.innerHTML = cfTargetLab.sheet.cfRules.map((r, i) => {
+        const p = CF_PRESETS[r.style] || CF_PRESETS.bad;
+        const cond = r.type === "between" ? `${r.val1} s.d. ${r.val2}` : r.val1;
+        return `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-lg border border-slate-200 bg-slate-50 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded font-bold text-[10.5px]" style="background:${p.bg};color:${p.color};">${p.label.split(" ")[0]}</span>
+              <span class="truncate"><strong class="font-mono">${esc(r.range)}</strong> ${names[r.type]} <code>${esc(cond)}</code></span>
+            </div>
+            <button data-del-cf="${i}" class="px-2 py-0.5 rounded border border-slate-300 bg-white hover:bg-rose-50 hover:text-rose-700 text-[11px] font-bold">Hapus</button>
+          </div>
+        `;
+      }).join("");
+      wrap.querySelectorAll("[data-del-cf]").forEach((b) => {
+        b.addEventListener("click", () => {
+          cfTargetLab.pushUndo();
+          cfTargetLab.sheet.cfRules.splice(Number(b.dataset.delCf), 1);
+          cfTargetLab.renderGrid();
+          renderCfRulesList();
+          if (cfTargetLab.cfg.onDataChange) cfTargetLab.cfg.onDataChange(cfTargetLab, "CF");
+        });
+      });
+    }
+
+    /* =========================================================================
+       5. SLIDE 2 — REFERENSI RELATIF, ABSOLUT ($) & CAMPURAN (4 KASUS)
+       ========================================================================= */
+    let s2Idx = 0;
+    const approx = (a, b) => typeof a === "number" && !isNaN(a) && Math.abs(a - b) < 0.05;
+
+    function getS2Sheet() {
+      return {
+        name: "Referensi_Sel",
+        colWidths: [185, 100, 68, 108, 102, 108, 106],
+        cfRules: [],
+        cells: {
+          A1: { raw: "PARAMETER ACUAN TETAP", fmt: { bold: true, color: "#166534" } },
+          A2: { raw: "Tarif PPN", fmt: { bold: true, bg: "#f1f5f9" } },
+          B2: { raw: "0.11", fmt: { bold: true, bg: "#fef3c7", numFmt: "percent", decimals: 0, align: "center" } },
+          D2: { raw: "Total Anggaran", fmt: { bold: true, bg: "#f1f5f9" } },
+          E2: { raw: "1000000", fmt: { bold: true, bg: "#fef3c7", numFmt: "currency", decimals: 0 } },
+
+          A4: { raw: "Nama Perlengkapan", fmt: { bold: true, bg: "#dcfce7" } },
+          B4: { raw: "Harga Satuan", fmt: { bold: true, bg: "#dcfce7", align: "center" } },
+          C4: { raw: "Jumlah", fmt: { bold: true, bg: "#dcfce7", align: "center" } },
+          D4: { raw: "Subtotal", fmt: { bold: true, bg: "#fef08a", align: "center" } },
+          E4: { raw: "PPN (11%)", fmt: { bold: true, bg: "#fef08a", align: "center" } },
+          F4: { raw: "Total + PPN", fmt: { bold: true, bg: "#fef08a", align: "center" } },
+          G4: { raw: "Porsi Anggaran", fmt: { bold: true, bg: "#fef08a", align: "center" } },
+
+          A5: { raw: "Reagen Glukosa GOD-PAP", fmt: {} }, B5: { raw: "180000", fmt: { numFmt: "currency" } }, C5: { raw: "2", fmt: { align: "center" } }, D5: { raw: "", fmt: { numFmt: "currency" } }, E5: { raw: "", fmt: { numFmt: "currency" } }, F5: { raw: "", fmt: { numFmt: "currency" } }, G5: { raw: "", fmt: { numFmt: "percent", decimals: 2 } },
+          A6: { raw: "Tabung Vakum EDTA", fmt: {} },      B6: { raw: "95000", fmt: { numFmt: "currency" } },  C6: { raw: "2", fmt: { align: "center" } }, D6: { raw: "", fmt: { numFmt: "currency" } }, E6: { raw: "", fmt: { numFmt: "currency" } }, F6: { raw: "", fmt: { numFmt: "currency" } }, G6: { raw: "", fmt: { numFmt: "percent", decimals: 2 } },
+          A7: { raw: "Strip Glukometer", fmt: {} },       B7: { raw: "120000", fmt: { numFmt: "currency" } }, C7: { raw: "2", fmt: { align: "center" } }, D7: { raw: "", fmt: { numFmt: "currency" } }, E7: { raw: "", fmt: { numFmt: "currency" } }, F7: { raw: "", fmt: { numFmt: "currency" } }, G7: { raw: "", fmt: { numFmt: "percent", decimals: 2 } },
+          A8: { raw: "Alkohol Swab (Box)", fmt: {} },     B8: { raw: "25000", fmt: { numFmt: "currency" } },  C8: { raw: "4", fmt: { align: "center" } }, D8: { raw: "", fmt: { numFmt: "currency" } }, E8: { raw: "", fmt: { numFmt: "currency" } }, F8: { raw: "", fmt: { numFmt: "currency" } }, G8: { raw: "", fmt: { numFmt: "percent", decimals: 2 } }
+        }
+      };
+    }
+
+    const S2_CASES = [
+      {
+        short: "1. Relatif", target: "D5:D8", range: { c1: 3, r1: 4, c2: 3, r2: 4 },
+        title: "1. Referensi Relatif (Tanpa $)",
+        concept: "Alamat sel seperti <code>B5</code> dan <code>C5</code> bersifat relatif. Ketika rumus di <code>D5</code> ditarik ke bawah menggunakan <em>Fill Handle</em>, barisnya otomatis menyesuaikan menjadi <code>B6*C6</code> hingga <code>B8*C8</code>.",
+        chips: [{ code: "=B5*C5", desc: "Ketik pada sel D5 (tanpa tanda $)" }, { code: "Fill Handle", desc: "Tarik kotak hijau pojok kanan bawah D5 sampai D8" }],
+        task: "Isi sel D5 dengan rumus =B5*C5, lalu tarik ke bawah hingga D8.",
+        check: (lab) => [360000, 190000, 240000, 100000].every((v, i) => lab.getCellObj("D" + (i + 5)).raw.startsWith("=") && approx(lab.evalCell("D" + (i + 5)), v))
+      },
+      {
+        short: "2. Absolut", target: "E5:E8 ($B$2)", range: { c1: 4, r1: 4, c2: 4, r2: 4 },
+        title: "2. Referensi Absolut ($B$2) — Mengunci Tarif PPN",
+        concept: "Tarif PPN 11% hanya ada di satu sel tetap (<code>B2</code>). Jika disalin tanpa tanda <code>$</code>, <code>B2</code> bergeser menjadi <code>B3</code> (kosong → Rp 0). Kunci kolom dan baris dengan <code>$B$2</code> (atau tekan <strong>F4</strong> / tombol <strong>$ (F4)</strong>).",
+        chips: [{ code: "=D5*$B$2", desc: "D5 ikut turun, $B$2 terkunci tetap pada Tarif PPN" }, { code: "Tampilkan Rumus", desc: "Klik tombol di kanan atas untuk mengecek rumus seluruh baris" }],
+        task: "Isi E5 dengan =D5*$B$2 lalu tarik Fill Handle sampai E8.",
+        check: (lab) => [39600, 20900, 26400, 11000].every((v, i) => {
+          const raw = lab.getCellObj("E" + (i + 5)).raw.toUpperCase();
+          return raw.startsWith("=") && /\$?B\$2/.test(raw) && approx(lab.evalCell("E" + (i + 5)), v);
+        })
+      },
+      {
+        short: "3. Gabung", target: "F5:F8", range: { c1: 5, r1: 4, c2: 5, r2: 4 },
+        title: "3. Total Biaya Setelah PPN",
+        concept: "Total biaya akhir pada <code>F5:F8</code> dapat dihitung dengan menjumlahkan <code>=D5+E5</code> atau langsung dari Subtotal memakai kunci absolut <code>=D5*(1+$B$2)</code>.",
+        chips: [{ code: "=D5+E5", desc: "Subtotal ditambah kolom PPN" }, { code: "=D5*(1+$B$2)", desc: "Alternatif satu langkah langsung dengan $B$2" }],
+        task: "Hitung Total + PPN pada F5:F8 menggunakan salah satu rumus di atas.",
+        check: (lab) => [399600, 210900, 266400, 111000].every((v, i) => lab.getCellObj("F" + (i + 5)).raw.startsWith("=") && approx(lab.evalCell("F" + (i + 5)), v))
+      },
+      {
+        short: "4. Campuran", target: "G5:G8 (E$2)", range: { c1: 6, r1: 4, c2: 6, r2: 4 },
+        title: "4. Referensi Campuran (E$2) — Porsi Anggaran",
+        concept: "Referensi campuran mengunci salah satu sumbu saja: <code>E$2</code> mengunci baris 2 agar tetap membagi ke Total Anggaran (Rp 1.000.000) saat disalin vertikal ke bawah. Kunci penuh <code>$E$2</code> juga valid.",
+        chips: [{ code: "=F5/E$2", desc: "Baris 2 terkunci saat disalin ke G6:G8" }, { code: "=F5/$E$2", desc: "Kunci penuh kolom dan baris" }],
+        task: "Isi G5 dengan =F5/E$2 (atau =F5/$E$2) lalu salin hingga G8.",
+        check: (lab) => [0.3996, 0.2109, 0.2664, 0.111].every((v, i) => {
+          const raw = lab.getCellObj("G" + (i + 5)).raw.toUpperCase();
+          return raw.startsWith("=") && /\$?E\$2/.test(raw) && Math.abs(lab.evalCell("G" + (i + 5)) - v) < 0.001;
+        })
+      }
+    ];
+
+    function renderDeckGeneric(opts) {
+      const { cases, idx, lab, badgeId, targetId, mstKickerId, mstSumId, indId, dotsId, bodyId, prevId, nextId, onPick, kickerPrefix, conceptLabel } = opts;
+      const item = cases[idx];
+      const ok = lab ? item.check(lab) : false;
+
+      document.getElementById(badgeId).textContent = `${kickerPrefix} ${idx + 1} / ${cases.length}`;
+      document.getElementById(targetId).textContent = `Target: ${item.target}`;
+      document.getElementById(mstKickerId).textContent = `${kickerPrefix} ${idx + 1} / ${cases.length} • ${item.target} ${ok ? "• ✓ Sesuai" : ""}`;
+      document.getElementById(mstSumId).textContent = item.title;
+
+      const ind = document.getElementById(indId);
+      ind.innerHTML = cases.map((c, i) => {
+        const d = lab ? c.check(lab) : false;
+        return `<button class="ind-step ${i === idx ? "active" : ""} ${d ? "done" : ""}" data-i="${i}">${d ? "✓ " : ""}${c.short}</button>`;
+      }).join("");
+      ind.querySelectorAll(".ind-step").forEach((b) => b.addEventListener("click", () => onPick(Number(b.dataset.i), true)));
+
+      const dots = document.getElementById(dotsId);
+      dots.innerHTML = cases.map((c, i) => {
+        const d = lab ? c.check(lab) : false;
+        return `<button class="deck-dot ${i === idx ? "active" : ""} ${d ? "done" : ""}" data-i="${i}"></button>`;
+      }).join("");
+      dots.querySelectorAll(".deck-dot").forEach((b) => b.addEventListener("click", () => onPick(Number(b.dataset.i), true)));
+
+      document.getElementById(bodyId).innerHTML = `
+        <div>
+          <div class="text-[10.5px] font-bold uppercase tracking-wider text-emerald-700 mb-1">${conceptLabel}</div>
+          <h3 class="text-sm sm:text-[15px] font-bold text-slate-900 mb-1.5">${item.title}</h3>
+          <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed">${item.concept}</p>
+        </div>
+        <div class="pt-2.5 border-t border-slate-200">
+          <div class="text-[10.5px] font-bold uppercase tracking-wider text-emerald-700 mb-1.5">Struktur Formula</div>
+          <div class="space-y-1.5">
+            ${item.chips.map((b) => `<div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs flex items-baseline gap-2"><code class="font-mono font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded shrink-0">${esc(b.code)}</code><span class="text-slate-600">${b.desc}</span></div>`).join("")}
+          </div>
+        </div>
+        <div class="pt-2.5 border-t border-slate-200">
+          <div class="text-[10.5px] font-bold uppercase tracking-wider text-emerald-700 mb-1">Instruksi Praktik</div>
+          <p class="text-xs sm:text-[13px] font-semibold text-slate-800 leading-relaxed">${item.task}</p>
+        </div>
+        <div class="mt-auto p-2.5 rounded-xl border text-xs font-semibold ${ok ? "bg-emerald-50 border-emerald-300 text-emerald-800" : "bg-amber-50 border-amber-200 text-amber-800"}">
+          ${ok ? `✓ Sesuai! Target ${esc(item.target)} telah terpenuhi.` : `Status (${esc(item.target)}): Belum terpenuhi.`}
+        </div>
+      `;
+      document.getElementById(prevId).disabled = idx === 0;
+      document.getElementById(nextId).disabled = idx === cases.length - 1;
+    }
+
+    function renderS2(idx, focus) {
+      s2Idx = idx;
+      if (focus && labS2) { const rg = S2_CASES[idx].range; labS2.selectRange(rg.c1, rg.r1, rg.c2, rg.r2); }
+      renderDeckGeneric({
+        cases: S2_CASES, idx, lab: labS2,
+        badgeId: "s2CardBadge", targetId: "s2CardTarget", mstKickerId: "s2MstKicker", mstSumId: "s2MstSummary",
+        indId: "s2Indicators", dotsId: "s2Dots", bodyId: "s2CardBody", prevId: "btnS2Prev", nextId: "btnS2Next",
+        onPick: renderS2, kickerPrefix: "Kasus", conceptLabel: "Konsep Penguncian Sel"
+      });
+    }
+
+    /* =========================================================================
+       6. SLIDE 3 — FUNGSI LOGIKA IF TUNGGAL & BERTINGKAT
+       ========================================================================= */
+    let s3Mode = "if_single", s3Idx = 0;
+
+    const S3_DATA = {
+      if_single: {
+        cols: 5, rows: 8, targetCells: ["D5", "D6", "D7", "E5", "E6", "E7"],
+        sheet: {
+          name: "IF_Tunggal", colWidths: [175, 86, 80, 126, 126], cfRules: [],
+          cells: {
+            A1: { raw: "PEMANTAUAN STOK REAGEN (IF 2 KONDISI)", fmt: { bold: true, color: "#166534" } },
+            A2: { raw: "Batas Stok Min", fmt: { bold: true, bg: "#f1f5f9" } },
+            B2: { raw: "10", fmt: { bold: true, bg: "#fef3c7", align: "center" } },
+            A4: { raw: "Nama Reagen", fmt: { bold: true, bg: "#dcfce7" } },
+            B4: { raw: "Stok", fmt: { bold: true, bg: "#dcfce7", align: "center" } },
+            C4: { raw: "Satuan", fmt: { bold: true, bg: "#dcfce7", align: "center" } },
+            D4: { raw: "Status Stok", fmt: { bold: true, bg: "#fef08a", align: "center" } },
+            E4: { raw: "Tindakan", fmt: { bold: true, bg: "#fef08a", align: "center" } },
+            A5: { raw: "Reagen Glukosa", fmt: {} }, B5: { raw: "6", fmt: { align: "center" } },  C5: { raw: "Botol", fmt: { align: "center" } }, D5: { raw: "", fmt: { align: "center" } }, E5: { raw: "", fmt: { align: "center" } },
+            A6: { raw: "Alkohol 70%", fmt: {} },    B6: { raw: "18", fmt: { align: "center" } }, C6: { raw: "Botol", fmt: { align: "center" } }, D6: { raw: "", fmt: { align: "center" } }, E6: { raw: "", fmt: { align: "center" } },
+            A7: { raw: "Tabung EDTA", fmt: {} },    B7: { raw: "9", fmt: { align: "center" } },  C7: { raw: "Box", fmt: { align: "center" } },   D7: { raw: "", fmt: { align: "center" } }, E7: { raw: "", fmt: { align: "center" } }
+          }
+        },
+        cases: [
+          {
+            short: "1. D5", target: "D5", range: { c1: 3, r1: 4, c2: 3, r2: 4 },
+            title: "IF Tunggal: Menentukan Status Stok Reagen",
+            concept: "Fungsi <code>IF</code> menguji satu syarat logika, lalu mengembalikan nilai pertama bila syarat benar (TRUE) dan nilai kedua bila salah (FALSE).",
+            chips: [{ code: "B5<$B$2", desc: "Syarat: apakah stok (6) kurang dari batas minimum ($B$2 = 10)?" }, { code: '"Perlu Pesan","Aman"', desc: "Teks keluaran diapit tanda kutip ganda" }],
+            task: "Klik sel D5 lalu ketik =IF(B5<$B$2,\"Perlu Pesan\",\"Aman\").",
+            check: (lab) => /^=\s*IF\(/i.test(lab.getCellObj("D5").raw.trim()) && String(lab.evalCell("D5")).toLowerCase() === "perlu pesan"
+          },
+          {
+            short: "2. D6:D7", target: "D6:D7", range: { c1: 3, r1: 5, c2: 3, r2: 6 },
+            title: "Menyalin Rumus IF dengan Kunci $B$2",
+            concept: "Karena <code>$B$2</code> dikunci absolut, menarik <em>Fill Handle</em> dari <code>D5</code> ke <code>D7</code> langsung mengevaluasi stok Alkohol 70% (18 → Aman) dan Tabung EDTA (9 → Perlu Pesan).",
+            chips: [{ code: "Fill Handle", desc: "Tarik kotak hijau pojok sel D5 ke D6 dan D7" }],
+            task: "Salin rumus IF dari D5 hingga D7.",
+            check: (lab) => /^=\s*IF\(/i.test(lab.getCellObj("D6").raw.trim()) && String(lab.evalCell("D6")).toLowerCase() === "aman" && /^=\s*IF\(/i.test(lab.getCellObj("D7").raw.trim()) && String(lab.evalCell("D7")).toLowerCase() === "perlu pesan"
+          },
+          {
+            short: "3. E5:E7", target: "E5:E7", range: { c1: 4, r1: 4, c2: 4, r2: 4 },
+            title: "Menguji Isi Teks di Dalam IF",
+            concept: "Selain angka, <code>IF</code> juga dapat membandingkan teks menggunakan tanda <code>=</code>, misalnya mengecek apakah status pada kolom D berbunyi <code>\"Perlu Pesan\"</code>.",
+            chips: [{ code: '=IF(D5="Perlu Pesan","Order Segera","Stok Cukup")', desc: "Keluaran tindakan otomatis berdasarkan status D5" }],
+            task: "Isi E5 dengan =IF(D5=\"Perlu Pesan\",\"Order Segera\",\"Stok Cukup\") lalu salin hingga E7.",
+            check: (lab) => ["order segera", "stok cukup", "order segera"].every((e, i) => /^=\s*IF\(/i.test(lab.getCellObj("E" + (i + 5)).raw.trim()) && String(lab.evalCell("E" + (i + 5))).toLowerCase() === e)
+          }
+        ]
+      },
+      if_nested: {
+        cols: 5, rows: 8, targetCells: ["D5", "D6", "D7"],
+        sheet: {
+          name: "IF_Bertingkat", colWidths: [76, 150, 128, 134, 80], cfRules: [],
+          cells: {
+            A1: { raw: "KLASIFIKASI GLUKOSA DARAH PUASA (IF 3 KONDISI)", fmt: { bold: true, color: "#166534" } },
+            A2: { raw: "Batas Bawah", fmt: { bold: true, bg: "#f1f5f9" } }, B2: { raw: "70", fmt: { bold: true, bg: "#dbeafe", align: "center" } },
+            C2: { raw: "Batas Atas", fmt: { bold: true, bg: "#f1f5f9" } },  D2: { raw: "100", fmt: { bold: true, bg: "#fee2e2", align: "center" } },
+            A4: { raw: "Kode", fmt: { bold: true, bg: "#dcfce7", align: "center" } }, B4: { raw: "Nama Pasien", fmt: { bold: true, bg: "#dcfce7" } }, C4: { raw: "Glukosa (mg/dL)", fmt: { bold: true, bg: "#dcfce7", align: "center" } }, D4: { raw: "Kategori (IF)", fmt: { bold: true, bg: "#fef08a", align: "center" } },
+            A5: { raw: "SP-01", fmt: { align: "center" } }, B5: { raw: "Rina Wijaya", fmt: {} },    C5: { raw: "64", fmt: { align: "center" } },  D5: { raw: "", fmt: { align: "center" } },
+            A6: { raw: "SP-02", fmt: { align: "center" } }, B6: { raw: "Doni Kurniawan", fmt: {} }, C6: { raw: "92", fmt: { align: "center" } },  D6: { raw: "", fmt: { align: "center" } },
+            A7: { raw: "SP-03", fmt: { align: "center" } }, B7: { raw: "Siti Rahma", fmt: {} },     C7: { raw: "138", fmt: { align: "center" } }, D7: { raw: "", fmt: { align: "center" } }
+          }
+        },
+        cases: [
+          {
+            short: "1. D5", target: "D5", range: { c1: 3, r1: 4, c2: 3, r2: 4 },
+            title: "Menyusun IF Bertingkat (3 Kategori)",
+            concept: "Untuk tiga kemungkinan hasil (<em>Rendah</em>, <em>Normal</em>, <em>Tinggi</em>), tempatkan <code>IF</code> kedua di dalam argumen salah dari <code>IF</code> pertama.",
+            chips: [{ code: 'IF(C5<$B$2,"Rendah",...)', desc: "Uji pertama: apakah di bawah 70?" }, { code: 'IF(C5>$D$2,"Tinggi","Normal")', desc: "Uji kedua: jika di atas 100 Tinggi, sisanya Normal" }],
+            task: "Ketik =IF(C5<$B$2,\"Rendah\",IF(C5>$D$2,\"Tinggi\",\"Normal\")) di sel D5.",
+            check: (lab) => (lab.getCellObj("D5").raw.toUpperCase().match(/IF\(/g) || []).length >= 2 && String(lab.evalCell("D5")).toLowerCase() === "rendah"
+          },
+          {
+            short: "2. D6:D7", target: "D6:D7", range: { c1: 3, r1: 5, c2: 3, r2: 6 },
+            title: "Menyalin IF Bertingkat ke Seluruh Pasien",
+            concept: "Dengan <code>$B$2</code> dan <code>$D$2</code> terkunci absolut, tarik <em>Fill Handle</em> dari <code>D5</code> ke <code>D7</code> agar Doni berstatus <code>Normal</code> dan Siti berstatus <code>Tinggi</code>.",
+            chips: [{ code: "D6 (92) → Normal", desc: "Tidak < 70 dan tidak > 100" }, { code: "D7 (138) → Tinggi", desc: "Lebih besar dari $D$2 (100)" }],
+            task: "Tarik Fill Handle dari D5 hingga D7.",
+            check: (lab) => ["normal", "tinggi"].every((e, i) => (lab.getCellObj("D" + (i + 6)).raw.toUpperCase().match(/IF\(/g) || []).length >= 2 && String(lab.evalCell("D" + (i + 6))).toLowerCase() === e)
+          },
+          {
+            short: "3. Uji", target: "C6", range: { c1: 2, r1: 5, c2: 2, r2: 5 },
+            title: "Menguji Respons Dinamis Rumus IF",
+            concept: "Ketika kadar glukosa di sel sumber diubah, status interpretasi otomatis ikut berubah tanpa menulis ulang rumus.",
+            chips: [{ code: "Ubah C6 → 115", desc: "Status pada D6 akan langsung berganti menjadi Tinggi" }],
+            task: "Klik sel C6 lalu ganti angkanya menjadi lebih dari 100 (misal 115) hingga D6 berubah menjadi \"Tinggi\".",
+            check: (lab) => Number(lab.evalCell("C6")) > 100 && String(lab.evalCell("D6")).toLowerCase() === "tinggi"
+          }
+        ]
+      }
+    };
+
+    const s3Store = { if_single: clone(S3_DATA.if_single.sheet), if_nested: clone(S3_DATA.if_nested.sheet) };
+
+    function loadS3Mode(mode, idx = 0) {
+      if (labS3) s3Store[s3Mode] = clone(labS3.sheet);
+      s3Mode = mode;
+      document.querySelectorAll("#s3ModeTabs .s3-tab").forEach((b) => {
+        const on = b.dataset.s3mode === mode;
+        b.className = `s3-tab px-3 py-1.5 rounded-lg text-xs font-bold border transition ${on ? "bg-emerald-700 text-white border-emerald-700" : "bg-white text-slate-600 border-slate-300 hover:border-emerald-600"}`;
+      });
+      const ds = S3_DATA[mode];
+      labS3.cfg.cols = ds.cols;
+      labS3.cfg.rows = ds.rows;
+      labS3.resetData(clone(s3Store[mode]), ds.targetCells);
+      renderS3(idx, true);
+      updateS3Counters();
+    }
+
+    function renderS3(idx, focus) {
+      s3Idx = idx;
+      const cases = S3_DATA[s3Mode].cases;
+      if (focus && labS3) { const rg = cases[idx].range; labS3.selectRange(rg.c1, rg.r1, rg.c2, rg.r2); }
+      renderDeckGeneric({
+        cases, idx, lab: labS3,
+        badgeId: "s3CardBadge", targetId: "s3CardTarget", mstKickerId: "s3MstKicker", mstSumId: "s3MstSummary",
+        indId: "s3Indicators", dotsId: "s3Dots", bodyId: "s3CardBody", prevId: "btnS3Prev", nextId: "btnS3Next",
+        onPick: renderS3, kickerPrefix: "Kasus", conceptLabel: "Konsep Fungsi IF"
+      });
+    }
+
+    function makeMockLab(sh) {
+      return {
+        sheet: sh,
+        getCellObj(ref) { return sh.cells[ref] || { raw: "", fmt: {} }; },
+        evalCell(ref, vis = new Set()) {
+          const cell = sh.cells[ref];
+          if (!cell || cell.raw === "") return "";
+          const raw = String(cell.raw);
+          if (!raw.startsWith("=")) return !isNaN(Number(raw.trim())) ? Number(raw.trim()) : raw;
+          if (vis.has(ref)) return "#REF!";
+          const nv = new Set(vis); nv.add(ref);
+          return evaluateFormula(raw, (r, v) => this.evalCell(r, v), nv);
+        }
+      };
+    }
+
+    function updateS3Counters() {
+      s3Store[s3Mode] = clone(labS3.sheet);
+      document.getElementById("s3CntSingle").textContent = S3_DATA.if_single.cases.filter((c) => c.check(s3Mode === "if_single" ? labS3 : makeMockLab(s3Store.if_single))).length;
+      document.getElementById("s3CntNested").textContent = S3_DATA.if_nested.cases.filter((c) => c.check(s3Mode === "if_nested" ? labS3 : makeMockLab(s3Store.if_nested))).length;
+    }
+
+    /* =========================================================================
+       7. SLIDE 4 — KOMBINASI AND / OR & CONDITIONAL FORMATTING
+       ========================================================================= */
+    let s4Mode = "and_or", s4Idx = 0;
+
+    const S4_DATA = {
+      and_or: {
+        cols: 6, rows: 9, targetCells: ["E5", "E6", "E7", "E8", "F5", "F6", "F7", "F8"],
+        sheet: {
+          name: "AND_OR", colWidths: [66, 118, 80, 96, 124, 124], cfRules: [],
+          cells: {
+            A1: { raw: "EVALUASI RENTANG RUJUKAN & KELAYAKAN SAMPEL (AND / OR)", fmt: { bold: true, color: "#166534" } },
+            A2: { raw: "Batas Bawah", fmt: { bold: true, bg: "#f1f5f9" } }, B2: { raw: "70", fmt: { bold: true, bg: "#dbeafe", align: "center" } },
+            D2: { raw: "Batas Atas", fmt: { bold: true, bg: "#f1f5f9" } },  E2: { raw: "100", fmt: { bold: true, bg: "#fee2e2", align: "center" } },
+            A4: { raw: "Kode", fmt: { bold: true, bg: "#dcfce7", align: "center" } }, B4: { raw: "Pasien", fmt: { bold: true, bg: "#dcfce7" } }, C4: { raw: "Glukosa", fmt: { bold: true, bg: "#dcfce7", align: "center" } }, D4: { raw: "Puasa", fmt: { bold: true, bg: "#dcfce7", align: "center" } }, E4: { raw: "Rentang (AND)", fmt: { bold: true, bg: "#fef08a", align: "center" } }, F4: { raw: "Cek Ulang (OR)", fmt: { bold: true, bg: "#fef08a", align: "center" } },
+            A5: { raw: "GD-1", fmt: { align: "center" } }, B5: { raw: "Ahmad", fmt: {} },  C5: { raw: "85", fmt: { align: "center" } },  D5: { raw: "Ya", fmt: { align: "center" } },    E5: { raw: "", fmt: { align: "center" } }, F5: { raw: "", fmt: { align: "center" } },
+            A6: { raw: "GD-2", fmt: { align: "center" } }, B6: { raw: "Bella", fmt: {} },  C6: { raw: "62", fmt: { align: "center" } },  D6: { raw: "Ya", fmt: { align: "center" } },    E6: { raw: "", fmt: { align: "center" } }, F6: { raw: "", fmt: { align: "center" } },
+            A7: { raw: "GD-3", fmt: { align: "center" } }, B7: { raw: "Candra", fmt: {} }, C7: { raw: "90", fmt: { align: "center" } },  D7: { raw: "Tidak", fmt: { align: "center" } }, E7: { raw: "", fmt: { align: "center" } }, F7: { raw: "", fmt: { align: "center" } },
+            A8: { raw: "GD-4", fmt: { align: "center" } }, B8: { raw: "Dina", fmt: {} },   C8: { raw: "145", fmt: { align: "center" } }, D8: { raw: "Ya", fmt: { align: "center" } },    E8: { raw: "", fmt: { align: "center" } }, F8: { raw: "", fmt: { align: "center" } }
+          }
+        },
+        cases: [
+          {
+            short: "1. AND (E5)", target: "E5", range: { c1: 4, r1: 4, c2: 4, r2: 4 },
+            title: "Fungsi AND di Dalam IF (Rentang Nilai Rujukan)",
+            concept: "Fungsi <code>AND</code> bernilai TRUE hanya apabila <strong>seluruh syarat</strong> terpenuhi bersamaan (Glukosa &ge; 70 <strong>dan</strong> &le; 100).",
+            chips: [{ code: "AND(C5>=$B$2,C5<=$E$2)", desc: "Menguji batas bawah dan atas sekaligus" }, { code: '=IF(AND(...),"Normal","Abnormal")', desc: "Keluaran label status rentang" }],
+            task: "Klik E5 lalu ketik =IF(AND(C5>=$B$2,C5<=$E$2),\"Normal\",\"Abnormal\").",
+            check: (lab) => { const r = lab.getCellObj("E5").raw.toUpperCase(); return r.includes("IF(") && r.includes("AND(") && String(lab.evalCell("E5")).toLowerCase() === "normal"; }
+          },
+          {
+            short: "2. E6:E8", target: "E6:E8", range: { c1: 4, r1: 5, c2: 4, r2: 7 },
+            title: "Menyalin IF + AND ke Seluruh Sampel",
+            concept: "Tarik <em>Fill Handle</em> dari <code>E5</code> ke <code>E8</code>. Pasien Bella (62) dan Dina (145) di luar rentang sehingga otomatis berstatus <code>Abnormal</code>.",
+            chips: [{ code: "Fill Handle E5 → E8", desc: "Kunci $B$2 & $E$2 menjaga batas rujukan tetap" }],
+            task: "Salin rumus IF + AND pada E5 hingga E8.",
+            check: (lab) => ["abnormal", "normal", "abnormal"].every((e, i) => { const r = lab.getCellObj("E" + (i + 6)).raw.toUpperCase(); return r.includes("IF(") && r.includes("AND(") && String(lab.evalCell("E" + (i + 6))).toLowerCase() === e; })
+          },
+          {
+            short: "3. OR (F5:F8)", target: "F5:F8", range: { c1: 5, r1: 4, c2: 5, r2: 4 },
+            title: "Fungsi OR di Dalam IF (Deteksi Cek Ulang)",
+            concept: "Fungsi <code>OR</code> bernilai TRUE bila <strong>minimal satu syarat</strong> terpenuhi: sampel perlu dicek ulang jika pasien tidak berpuasa (<code>D5=\"Tidak\"</code>) <strong>atau</strong> hasil rentang <code>Abnormal</code>.",
+            chips: [{ code: '=IF(OR(D5="Tidak",E5="Abnormal"),"Ya","Tidak")', desc: "Salah satu kondisi cukup memicu hasil \"Ya\"" }],
+            task: "Isi F5 dengan =IF(OR(D5=\"Tidak\",E5=\"Abnormal\"),\"Ya\",\"Tidak\") lalu salin hingga F8.",
+            check: (lab) => ["tidak", "ya", "ya", "ya"].every((e, i) => { const r = lab.getCellObj("F" + (i + 5)).raw.toUpperCase(); return r.includes("IF(") && r.includes("OR(") && String(lab.evalCell("F" + (i + 5))).toLowerCase() === e; })
+          }
+        ]
+      },
+      cf: {
+        cols: 4, rows: 10, targetCells: [],
+        sheet: {
+          name: "Conditional_Fmt", colWidths: [72, 146, 114, 126], cfRules: [],
+          cells: {
+            A1: { raw: "PEWARNAAN OTOMATIS HASIL PEMERIKSAAN (CF)", fmt: { bold: true, color: "#166534" } },
+            A4: { raw: "Kode", fmt: { bold: true, bg: "#dcfce7", align: "center" } }, B4: { raw: "Nama Pasien", fmt: { bold: true, bg: "#dcfce7" } }, C4: { raw: "Glukosa", fmt: { bold: true, bg: "#dcfce7", align: "center" } }, D4: { raw: "Status Hasil", fmt: { bold: true, bg: "#dcfce7", align: "center" } },
+            A5: { raw: "GD-01", fmt: { align: "center" } }, B5: { raw: "Andi Pratama", fmt: {} },   C5: { raw: "62", fmt: { align: "center" } },  D5: { raw: '=IF(C5<70,"Rendah",IF(C5>100,"Tinggi","Normal"))', fmt: { align: "center" } },
+            A6: { raw: "GD-02", fmt: { align: "center" } }, B6: { raw: "Budi Santoso", fmt: {} },   C6: { raw: "88", fmt: { align: "center" } },  D6: { raw: '=IF(C6<70,"Rendah",IF(C6>100,"Tinggi","Normal"))', fmt: { align: "center" } },
+            A7: { raw: "GD-03", fmt: { align: "center" } }, B7: { raw: "Citra Lestari", fmt: {} },  C7: { raw: "142", fmt: { align: "center" } }, D7: { raw: '=IF(C7<70,"Rendah",IF(C7>100,"Tinggi","Normal"))', fmt: { align: "center" } },
+            A8: { raw: "GD-04", fmt: { align: "center" } }, B8: { raw: "Dewi Anggraini", fmt: {} }, C8: { raw: "95", fmt: { align: "center" } },  D8: { raw: '=IF(C8<70,"Rendah",IF(C8>100,"Tinggi","Normal"))', fmt: { align: "center" } },
+            A9: { raw: "GD-05", fmt: { align: "center" } }, B9: { raw: "Eko Saputra", fmt: {} },    C9: { raw: "68", fmt: { align: "center" } },  D9: { raw: '=IF(C9<70,"Rendah",IF(C9>100,"Tinggi","Normal"))', fmt: { align: "center" } },
+            A10: { raw: "GD-06", fmt: { align: "center" } }, B10: { raw: "Fitri Handayani", fmt: {} }, C10: { raw: "118", fmt: { align: "center" } }, D10: { raw: '=IF(C10<70,"Rendah",IF(C10>100,"Tinggi","Normal"))', fmt: { align: "center" } }
+          }
+        },
+        cases: [
+          {
+            short: "1. >100", target: "C5:C10", range: { c1: 2, r1: 4, c2: 2, r2: 9 },
+            title: "Sorot Otomatis Kadar Tinggi (> 100)",
+            concept: "<em>Conditional Formatting</em> memberi warna secara dinamis mengikuti nilai sel. Jika angka di <code>C5:C10</code> diubah, warna langsung menyesuaikan otomatis.",
+            chips: [{ code: "Blok C5:C10", desc: "Pilih rentang nilai Glukosa" }, { code: "Greater Than 100", desc: "Klik Atur Conditional Formatting → warna Merah (Bad)" }],
+            task: "Dengan C5:C10 terblok, klik tombol Atur Conditional Formatting di kanan atas, pilih Greater Than 100 dengan warna Merah.",
+            check: (lab) => lab.sheet.cfRules.some((r) => r.type === "gt" && Number(r.val1) === 100 && r.style === "bad" && expandRefs(2, 4, 2, 9).every((ref) => expandRangeStr(r.range).includes(ref)))
+          },
+          {
+            short: "2. <70", target: "C5:C10", range: { c1: 2, r1: 4, c2: 2, r2: 9 },
+            title: "Sorot Otomatis Kadar Rendah (< 70)",
+            concept: "Tambahkan aturan kedua pada rentang yang sama (<code>C5:C10</code>) untuk menyorot nilai di bawah batas normal (&lt; 70) dengan warna kuning.",
+            chips: [{ code: "Less Than 70", desc: "Pilih gaya Kuning (Neutral) lalu klik Terapkan Aturan" }],
+            task: "Pada C5:C10, tambahkan aturan Less Than 70 dengan warna Kuning (Neutral).",
+            check: (lab) => lab.sheet.cfRules.some((r) => r.type === "lt" && Number(r.val1) === 70 && r.style === "neutral" && expandRefs(2, 4, 2, 9).every((ref) => expandRangeStr(r.range).includes(ref)))
+          },
+          {
+            short: "3. Teks", target: "D5:D10", range: { c1: 3, r1: 4, c2: 3, r2: 9 },
+            title: "Sorot Teks Hasil Rumus IF (Text Contains)",
+            concept: "<em>Conditional Formatting</em> juga dapat dipasangkan dengan hasil teks fungsi <code>IF</code> untuk menandai label <code>Normal</code> dengan warna hijau.",
+            chips: [{ code: "Blok D5:D10", desc: "Pilih kolom Status Hasil" }, { code: 'Contains "Normal"', desc: "Pilih gaya Hijau (Good)" }],
+            task: "Blok D5:D10, buka Conditional Formatting, pilih Text That Contains dengan teks Normal dan warna Hijau.",
+            check: (lab) => lab.sheet.cfRules.some((r) => (r.type === "contains" || r.type === "eq") && String(r.val1).trim().toLowerCase() === "normal" && r.style === "good" && expandRefs(3, 4, 3, 9).every((ref) => expandRangeStr(r.range).includes(ref)))
+          }
+        ]
+      }
+    };
+
+    const s4Store = { and_or: clone(S4_DATA.and_or.sheet), cf: clone(S4_DATA.cf.sheet) };
+
+    function loadS4Mode(mode, idx = 0) {
+      if (labS4) s4Store[s4Mode] = clone(labS4.sheet);
+      s4Mode = mode;
+      document.querySelectorAll("#s4ModeTabs .s4-tab").forEach((b) => {
+        const on = b.dataset.s4mode === mode;
+        b.className = `s4-tab px-3 py-1.5 rounded-lg text-xs font-bold border transition ${on ? "bg-emerald-700 text-white border-emerald-700" : "bg-white text-slate-600 border-slate-300 hover:border-emerald-600"}`;
+      });
+      const ds = S4_DATA[mode];
+      labS4.cfg.cols = ds.cols;
+      labS4.cfg.rows = ds.rows;
+      labS4.resetData(clone(s4Store[mode]), ds.targetCells);
+      renderS4(idx, true);
+      updateS4Counters();
+    }
+
+    function renderS4(idx, focus) {
+      s4Idx = idx;
+      const cases = S4_DATA[s4Mode].cases;
+      if (focus && labS4) { const rg = cases[idx].range; labS4.selectRange(rg.c1, rg.r1, rg.c2, rg.r2); }
+      renderDeckGeneric({
+        cases, idx, lab: labS4,
+        badgeId: "s4CardBadge", targetId: "s4CardTarget", mstKickerId: "s4MstKicker", mstSumId: "s4MstSummary",
+        indId: "s4Indicators", dotsId: "s4Dots", bodyId: "s4CardBody", prevId: "btnS4Prev", nextId: "btnS4Next",
+        onPick: renderS4, kickerPrefix: "Kasus", conceptLabel: s4Mode === "cf" ? "Conditional Formatting" : "Konsep AND / OR"
+      });
+    }
+
+    function updateS4Counters() {
+      s4Store[s4Mode] = clone(labS4.sheet);
+      document.getElementById("s4CntAndOr").textContent = S4_DATA.and_or.cases.filter((c) => c.check(s4Mode === "and_or" ? labS4 : makeMockLab(s4Store.and_or))).length;
+      document.getElementById("s4CntCf").textContent = S4_DATA.cf.cases.filter((c) => c.check(s4Mode === "cf" ? labS4 : makeMockLab(s4Store.cf))).length;
+    }
+
+    /* =========================================================================
+       8. SLIDE 5 & SLIDE 6 — LATIHAN 2 (FOKUS 8 KRITERIA FORMULA + CF)
+       ========================================================================= */
+    const LATIHAN2_RAW_ROWS = [
+      ["REKAP PEMERIKSAAN GLUKOSA DARAH PUASA & BIAYA LABORATORIUM", "", "", "", "", "", "", ""],
+      ["Tarif PPN", 0.11, "Batas Bawah", 70, "Batas Atas", 100, "", ""],
+      ["", "", "", "", "", "", "", ""],
+      ["Kode", "Nama Pasien", "Glukosa (mg/dL)", "Puasa >= 8 Jam", "Biaya Dasar", "Biaya + PPN", "Status Glukosa", "Validasi Sampel"],
+      ["GD-01", "Andi Pratama", 62, "Ya", 45000, "", "", ""],
+      ["GD-02", "Budi Santoso", 88, "Ya", 45000, "", "", ""],
+      ["GD-03", "Citra Lestari", 142, "Ya", 65000, "", "", ""],
+      ["GD-04", "Dewi Anggraini", 95, "Tidak", 45000, "", "", ""],
+      ["GD-05", "Eko Saputra", 68, "Ya", 45000, "", "", ""],
+      ["GD-06", "Fitri Handayani", 118, "Ya", 65000, "", "", ""],
+      ["", "", "", "", "", "", "", ""],
+      ["", "Rata-rata Glukosa / Total Biaya", "", "", "", "", "", ""]
+    ];
+
+    function getS6Sheet() {
+      const cells = {};
+      LATIHAN2_RAW_ROWS.forEach((row, r) => {
+        row.forEach((val, c) => {
+          if (val !== "") cells[toRef(c, r)] = { raw: String(val), fmt: {} };
+        });
+      });
+      // Tabel sudah terformat rapi agar mahasiswa fokus penuh pada formula & Conditional Formatting
+      cells.A1.fmt = { bold: true, color: "#166534" };
+      ["A2", "C2", "E2", "B12"].forEach((r) => { cells[r].fmt = { bold: true, bg: "#f1f5f9" }; });
+      cells.B2.fmt = { bold: true, bg: "#fef3c7", numFmt: "percent", decimals: 0, align: "center" };
+      cells.D2.fmt = { bold: true, bg: "#dbeafe", align: "center" };
+      cells.F2.fmt = { bold: true, bg: "#fee2e2", align: "center" };
+      expandRefs(0, 3, 7, 3).forEach((r) => { cells[r].fmt = { bold: true, bg: "#dcfce7", align: "center" }; });
+      ["F4", "G4", "H4"].forEach((r) => { cells[r].fmt.bg = "#fef08a"; });
+      [5, 6, 7, 8, 9, 10].forEach((row) => {
+        cells["A" + row].fmt = { align: "center" };
+        cells["C" + row].fmt = { align: "center" };
+        cells["D" + row].fmt = { align: "center" };
+        cells["E" + row].fmt = { numFmt: "currency", decimals: 0 };
+        cells["F" + row] = { raw: "", fmt: { numFmt: "currency", decimals: 0 } };
+        cells["G" + row] = { raw: "", fmt: { align: "center" } };
+        cells["H" + row] = { raw: "", fmt: { align: "center" } };
+      });
+      cells.C12 = { raw: "", fmt: { bold: true, align: "center", numFmt: "number", decimals: 1 } };
+      cells.F12 = { raw: "", fmt: { bold: true, numFmt: "currency", decimals: 0 } };
+
+      return {
+        name: "Latihan_2",
+        colWidths: [64, 142, 104, 100, 98, 104, 114, 124],
+        cfRules: [],
+        cells
+      };
+    }
+
+    let s6Idx = 0;
+
+    function diagCell(lab, ref, exp, ruleFn, ruleMsg, isText = false) {
+      const raw = (lab.getCellObj(ref).raw || "").trim();
+      const val = lab.evalCell(ref);
+      if (!raw) return { ref, ok: false, detail: "Belum terisi." };
+      if (!raw.startsWith("=")) return { ref, ok: false, detail: `Input manual (${raw}); gunakan rumus diawali "=".` };
+      if (isErr(val)) return { ref, ok: false, detail: `Rumus (${raw}) menghasilkan error ${val}.` };
+      if (isText) {
+        if (String(val).trim().toLowerCase() !== String(exp).trim().toLowerCase()) {
+          return { ref, ok: false, detail: `Hasil saat ini "${val}", diharapkan "${exp}".` };
+        }
+      } else if (!approx(val, exp)) {
+        return { ref, ok: false, detail: `Hasil saat ini ${val}, belum sesuai perhitungan.` };
+      }
+      if (ruleFn && !ruleFn(raw)) return { ref, ok: false, detail: ruleMsg };
+      const disp = typeof val === "number" ? val.toLocaleString("id-ID", { maximumFractionDigits: 2 }) : String(val);
+      return { ref, ok: true, detail: `Sesuai (${raw} → ${disp}).` };
+    }
+
+    const S6_CRITERIA = [
+      {
+        short: "1", title: "Kunci Absolut PPN ($B$2) di F5:F10", target: "F5:F10", range: { c1: 5, r1: 4, c2: 5, r2: 9 },
+        desc: "Rumus pada F5:F10 mengunci referensi tarif PPN pada B2 menggunakan tanda $ ($B$2 atau B$2).",
+        eval(lab) {
+          const items = [5, 6, 7, 8, 9, 10].map((r) => {
+            const ref = "F" + r, raw = lab.getCellObj(ref).raw.trim().toUpperCase();
+            const ok = raw.startsWith("=") && /\$?B\$2/.test(raw);
+            return { ref, ok, detail: ok ? `Mengunci acuan PPN (${raw}).` : (raw ? `Belum mengunci B2 dengan $ (${raw}).` : "Belum terisi.") };
+          });
+          return { passed: items.every((x) => x.ok), items };
+        }
+      },
+      {
+        short: "2", title: "Perhitungan Biaya + PPN (F5:F10)", target: "F5:F10", range: { c1: 5, r1: 4, c2: 5, r2: 9 },
+        desc: "Hitung Biaya Dasar ditambah PPN 11% untuk seluruh pasien (GD-01 hingga GD-06).",
+        eval(lab) {
+          const exp = [49950, 49950, 72150, 49950, 49950, 72150];
+          const items = exp.map((v, i) => diagCell(lab, "F" + (i + 5), v));
+          return { passed: items.every((x) => x.ok), items };
+        }
+      },
+      {
+        short: "3", title: "Kunci Batas Rujukan ($D$2 & $F$2)", target: "G5:G10", range: { c1: 6, r1: 4, c2: 6, r2: 9 },
+        desc: "Rumus IF pada G5:G10 mengunci sel batas bawah ($D$2) dan batas atas ($F$2) menggunakan tanda $.",
+        eval(lab) {
+          const items = [5, 6, 7, 8, 9, 10].map((r) => {
+            const ref = "G" + r, raw = lab.getCellObj(ref).raw.trim().toUpperCase();
+            const ok = raw.startsWith("=") && /\$?D\$2/.test(raw) && /\$?F\$2/.test(raw);
+            return { ref, ok, detail: ok ? "Mengunci $D$2 dan $F$2." : (raw ? "Kunci kedua batas ($D$2 dan $F$2) dengan $." : "Belum terisi.") };
+          });
+          return { passed: items.every((x) => x.ok), items };
+        }
+      },
+      {
+        short: "4", title: "IF Bertingkat — Status Glukosa (G5:G10)", target: "G5:G10", range: { c1: 6, r1: 4, c2: 6, r2: 9 },
+        desc: "Klasifikasikan kadar glukosa menjadi \"Rendah\" (< 70), \"Tinggi\" (> 100), atau \"Normal\" (70–100) memakai IF bertingkat.",
+        eval(lab) {
+          const exp = ["Rendah", "Normal", "Tinggi", "Normal", "Rendah", "Tinggi"];
+          const items = exp.map((v, i) => diagCell(lab, "G" + (i + 5), v, (raw) => (raw.toUpperCase().match(/IF\(/g) || []).length >= 2, "Gunakan IF bertingkat (dua fungsi IF).", true));
+          return { passed: items.every((x) => x.ok), items };
+        }
+      },
+      {
+        short: "5", title: "Kombinasi IF + AND — Validasi (H5:H10)", target: "H5:H10", range: { c1: 7, r1: 4, c2: 7, r2: 9 },
+        desc: "Hasilkan \"Normal Valid\" jika Puasa=\"Ya\" DAN glukosa di rentang normal ($D$2 s.d. $F$2), selain itu \"Tindak Lanjut\".",
+        eval(lab) {
+          const exp = ["Tindak Lanjut", "Normal Valid", "Tindak Lanjut", "Tindak Lanjut", "Tindak Lanjut", "Tindak Lanjut"];
+          const items = exp.map((v, i) => diagCell(lab, "H" + (i + 5), v, (raw) => raw.toUpperCase().includes("IF(") && raw.toUpperCase().includes("AND("), "Gunakan kombinasi IF dan AND.", true));
+          return { passed: items.every((x) => x.ok), items };
+        }
+      },
+      {
+        short: "6", title: "Ringkasan Statistik (C12 & F12)", target: "C12 & F12", range: { c1: 2, r1: 11, c2: 5, r2: 11 },
+        desc: "Hitung rata-rata glukosa di C12 menggunakan AVERAGE(C5:C10) dan total Biaya + PPN di F12 menggunakan SUM(F5:F10).",
+        eval(lab) {
+          const items = [
+            diagCell(lab, "C12", 95.5, (r) => /^=\s*AVERAGE\(/i.test(r), "Gunakan fungsi =AVERAGE(...)."),
+            diagCell(lab, "F12", 344100, (r) => /^=\s*SUM\(/i.test(r), "Gunakan fungsi =SUM(...).")
+          ];
+          return { passed: items.every((x) => x.ok), items };
+        }
+      },
+      {
+        short: "7", title: "Conditional Formatting Glukosa (> 100)", target: "C5:C10", range: { c1: 2, r1: 4, c2: 2, r2: 9 },
+        desc: "Tambahkan aturan Conditional Formatting pada C5:C10: Greater Than 100 dengan warna Merah (Bad).",
+        eval(lab) {
+          const ok = lab.sheet.cfRules.some((r) => r.type === "gt" && Number(r.val1) === 100 && r.style === "bad" && expandRefs(2, 4, 2, 9).every((ref) => expandRangeStr(r.range).includes(ref)));
+          return { passed: ok, items: [{ ref: "CF C5:C10", ok, detail: ok ? "Aturan Greater Than 100 (Merah) aktif." : "Belum ada aturan Greater Than 100 (Merah) pada C5:C10." }] };
+        }
+      },
+      {
+        short: "8", title: "Conditional Formatting Status (Normal & Tinggi)", target: "G5:G10", range: { c1: 6, r1: 4, c2: 6, r2: 9 },
+        desc: "Tambahkan 2 aturan pada G5:G10: teks \"Normal\" berwarna Hijau (Good) dan teks \"Tinggi\" berwarna Merah (Bad).",
+        eval(lab) {
+          const gRefs = expandRefs(6, 4, 6, 9);
+          const hasG = lab.sheet.cfRules.some((r) => (r.type === "contains" || r.type === "eq") && String(r.val1).trim().toLowerCase() === "normal" && r.style === "good" && gRefs.every((ref) => expandRangeStr(r.range).includes(ref)));
+          const hasR = lab.sheet.cfRules.some((r) => (r.type === "contains" || r.type === "eq") && String(r.val1).trim().toLowerCase() === "tinggi" && r.style === "bad" && gRefs.every((ref) => expandRangeStr(r.range).includes(ref)));
+          const items = [
+            { ref: 'Teks "Normal"', ok: hasG, detail: hasG ? "Aturan warna Hijau aktif." : 'Belum ada aturan teks "Normal" (Hijau) pada G5:G10.' },
+            { ref: 'Teks "Tinggi"', ok: hasR, detail: hasR ? "Aturan warna Merah aktif." : 'Belum ada aturan teks "Tinggi" (Merah) pada G5:G10.' }
+          ];
+          return { passed: items.every((x) => x.ok), items };
+        }
+      }
+    ];
+
+    function renderS6Eval(idx, focus) {
+      if (!labS6) return;
+      s6Idx = idx;
+      const results = S6_CRITERIA.map((c) => c.eval(labS6));
+      const doneCnt = results.filter((r) => r.passed).length;
+      const crit = S6_CRITERIA[idx];
+      const cur = results[idx];
+
+      document.getElementById("s6ScoreBadge").textContent = `Skor: ${doneCnt} / ${S6_CRITERIA.length} Kriteria`;
+      document.getElementById("s6CritCounter").textContent = `Kriteria ${idx + 1} / ${S6_CRITERIA.length}`;
+      document.getElementById("s6ScoreBar").style.width = `${(doneCnt / S6_CRITERIA.length) * 100}%`;
+      document.getElementById("s6MstKicker").textContent = `Evaluasi Otomatis: ${doneCnt} / ${S6_CRITERIA.length} Kriteria`;
+      document.getElementById("s6MstSummary").textContent = `Kriteria ${idx + 1}: ${crit.title}`;
+
+      const ind = document.getElementById("s6Indicators");
+      ind.innerHTML = S6_CRITERIA.map((c, i) => {
+        const ok = results[i].passed;
+        return `<button class="ind-step ${i === idx ? "active" : ""} ${ok ? "done" : ""}" data-i="${i}" title="${esc(c.title)}">${ok ? "✓" : c.short}</button>`;
+      }).join("");
+      ind.querySelectorAll(".ind-step").forEach((b) => b.addEventListener("click", () => renderS6Eval(Number(b.dataset.i), true)));
+
+      const dots = document.getElementById("s6Dots");
+      dots.innerHTML = S6_CRITERIA.map((c, i) => {
+        const ok = results[i].passed;
+        return `<button class="deck-dot ${i === idx ? "active" : ""} ${ok ? "done" : ""}" data-i="${i}"></button>`;
+      }).join("");
+      dots.querySelectorAll(".deck-dot").forEach((b) => b.addEventListener("click", () => renderS6Eval(Number(b.dataset.i), true)));
+
+      if (focus && crit.range) labS6.selectRange(crit.range.c1, crit.range.r1, crit.range.c2, crit.range.r2);
+
+      document.getElementById("s6CardBody").innerHTML = `
+        <div>
+          <div class="text-[10.5px] font-bold uppercase tracking-wider text-emerald-700 mb-1">Target &bull; ${esc(crit.target)}</div>
+          <h3 class="text-sm sm:text-[15px] font-bold text-slate-900 mb-1.5">${esc(crit.title)}</h3>
+          <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed">${esc(crit.desc)}</p>
+        </div>
+        <div class="pt-2.5 border-t border-slate-200">
+          <div class="text-[10.5px] font-bold uppercase tracking-wider text-emerald-700 mb-1.5">Deteksi Real-Time per Sel</div>
+          <div class="space-y-1.5">
+            ${cur.items.map((it) => `
+              <div class="p-2 rounded-lg border text-xs flex items-baseline gap-2 ${it.ok ? "bg-emerald-50 border-emerald-200" : "bg-slate-50 border-slate-200"}">
+                <code class="font-mono font-bold px-1.5 py-0.5 rounded shrink-0 ${it.ok ? "bg-emerald-200/70 text-emerald-900" : "bg-amber-100 text-amber-900"}">${it.ok ? "✓" : "○"} ${esc(it.ref)}</code>
+                <span class="text-slate-700">${esc(it.detail)}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+        <div class="mt-auto p-2.5 rounded-xl border text-xs font-semibold ${cur.passed ? "bg-emerald-50 border-emerald-300 text-emerald-800" : "bg-amber-50 border-amber-200 text-amber-800"}">
+          ${cur.passed ? `✓ Kriteria ${idx + 1} telah terpenuhi seluruhnya.` : `Belum lengkap: selesaikan item bertanda ○ pada tabel di sisi kiri.`}
+        </div>
+      `;
+      document.getElementById("btnS6Prev").disabled = idx === 0;
+      document.getElementById("btnS6Next").disabled = idx === S6_CRITERIA.length - 1;
+    }
+
+    /* =========================================================================
+       9. GENERATOR BERKAS MICROSOFT EXCEL (.XLSX) — SOAL AWAL & HASIL KERJA
+       ========================================================================= */
+    function crc32(buf) {
+      let crc = 0xffffffff;
+      for (let i = 0; i < buf.length; i++) {
+        crc ^= buf[i];
+        for (let b = 0; b < 8; b++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    function buildZipBlob(files) {
+      const te = new TextEncoder();
+      const chunks = [], dir = [];
+      let pos = 0;
+      files.forEach((f) => {
+        const nb = te.encode(f.path), db = te.encode(f.body), c32 = crc32(db);
+        const lh = new Uint8Array(30 + nb.length), lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+        lv.setUint32(14, c32, true); lv.setUint32(18, db.length, true); lv.setUint32(22, db.length, true); lv.setUint16(26, nb.length, true);
+        lh.set(nb, 30); chunks.push(lh, db);
+
+        const ch = new Uint8Array(46 + nb.length), cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true);
+        cv.setUint32(16, c32, true); cv.setUint32(20, db.length, true); cv.setUint32(24, db.length, true); cv.setUint16(28, nb.length, true); cv.setUint32(42, pos, true);
+        ch.set(nb, 46); dir.push(ch);
+        pos += lh.length + db.length;
+      });
+      const dirBytes = dir.reduce((a, b) => a + b.length, 0);
+      const tail = new Uint8Array(22), tv = new DataView(tail.buffer);
+      tv.setUint32(0, 0x06054b50, true); tv.setUint16(8, files.length, true); tv.setUint16(10, files.length, true); tv.setUint32(12, dirBytes, true); tv.setUint32(16, pos, true);
+      return new Blob([...chunks, ...dir, tail], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    }
+
+    function hexToArgb(hex) {
+      if (!hex || typeof hex !== "string") return null;
+      let h = hex.trim().replace(/^#/, "");
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      return /^[0-9a-fA-F]{6}$/.test(h) ? "FF" + h.toUpperCase() : null;
+    }
+
+    function normalizeFormulaXml(body) {
+      let out = "", inQ = false;
+      for (let i = 0; i < body.length; i++) {
+        const ch = body[i];
+        if (ch === '"') inQ = !inQ;
+        out += (!inQ && ch === ";") ? "," : ch;
+      }
+      return out;
+    }
+
+    function buildOoxml(sheetName, colsXml, rowsXml, stylesXml) {
+      const m = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+      const r = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+      const p = "http://schemas.openxmlformats.org/package/2006/relationships";
+      const ct = "http://schemas.openxmlformats.org/package/2006/content-types";
+      return buildZipBlob([
+        { path: "[Content_Types].xml", body: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="${ct}"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>` },
+        { path: "_rels/.rels", body: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${p}"><Relationship Id="rId1" Type="${r}/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+        { path: "xl/workbook.xml", body: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${m}" xmlns:r="${r}"><sheets><sheet name="${esc(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>` },
+        { path: "xl/_rels/workbook.xml.rels", body: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${p}"><Relationship Id="rId1" Type="${r}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${r}/styles" Target="styles.xml"/></Relationships>` },
+        { path: "xl/styles.xml", body: stylesXml },
+        { path: "xl/worksheets/sheet1.xml", body: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${m}"><cols>${colsXml}</cols><sheetData>${rowsXml}</sheetData></worksheet>` }
+      ]);
+    }
+
+    function saveBlob(blob, filename) {
+      try {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      } catch (e) {
+        showToast("Gagal mengunduh berkas.");
+      }
+    }
+
+    function downloadSoalLatihan2() {
+      const rows = LATIHAN2_RAW_ROWS.map((row, r) => {
+        const cXml = row.map((v, c) => {
+          if (v === "" || v === null || v === undefined) return "";
+          const ref = toRef(c, r);
+          return typeof v === "number" ? `<c r="${ref}"><v>${v}</v></c>` : `<c r="${ref}" t="inlineStr"><is><t>${esc(v)}</t></is></c>`;
+        }).join("");
+        return cXml ? `<row r="${r + 1}">${cXml}</row>` : "";
+      }).join("");
+      const colsXml = `<col min="1" max="1" width="12" customWidth="1"/><col min="2" max="2" width="22" customWidth="1"/><col min="3" max="8" width="18" customWidth="1"/>`;
+      const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs></styleSheet>`;
+      saveBlob(buildOoxml("Latihan_2", colsXml, rows, stylesXml), "Soal_Latihan_2_Excel_D3_TLM.xlsx");
+      showToast("Berkas Soal_Latihan_2_Excel_D3_TLM.xlsx berhasil diunduh.");
+    }
+
+    function exportLabToXlsx(lab, filename) {
+      if (!lab) return;
+      if (lab.editing) lab.commitEdit();
+      const sh = lab.sheet;
+
+      const customFmts = [], fmtMap = new Map();
+      const getNumId = (f) => {
+        if (!f || !f.numFmt || f.numFmt === "general") return 0;
+        const d = typeof f.decimals === "number" ? f.decimals : (f.numFmt === "number" ? 2 : 0);
+        let code = "";
+        if (f.numFmt === "currency") code = `&quot;Rp&quot; #,##0${d > 0 ? "." + "0".repeat(d) : ""}`;
+        else if (f.numFmt === "number") code = d > 0 ? `#,##0.${"0".repeat(d)}` : "#,##0";
+        else if (f.numFmt === "percent") { if (d === 0) return 9; if (d === 2) return 10; code = `0.${"0".repeat(d)}%`; }
+        else return 0;
+        if (!fmtMap.has(code)) { const id = 164 + customFmts.length; fmtMap.set(code, id); customFmts.push({ id, code }); }
+        return fmtMap.get(code);
+      };
+
+      const fonts = [`<font><sz val="11"/><name val="Calibri"/></font>`], fontMap = new Map([[fonts[0], 0]]);
+      const getFontId = (f) => {
+        const argb = hexToArgb(f.color);
+        const xml = `<font>${f.bold ? "<b/>" : ""}<sz val="11"/>${argb ? `<color rgb="${argb}"/>` : ""}<name val="Calibri"/></font>`;
+        if (!fontMap.has(xml)) { fontMap.set(xml, fonts.length); fonts.push(xml); }
+        return fontMap.get(xml);
+      };
+
+      const fills = [`<fill><patternFill patternType="none"/></fill>`, `<fill><patternFill patternType="gray125"/></fill>`], fillMap = new Map();
+      const getFillId = (f) => {
+        const argb = hexToArgb(f.bg);
+        if (!argb) return 0;
+        if (!fillMap.has(argb)) { fillMap.set(argb, fills.length); fills.push(`<fill><patternFill patternType="solid"><fgColor rgb="${argb}"/><bgColor indexed="64"/></patternFill></fill>`); }
+        return fillMap.get(argb);
+      };
+
+      const borders = [
+        `<border><left/><right/><top/><bottom/><diagonal/></border>`,
+        `<border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom><diagonal/></border>`
+      ];
+
+      const xfs = [`<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>`], xfMap = new Map([[xfs[0], 0]]);
+      const getStyleId = (f, hasBorder) => {
+        const nf = getNumId(f), fn = getFontId(f), fl = getFillId(f), bd = hasBorder ? 1 : 0;
+        const attrs = [`numFmtId="${nf}"`, `fontId="${fn}"`, `fillId="${fl}"`, `borderId="${bd}"`, `xfId="0"`];
+        if (nf) attrs.push(`applyNumberFormat="1"`);
+        if (fn) attrs.push(`applyFont="1"`);
+        if (fl) attrs.push(`applyFill="1"`);
+        if (bd) attrs.push(`applyBorder="1"`);
+        let al = "";
+        if (f.align) { attrs.push(`applyAlignment="1"`); al = `<alignment horizontal="${f.align}"/>`; }
+        const xml = al ? `<xf ${attrs.join(" ")}>${al}</xf>` : `<xf ${attrs.join(" ")}/>`;
+        if (!xfMap.has(xml)) { xfMap.set(xml, xfs.length); xfs.push(xml); }
+        return xfMap.get(xml);
+      };
+
+      const rows = [];
+      for (let r = 0; r < lab.cfg.rows; r++) {
+        const cXml = [];
+        for (let c = 0; c < lab.cfg.cols; c++) {
+          const ref = toRef(c, r);
+          const cell = sh.cells[ref];
+          const raw = cell && cell.raw !== undefined ? String(cell.raw) : "";
+          const evalVal = lab.evalCell(ref);
+          const cfHit = lab.getCfStyle(ref, evalVal);
+          const mergedFmt = Object.assign({}, (cell && cell.fmt) || {}, cfHit ? { bg: cfHit.bg, color: cfHit.color, bold: true } : {});
+          const inMainTable = r >= 3 && r <= 9 && c <= 7;
+          const sId = getStyleId(mergedFmt, inMainTable);
+          if (raw === "" && sId === 0) continue;
+          const sAttr = sId > 0 ? ` s="${sId}"` : "";
+
+          if (raw.trim().startsWith("=")) {
+            const fBody = normalizeFormulaXml(raw.trim().slice(1));
+            if (typeof evalVal === "number" && isFinite(evalVal)) cXml.push(`<c r="${ref}"${sAttr}><f>${esc(fBody)}</f><v>${evalVal}</v></c>`);
+            else if (typeof evalVal === "string" && !isErr(evalVal)) cXml.push(`<c r="${ref}"${sAttr} t="str"><f>${esc(fBody)}</f><v>${esc(evalVal)}</v></c>`);
+            else cXml.push(`<c r="${ref}"${sAttr}><f>${esc(fBody)}</f></c>`);
+          } else if (raw !== "" && !isNaN(Number(raw.trim()))) {
+            cXml.push(`<c r="${ref}"${sAttr}><v>${Number(raw.trim())}</v></c>`);
+          } else if (raw !== "") {
+            cXml.push(`<c r="${ref}"${sAttr} t="inlineStr"><is><t>${esc(raw)}</t></is></c>`);
+          } else {
+            cXml.push(`<c r="${ref}"${sAttr}/>`);
+          }
+        }
+        if (cXml.length) rows.push(`<row r="${r + 1}">${cXml.join("")}</row>`);
+      }
+
+      const colsXml = sh.colWidths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${Math.max(11, Math.round((w || 100) / 6.5))}" customWidth="1"/>`).join("");
+      const nfXml = customFmts.length ? `<numFmts count="${customFmts.length}">${customFmts.map((n) => `<numFmt numFmtId="${n.id}" formatCode="${n.code}"/>`).join("")}</numFmts>` : "";
+      const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${nfXml}<fonts count="${fonts.length}">${fonts.join("")}</fonts><fills count="${fills.length}">${fills.join("")}</fills><borders count="${borders.length}">${borders.join("")}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join("")}</cellXfs></styleSheet>`;
+      saveBlob(buildOoxml(sh.name || "Latihan_2", colsXml, rows.join(""), stylesXml), filename);
+      showToast(`Berkas ${filename} berhasil diunduh beserta rumus dan warnanya.`);
+    }
+
+    /* =========================================================================
+       10. INISIALISASI APLIKASI & KEYBOARD HANDLER
+       ========================================================================= */
+    let labS2 = null, labS3 = null, labS4 = null, labS6 = null;
+
+    function initApp() {
+      // Navigasi Slide
+      document.querySelectorAll("#slidePills .pill").forEach((p) => p.addEventListener("click", () => goToSlide(Number(p.dataset.slide))));
+      document.getElementById("mobileSlideSelect").addEventListener("change", (e) => goToSlide(Number(e.target.value)));
+      document.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => goToSlide(Number(b.dataset.goto))));
+      document.getElementById("btnPrev").addEventListener("click", () => goToSlide(currentSlide - 1));
+      document.getElementById("btnNext").addEventListener("click", () => goToSlide(currentSlide + 1));
+
+      // Bottom Sheet Mobile
+      [["s2MobileTrigger", "s2Deck"], ["s3MobileTrigger", "s3Deck"], ["s4MobileTrigger", "s4Deck"], ["s6MobileTrigger", "s6Deck"]].forEach(([t, d]) => {
+        document.getElementById(t)?.addEventListener("click", () => openSheet(d));
+      });
+      document.querySelectorAll("[data-close-sheet]").forEach((b) => b.addEventListener("click", closeSheets));
+      document.getElementById("sheetBackdrop").addEventListener("click", closeSheets);
+
+      // Modal Pintasan & Layar Penuh
+      document.getElementById("btnOpenKbd").addEventListener("click", () => document.getElementById("kbdModal").classList.add("show"));
+      document.getElementById("btnCloseKbd").addEventListener("click", () => document.getElementById("kbdModal").classList.remove("show"));
+      document.getElementById("kbdModal").addEventListener("click", (e) => { if (e.target.id === "kbdModal") e.target.classList.remove("show"); });
+      document.getElementById("btnFullscreen").addEventListener("click", () => {
+        try {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+          else document.exitFullscreen?.();
+        } catch (e) {}
+      });
+
+      // Dialog Conditional Formatting
+      const cfType = document.getElementById("cfRuleType");
+      cfType.addEventListener("change", () => {
+        const isBet = cfType.value === "between";
+        document.getElementById("cfVal2Wrap").classList.toggle("hidden", !isBet);
+        document.getElementById("cfVal1Label").textContent = isBet ? "Batas Bawah" : "Nilai Batas / Teks";
+      });
+      document.getElementById("btnCloseCf").addEventListener("click", closeCfModal);
+      document.getElementById("cfModal").addEventListener("click", (e) => { if (e.target.id === "cfModal") closeCfModal(); });
+      document.getElementById("btnCfClearRules").addEventListener("click", () => {
+        if (!cfTargetLab) return;
+        cfTargetLab.pushUndo();
+        cfTargetLab.sheet.cfRules = [];
+        cfTargetLab.renderGrid();
+        renderCfRulesList();
+        if (cfTargetLab.cfg.onDataChange) cfTargetLab.cfg.onDataChange(cfTargetLab, "CF_CLEAR");
+        showToast("Seluruh aturan Conditional Formatting dihapus.");
+      });
+      document.getElementById("btnCfApplyRule").addEventListener("click", () => {
+        if (!cfTargetLab) return;
+        const type = cfType.value;
+        const val1 = document.getElementById("cfVal1").value.trim();
+        const val2 = document.getElementById("cfVal2").value.trim();
+        const style = document.getElementById("cfStylePreset").value;
+        if (!val1) { showToast("Masukkan nilai batas atau teks terlebih dahulu."); return; }
+        if (type === "between" && !val2) { showToast("Masukkan batas atas untuk aturan Between."); return; }
+        cfTargetLab.pushUndo();
+        cfTargetLab.sheet.cfRules.push({ range: cfTargetLab.getRangeLabel(), type, val1, val2, style });
+        cfTargetLab.renderGrid();
+        renderCfRulesList();
+        if (cfTargetLab.cfg.onDataChange) cfTargetLab.cfg.onDataChange(cfTargetLab, "CF_APPLY");
+        showToast("Aturan Conditional Formatting diterapkan.");
+      });
+
+      // Slide 2: Referensi ($)
+      labS2 = new FormulaLab(document.getElementById("s2Host"), {
+        cols: 7, rows: 9, initialSheet: getS2Sheet(), targetCells: expandRefs(3, 4, 6, 7),
+        onDataChange: () => renderS2(s2Idx, false)
+      });
+      document.getElementById("btnS2Prev").addEventListener("click", () => { if (s2Idx > 0) renderS2(s2Idx - 1, true); });
+      document.getElementById("btnS2Next").addEventListener("click", () => { if (s2Idx < S2_CASES.length - 1) renderS2(s2Idx + 1, true); });
+      document.getElementById("btnToggleFormulasS2").addEventListener("click", (e) => labS2.toggleShowFormulas(e.currentTarget));
+      document.getElementById("btnResetS2").addEventListener("click", () => { labS2.resetData(getS2Sheet()); renderS2(0, true); showToast("Slide 2 direset."); });
+      renderS2(0, true);
+
+      // Slide 3: IF Tunggal & Bertingkat
+      labS3 = new FormulaLab(document.getElementById("s3Host"), {
+        cols: 5, rows: 8, initialSheet: clone(s3Store.if_single), targetCells: S3_DATA.if_single.targetCells,
+        onDataChange: () => { updateS3Counters(); renderS3(s3Idx, false); }
+      });
+      document.querySelectorAll("#s3ModeTabs .s3-tab").forEach((b) => b.addEventListener("click", () => loadS3Mode(b.dataset.s3mode, 0)));
+      document.getElementById("btnS3Prev").addEventListener("click", () => { if (s3Idx > 0) renderS3(s3Idx - 1, true); });
+      document.getElementById("btnS3Next").addEventListener("click", () => { if (s3Idx < S3_DATA[s3Mode].cases.length - 1) renderS3(s3Idx + 1, true); });
+      document.getElementById("btnToggleFormulasS3").addEventListener("click", (e) => labS3.toggleShowFormulas(e.currentTarget));
+      document.getElementById("btnResetS3").addEventListener("click", () => { s3Store[s3Mode] = clone(S3_DATA[s3Mode].sheet); loadS3Mode(s3Mode, 0); showToast("Tab Slide 3 direset."); });
+      renderS3(0, true);
+      updateS3Counters();
+
+      // Slide 4: AND / OR & Conditional Formatting
+      labS4 = new FormulaLab(document.getElementById("s4Host"), {
+        cols: 6, rows: 9, initialSheet: clone(s4Store.and_or), targetCells: S4_DATA.and_or.targetCells,
+        onDataChange: () => { updateS4Counters(); renderS4(s4Idx, false); }
+      });
+      document.querySelectorAll("#s4ModeTabs .s4-tab").forEach((b) => b.addEventListener("click", () => loadS4Mode(b.dataset.s4mode, 0)));
+      document.getElementById("btnS4Prev").addEventListener("click", () => { if (s4Idx > 0) renderS4(s4Idx - 1, true); });
+      document.getElementById("btnS4Next").addEventListener("click", () => { if (s4Idx < S4_DATA[s4Mode].cases.length - 1) renderS4(s4Idx + 1, true); });
+      document.getElementById("btnOpenCfS4").addEventListener("click", () => openCfModal(labS4));
+      document.getElementById("btnToggleFormulasS4").addEventListener("click", (e) => labS4.toggleShowFormulas(e.currentTarget));
+      document.getElementById("btnResetS4").addEventListener("click", () => { s4Store[s4Mode] = clone(S4_DATA[s4Mode].sheet); loadS4Mode(s4Mode, 0); showToast("Tab Slide 4 direset."); });
+      renderS4(0, true);
+      updateS4Counters();
+
+      // Slide 5 & Slide 6: Latihan 2
+      document.getElementById("btnDownloadSoalS5").addEventListener("click", downloadSoalLatihan2);
+      document.getElementById("btnDownloadHasilS6").addEventListener("click", () => exportLabToXlsx(labS6, "Hasil_Latihan_2_Excel_D3_TLM.xlsx"));
+
+      labS6 = new FormulaLab(document.getElementById("s6Host"), {
+        cols: 8, rows: 12, initialSheet: getS6Sheet(), targetCells: [...expandRefs(5, 4, 7, 9), "C12", "F12"],
+        onDataChange: () => renderS6Eval(s6Idx, false)
+      });
+      renderS6Eval(0, false);
+      labS6.selectRange(5, 4);
+
+      document.getElementById("btnOpenCfS6").addEventListener("click", () => openCfModal(labS6));
+      document.getElementById("btnToggleFormulasS6").addEventListener("click", (e) => labS6.toggleShowFormulas(e.currentTarget));
+      document.getElementById("btnS6Prev").addEventListener("click", () => { if (s6Idx > 0) renderS6Eval(s6Idx - 1, true); });
+      document.getElementById("btnS6Next").addEventListener("click", () => { if (s6Idx < S6_CRITERIA.length - 1) renderS6Eval(s6Idx + 1, true); });
+      document.getElementById("btnToggleS6Eval").addEventListener("click", () => {
+        const dk = document.getElementById("s6Deck");
+        const ly = document.getElementById("s6SplitLayout");
+        const btn = document.getElementById("btnToggleS6Eval");
+        const hide = dk.style.display !== "none";
+        dk.style.display = hide ? "none" : "flex";
+        ly.style.gridTemplateColumns = hide ? "minmax(0, 1fr)" : "";
+        btn.textContent = hide ? "Tampilkan Evaluasi" : "Sembunyikan Evaluasi";
+      });
+      document.getElementById("btnResetS6").addEventListener("click", () => {
+        labS6.resetData(getS6Sheet());
+        renderS6Eval(0, false);
+        labS6.selectRange(5, 4);
+        showToast("Ruang uji coba Latihan 2 direset.");
+      });
+
+      // Keyboard Global (1x Klik Ketik, Navigasi Sel, Undo/Redo, Ctrl+`)
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (document.getElementById("cfModal").classList.contains("show")) { closeCfModal(); return; }
+          if (document.getElementById("kbdModal").classList.contains("show")) { document.getElementById("kbdModal").classList.remove("show"); return; }
+          if (document.querySelector(".guide-deck.sheet-open")) { closeSheets(); return; }
+        }
+        const tag = (e.target.tagName || "").toUpperCase();
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+        if (!activeLab) {
+          if (e.key === "ArrowRight") goToSlide(currentSlide + 1);
+          else if (e.key === "ArrowLeft") goToSlide(currentSlide - 1);
+          return;
+        }
+        const lab = activeLab;
+        if (lab.editing) return;
+
+        if (e.ctrlKey || e.metaKey) {
+          const k = e.key.toLowerCase();
+          if (k === "z") { e.preventDefault(); lab.undo(); }
+          else if (k === "y") { e.preventDefault(); lab.redo(); }
+          else if (k === "`") { e.preventDefault(); lab.toggleShowFormulas(); }
+          return;
+        }
+
+        if (e.key === "ArrowUp") { e.preventDefault(); lab.selectRange(lab.selStart.c, lab.selStart.r - 1); }
+        else if (e.key === "ArrowDown") { e.preventDefault(); lab.selectRange(lab.selStart.c, lab.selStart.r + 1); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); lab.selectRange(lab.selStart.c - 1, lab.selStart.r); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); lab.selectRange(lab.selStart.c + 1, lab.selStart.r); }
+        else if (e.key === "Tab") { e.preventDefault(); lab.selectRange(lab.selStart.c + (e.shiftKey ? -1 : 1), lab.selStart.r); }
+        else if (e.key === "Enter") { e.preventDefault(); lab.selectRange(lab.selStart.c, lab.selStart.r + 1); }
+        else if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); lab.clearSelected(); }
+        else if (e.key === "F2") { e.preventDefault(); lab.startEdit(lab.selStart.c, lab.selStart.r); }
+        else if (e.key.length === 1 && !e.altKey) {
+          e.preventDefault();
+          lab.startEdit(lab.selStart.c, lab.selStart.r, e.key);
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        if (window.innerWidth > 1024) closeSheets();
+      });
+
+      goToSlide(1);
+    }
+
+    document.addEventListener("DOMContentLoaded", initApp);
+  })();
+  </script>
+</body>
+</html>
