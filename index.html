@@ -163,12 +163,26 @@ header h2{text-transform:lowercase}mark,.tag,.field,.btn,#toast{border-radius:0}
 .photo .sf img{object-position:50% 15%}.photo .sb{justify-content:flex-end;padding:12px 12px 44px}.photo .sb strong{font-size:26px}.photo .sb small+small{margin-top:2px;font-size:12px}
 .grp.open{box-shadow:inset 0 0 0 3px #fff}.tile.kid span{white-space:normal;font-size:12px;text-align:left;line-height:1.2;overflow-wrap:anywhere}
 .spl{width:112px;height:112px;color:#fff}.spl .wi{width:100%;height:100%;display:block}.spl .wi.g{font-size:104px;width:auto;height:auto}
+.files{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.file{background:var(--pn);display:flex;flex-direction:column;transition:transform .15s}.file:active{transform:scale(.97)}.file:hover{outline:2px solid #fff4;outline-offset:-2px}
+.file .thumb{height:auto;aspect-ratio:16/10;margin:0}.file .ext{width:100%;height:100%;align-items:center;font-size:26px;color:#fff}
+.file .thumb img,.file .thumb canvas,.file .thumb iframe{animation:fade .4s}@keyframes fade{from{opacity:0}}
+.cap{display:block;min-width:0;padding:9px 10px 11px}.cap b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400;font-size:13.5px;line-height:1.3}.cap small{margin-top:3px;font-size:11px;letter-spacing:.04em}
+.files.list{gap:6px}.files.list .file{flex-direction:row;align-items:center}.files.list .thumb{width:72px;height:50px;aspect-ratio:auto;flex:none}.files.list .ext{font-size:11px}.files.list .cap{min-width:0}
+#snd{display:block;margin-top:2px;font-size:12px;color:var(--mut);opacity:.8}#snd:hover{opacity:1;text-decoration:underline}
+#pubs .paper{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;width:100%;border:0;border-left:4px solid var(--c);border-bottom:1px solid var(--ln);background:none;padding:12px 4px 12px 12px;margin:0}#pubs .paper:hover{background:#8881}.paper[hidden]{display:none}
+.pm{min-width:0}.pm h3{font-size:16.5px;font-weight:400;line-height:1.35}.pm small{margin-top:3px}.cc{flex:none;text-align:right;min-width:46px}.cc b{display:block;font:300 30px/1 "Segoe UI",sans-serif;color:var(--mut)}.cc small{font-size:10px}.cc.top b{color:#8b63e6;font-weight:400}
+#pcn{margin:2px 0 6px}.bar .seg{margin:0}#pq{width:auto;min-width:150px}
+#pd{position:fixed;top:0;bottom:0;right:0;width:min(460px,100%);z-index:14;background:var(--bg);overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 22px 30px;transform:translateX(100%);visibility:hidden;transition:.35s cubic-bezier(.2,.8,.2,1)}#pd.on{transform:none;visibility:visible;box-shadow:-12px 0 40px #0008}
+.pt{font-size:26px;margin:6px 0 14px;line-height:1.25}.pdx{font-size:22px;padding:8px}.cite{background:var(--pn);padding:12px;font:13px/1.55 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 4px;user-select:all}
+#pd .tag{margin:0 6px 6px 0}
+@media(min-width:800px){#pd{background:#10142a}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main id="start" class="screen">
- <div class="top"><div><h1><button id="th" tabindex="-1">Start</button></h1><small id="hi"></small></div><a class="me" href="#edu"><span class="pn">Profil</span><img src="profile.jpeg" onerror="this.onerror=null;this.src='profile.jpg'" alt=""></a></div>
+ <div class="top"><div><h1><button id="th" tabindex="-1">Start</button></h1><small id="hi"></small><button id="snd" tabindex="-1"></button></div><a class="me" href="#edu"><span class="pn">Profil</span><img src="profile.jpeg" onerror="this.onerror=null;this.src='profile.jpg'" alt=""></a></div>
  <nav class="tiles" id="tiles" aria-label="Menu"></nav>
 </main>
 <div id="app" class="screen"><header><a class="back" href="#" aria-label="Kembali ke Start">←</a><h2 id="title"></h2><a class="find" href="#search" aria-label="Cari">⌕</a></header><div id="view"></div></div>
@@ -176,6 +190,7 @@ header h2{text-transform:lowercase}mark,.tag,.field,.btn,#toast{border-radius:0}
 <nav id="all" aria-label="Semua menu"></nav>
 <div id="viewer" role="dialog" aria-modal="true"><div id="vbody"></div></div>
 <div id="toast" role="status"></div>
+<aside id="pd" aria-label="Detail publikasi"></aside>
 <div id="grp" role="dialog" aria-label="Grup materi"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -192,13 +207,33 @@ const APPS={edu:'profil',teach:'pengajaran',pub:'penelitian',srv:'pengabdian',gi
 const EMAIL='vicky.setia@upertis.ac.id';
 const LINKS=[['LinkedIn','https://www.linkedin.com/in/vickysetiagunawan/','link'],['Google Scholar','https://scholar.google.com/citations?user=zxh3WngAAAAJ&hl=en','search'],['SINTA','https://sinta.kemdiktisaintek.go.id/authors/profile/6902246','document']];
 let D={profil:{},pendidikan:[],mengajar:[],publikasi:[],pengabdian:[]},err='',S={},cur='';
-function toast(t,sub=''){const e=$('toast');e.innerHTML='<i>✓</i><span><b></b><small></small></span>';e.querySelector('b').textContent=t;e.querySelector('small').textContent=sub;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');e.onclick=()=>e.classList.remove('on');clearTimeout(toast.t);toast.t=setTimeout(e.onclick,2800)}
+function toast(t,sub=''){snd(/Selamat/.test(t)?'notify':/Gagal/.test(t)?'tick':'ok');const e=$('toast');e.innerHTML='<i>✓</i><span><b></b><small></small></span>';e.querySelector('b').textContent=t;e.querySelector('small').textContent=sub;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');e.onclick=()=>e.classList.remove('on');clearTimeout(toast.t);toast.t=setTimeout(e.onclick,2800)}
 const copy=(t,m)=>navigator.clipboard.writeText(t).then(()=>{toast(m,t);navigator.vibrate?.(30)},()=>toast('Gagal menyalin',t));
 const none=t=>`<p style="color:var(--mut);padding:20px 0">${t}</p>`;
 const row=(i,t,s,attr='',tag='div')=>`<${tag} class="row" ${attr}><span class="sq">${i}</span><span>${t}<small>${s}</small></span></${tag}>`;
 const pivot=(key,list)=>`<div class="pivot">${list.map(([v,l])=>`<button data-set="${key}" data-v="${esc(v)}" class="${String(S[key])===String(v)?'on':''}">${esc(l)}</button>`).join('')}</div>`;
 
+let AC,mute=false,was='';try{mute=localStorage.mute==='1'}catch(e){}
+const AU={};fetch('sounds/index.json').then(x=>x.ok?x.json():{}).then(m=>{for(const k in m)AU[k]='sounds/'+m[k]}).catch(()=>{});
+function tone(f,t0,d,type='sine',v=.15,f2){const a=AC||(AC=new(window.AudioContext||window.webkitAudioContext)()),n=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+.012);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(a.destination);o.start(n);o.stop(n+d+.03)}
+const SND={tap:()=>tone(1500,0,.05,'triangle',.1,950),tick:()=>tone(950,0,.035,'sine',.08),open:()=>{tone(320,0,.3,'sine',.14,980);tone(640,.05,.32,'triangle',.06,1600)},back:()=>tone(820,0,.2,'sine',.12,300),notify:()=>{tone(784,0,.2,'sine',.14);tone(1047,.14,.3,'sine',.14);tone(1319,.3,.45,'sine',.1)},ok:()=>{tone(880,0,.08,'sine',.1);tone(1320,.07,.15,'sine',.1)}};
+function snd(n){if(mute)return;try{if(AU[n]){const a=new Audio(AU[n]);a.volume=.6;a.play().catch(()=>{});return}if(AC?.state==='suspended')AC.resume();SND[n]?.()}catch(e){}}
+const sndLabel=()=>{$('snd').textContent='Suara: '+(mute?'mati':'nyala');$('snd').setAttribute('aria-pressed',!mute)};
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#snd'))return;if(e.target.closest('.pivot button,.seg button,.bars button'))snd('tick');else if(e.target.closest('#tiles .tile,.row,.back,.round,.file,.btn,.find'))snd('tap')},true);
 let news=[];
+const nm=()=>{const w=tc(D.profil.nama||'Vicky Setia Gunawan').split(/\s+/),l=w.pop();return{last:l,ini:w.map(x=>x[0]+'.').join(' '),full:[...w,l].join(' ')}};
+const cite=(p,f)=>{const a=nm(),t=String(p.judul||'').replace(/\.$/,''),y=p.tahun||'n.d.',j=p.jenis||'';
+ if(f==='ieee')return `${a.ini} ${a.last}, "${t}," ${j?j+', ':''}${y}.${p.link?` [Online]. Available: ${p.link}`:''}`;
+ if(f==='bib')return `@misc{${a.last.toLowerCase()}${y}${(t.match(/[A-Za-z]+/)||['x'])[0].toLowerCase()},\n  author = {${a.full}},\n  title = {${t}},\n  year = {${y}},${j?`\n  note = {${j}},`:''}${p.link?`\n  url = {${p.link}}`:''}\n}`;
+ return `${a.last}, ${a.ini} (${y}). ${t}.${j?' '+j+'.':''}${p.link?' '+p.link:''}`};
+let pdi=-1;
+function pd(on,i){const e=$('pd');if(!on){if(!e.classList.contains('on'))return;e.classList.remove('on');$('shade').classList.remove('on');return}
+ const p=D.publikasi[i];if(!p)return;pdi=i;S.f??='apa';const ct=cite(p,S.f),n=num(p.sitasi);
+ e.innerHTML=`<div class="sph"><h2>detail</h2><button class="pdx" aria-label="Tutup">✕</button></div><h3 class="pt">${esc(p.judul)}</h3><div>${[p.tahun,p.jenis,`${n} sitasi`].filter(Boolean).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div><h3 class="sec">Sitasi</h3><div class="seg">${chips('f',[['apa','APA'],['ieee','IEEE'],['bib','BibTeX']]).replace(/data-set="f"/g,'data-cf="x"').replace(/data-v="(\w+)" class/g,'data-cf="$1" class')}</div><pre class="cite">${esc(ct)}</pre><button class="btn" data-copy="${esc(ct)}" data-msg="Sitasi disalin">Salin sitasi</button>${p.link?`<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Baca</a><button class="btn" data-share="${i}">Bagikan</button>`:''}`;
+ e.classList.add('on');e.scrollTop=0;$('shade').classList.add('on');if(!history.state?.d)history.pushState({d:1},'')}
+const pdx=()=>history.state?.d?history.back():pd(false);
+function shareP(i){const p=D.publikasi[i];if(!p?.link)return;navigator.share?navigator.share({title:p.judul,url:p.link}).catch(()=>{}):copy(p.link,'Tautan disalin')}
+$('shade').onclick=()=>pdx();
 const dk=()=>{const A=[...D.pengabdian].sort((a,b)=>num(b.tahun)-num(a.tahun)),c=D.publikasi.map(p=>num(p.sitasi)).sort((a,b)=>b-a),hx=c.filter((v,i)=>v>i).length,cs=c.reduce((a,v)=>a+v,0);
  const M=[...D.mengajar].sort((a,b)=>/perintis/i.test(b.nama_kampus)-/perintis/i.test(a.nama_kampus)||last(b)-last(a)),G={};(M[0]?.mata_kuliah||[]).forEach(m=>sem(m.semester).forEach(t=>(G[t]??=[]).push(m.nama)));const tm=Object.keys(G).sort((a,b)=>sk(b)-sk(a))[0]||'';
  const fl=(tree||[]).filter(f=>f.type==='tree'&&f.path.split('/').length===2);
@@ -255,10 +290,10 @@ teach(){const M=[...D.mengajar].sort((a,b)=>/perintis/i.test(b.nama_kampus)-/per
  const body=S.m==='sem'?T.map((t,i)=>`<details class="term" ${i<2?'open':''}><summary><span>${esc(t)}${i?'':' <mark>Terbaru</mark>'}</span><small>${G[t].length} mata kuliah</small></summary>${G[t].map((n,j)=>`<div class="mk"><i style="background:${PAL[j%8]}"></i>${esc(n)}</div>`).join('')}</details>`).join('')
  :C.map((m,i)=>`<div class="term mkc" style="border-color:${PAL[i%8]}">${esc(m.nama)}<div>${sem(m.semester).sort((a,b)=>sk(b)-sk(a)).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div>`).join('');
  return pivot('k',M.map((x,i)=>[i,x.nama_kampus||'Kampus']))+`<div class="seg">${chips('m',[['sem','Per semester'],['mk','Per mata kuliah']])}</div><div class="narrow">${body}</div>`},
-pub(){S.y??='all';S.s??='new';const P=D.publikasi,ys=[...new Set(P.map(p=>String(p.tahun||'')).filter(Boolean))].sort(),max=Math.max(1,...ys.map(y=>P.filter(p=>String(p.tahun)===y).length));
- const L=P.filter(p=>S.y==='all'||String(p.tahun)===S.y).sort((a,b)=>S.s==='cite'?num(b.sitasi)-num(a.sitasi):num(b.tahun)-num(a.tahun));
- const c=P.map(p=>num(p.sitasi)).sort((a,b)=>b-a),hx=c.filter((v,i)=>v>i).length;let prev;
- return `<div class="narrow"><div class="kpi">${[[P.length,'publikasi'],[c.reduce((a,v)=>a+v,0),'sitasi'],[hx,'h-index']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div><div class="bars">${ys.map(y=>{const n=P.filter(p=>String(p.tahun)===y).length;return `<button data-set="y" data-v="${S.y===y?'all':esc(y)}" class="${S.y===y||S.y==='all'?'on':''}">${n}<i style="height:${n/max*70}px"></i>${esc(y)}</button>`}).join('')}</div>${pivot('s',[['new','terbaru'],['cite','paling disitasi']])}<input class="field" id="pq" placeholder="Saring judul" aria-label="Saring judul"><div id="pubs">${L.map(p=>{const head=S.s==='new'&&p.tahun!==prev?`<h4>${esc(prev=p.tahun)}</h4>`:'';return head+`<article class="paper"><h3>${p.link?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.judul)}</a>`:esc(p.judul)}</h3><div class="meta"><small>${esc([S.s==='cite'?p.tahun:'',p.jenis,num(p.sitasi)?num(p.sitasi)+' sitasi':''].filter(Boolean).join(', '))}</small><button data-copy="${esc(`${D.profil.nama} (${p.tahun}). ${p.judul}. ${p.jenis||''}. ${p.link||''}`)}">Salin sitasi</button></div></article>`}).join('')||none('Belum ada publikasi.')}</div></div>`},
+pub(){S.y??='all';S.s??='new';S.j??='all';const P=D.publikasi,jn=p=>p.jenis||'Lainnya',JS=[...new Set(P.map(jn))],ys=[...new Set(P.map(p=>String(p.tahun||'')).filter(Boolean))].sort(),max=Math.max(1,...ys.map(y=>P.filter(p=>String(p.tahun)===y).length));
+ const L=P.filter(p=>(S.y==='all'||String(p.tahun)===S.y)&&(S.j==='all'||jn(p)===S.j)).sort((a,b)=>S.s==='cite'?num(b.sitasi)-num(a.sitasi):num(b.tahun)-num(a.tahun));
+ const c=P.map(p=>num(p.sitasi)).sort((a,b)=>b-a),hx=c.filter((v,i)=>v>i).length,top=c[0]||0;let prev;
+ return `<div class="narrow"><div class="kpi">${[[P.length,'publikasi'],[c.reduce((a,v)=>a+v,0),'sitasi'],[hx,'h-index']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div><div class="bars">${ys.map(y=>{const n=P.filter(p=>String(p.tahun)===y).length;return `<button data-set="y" data-v="${S.y===y?'all':esc(y)}" class="${S.y===y||S.y==='all'?'on':''}">${n}<i style="height:${n/max*70}px"></i>${esc(y)}</button>`}).join('')}</div>${pivot('j',[['all','semua'],...JS.map(j=>[j,j.toLowerCase()])])}<div class="bar"><div class="seg">${chips('s',[['new','Terbaru'],['cite','Paling disitasi']])}</div><input class="field" id="pq" placeholder="Saring judul" aria-label="Saring judul"></div><small id="pcn">${L.length} dari ${P.length} publikasi</small><div id="pubs">${L.map(p=>{const n=num(p.sitasi),head=S.s==='new'&&p.tahun!==prev?`<h4>${esc(prev=p.tahun)}</h4>`:'';return head+`<button class="paper" data-pi="${P.indexOf(p)}" style="--c:${PAL[JS.indexOf(jn(p))%8]}"><span class="pm"><h3>${esc(p.judul)}</h3><small>${esc([S.s==='cite'?p.tahun:'',jn(p)].filter(Boolean).join(' · '))}</small></span><span class="cc${n&&n===top?' top':''}"><b>${n}</b><small>sitasi</small></span></button>`}).join('')||none('Belum ada publikasi.')}</div></div>`},
 srv(){S.t??='all';const A=D.pengabdian,cat=p=>p.kategori||'Lainnya',K=[...new Set(A.map(cat))],L=A.filter(p=>S.t==='all'||cat(p)===S.t),ys=[...new Set(L.map(p=>String(p.tahun||'—')))].sort().reverse();
  return `${pivot('t',[['all','semua'],...K.map(c=>[c,c.toLowerCase()])])}<div class="narrow">${ys.map(y=>`<section class="yr"><h3>${esc(y)}</h3><ol>${L.filter(p=>String(p.tahun||'—')===y).map((p,i)=>`<li style="--c:${PAL[K.indexOf(cat(p))%8]};animation-delay:${Math.min(i,10)*60}ms"><span class="tag">${esc(cat(p))}</span>${esc(p.judul)}</li>`).join('')}</ol></section>`).join('')||none('Belum ada data.')}</div>`},
 github(){return `<div class="bar crumb" id="crumb"></div><div class="bar"><input class="field" id="gq" placeholder="Cari file atau folder" aria-label="Cari file"><button class="btn" id="mode" style="margin:0">Ubah tampilan</button></div><div class="files${S.list?' list':''}" id="files"></div>`},
@@ -300,17 +335,18 @@ function art(k){let g='';
   g+=R4(42,22,112,76,'#fff')+R4(42,22,112,18,'#d24726')+TX(48,34,'Pertemuan','#fff',9)+[0,1,2].map(i=>R4(48,49+i*11,4,4,'#d24726')+R4(56,50+i*11,34,2,'#999')).join('')+'<circle cx="124" cy="68" r="20" fill="#f4b183"/><path d="M124 68V48a20 20 0 0 1 19 27z" fill="#c00000"/>'}
  else g=R4(0,0,160,110,'#525659')+R4(30,6,100,104,'#fff')+TX(40,20,'BAB 1','#c8102e',9)+lines(40,27,80,5)+R4(40,59,80,28,'#eee')+[14,22,11,19].map((h,i)=>R4(48+i*18,85-h,10,h,'#c8102e')).join('')+lines(40,93,80,3);
  return `<svg class="doc-art" viewBox="0 0 160 110" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${g}</svg>`}
+const nice=n=>n.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').replace(/\s{2,}/g,' ').trim();
 function list(){const q=$('gq').value.toLowerCase();
  $('files').innerHTML=files.filter(f=>f.name.toLowerCase().includes(q)).map(f=>{const x=ext(f.name);
-  if(f.type==='dir')return `<button class="file" data-path="${esc(f.path)}"><div class="thumb">${ic('folder').replace('class="','class="fold ')}</div><span>${esc(f.name)}</span></button>`;
-  return `<button class="file" data-file="${esc(f.path)}"><div class="thumb" data-thumb="${esc(f.path)}"><span class="ext" style="--c:${COL[x]||'#555'}">${esc(x.toUpperCase())}</span></div><span>${esc(f.name)}</span></button>`}).join('')||none('Tidak ada file.');
+  if(f.type==='dir')return `<button class="file" data-path="${esc(f.path)}"><div class="thumb">${ic('folder').replace('class="','class="fold ')}</div><span class="cap"><b>${esc(f.name)}</b><small>Folder</small></span></button>`;
+  return `<button class="file" title="${esc(f.name)}" data-file="${esc(f.path)}"><div class="thumb" data-thumb="${esc(f.path)}"><span class="ext" style="--c:${COL[x]||'#555'}">${esc(x.toUpperCase())}</span></div><span class="cap"><b>${esc(nice(f.name))}</b><small>${esc(x.toUpperCase())}</small></span></button>`}).join('')||none('Tidak ada file.');
  document.querySelectorAll('[data-thumb]').forEach(e=>io.observe(e))}
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 async function page(doc,n,w){const p=await doc.getPage(n),v=p.getViewport({scale:w/p.getViewport({scale:1}).width}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;return c}
 const pdf=p=>pdfjsLib.getDocument({url:url(p),isEvalSupported:false}).promise;
 const io=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;const el=e.target,p=el.dataset.thumb,x=ext(p);io.unobserve(el);
  if(isImg(x))el.innerHTML=`<img src="${url(p)}" alt="">`;
- else if(x==='html')el.innerHTML=`<iframe src="${url(p)}" sandbox="" tabindex="-1" title=""></iframe>`;
+ else if(x==='html'){const sc=(el.clientWidth||180)/1280;el.innerHTML=`<iframe src="${url(p)}" sandbox="allow-scripts" tabindex="-1" title="" style="width:1280px;height:${Math.ceil((el.clientHeight||112)/sc)}px;transform:scale(${sc})"></iframe>`}
  else if(x==='pdf')try{const d=await pdf(p);el.replaceChildren(await page(d,1,300))}catch(e){}}));
 let job=0;
 async function show(p){try{localStorage.last=p;extra()}catch(e){}const x=ext(p),u=url(p),b=$('vbody'),id=++job;$('viewer').classList.add('on');if(!history.state?.v)history.pushState({v:1},'');b.innerHTML=none('Memuat…');document.activeElement.blur();
@@ -323,25 +359,29 @@ async function show(p){try{localStorage.last=p;extra()}catch(e){}const x=ext(p),
   else b.innerHTML=none(`File ini tidak bisa dipratinjau.<br><a class="btn" href="${u}" download>Unduh</a>`)
  }catch(e){if(id===job)b.innerHTML=none(`Pratinjau gagal.<br><a class="btn" href="${u}" download>Unduh</a>`)}}
 const close=()=>{if(history.state?.v)history.back();hide()};
-const hide=()=>{grp(false);if(document.fullscreenElement)document.exitFullscreen();job++;$('viewer').classList.remove('on');$('vbody').innerHTML=''};
+const hide=()=>{grp(false);pd(false);if(document.fullscreenElement)document.exitFullscreen();job++;$('viewer').classList.remove('on');$('vbody').innerHTML=''};
 
 function render(){if(!cur)return;$('view').innerHTML=(err&&cur!=='github'?none(err):'')+R[cur]();
  if(cur==='github'){open_(path);$('gq').oninput=list;$('mode').onclick=()=>{S.list=!S.list;$('files').classList.toggle('list',S.list)}}
- if(cur==='pub')$('pq').oninput=e=>document.querySelectorAll('.paper').forEach(p=>p.hidden=!p.querySelector('h3').textContent.toLowerCase().includes(e.target.value.toLowerCase()));}
+ if(cur==='pub')$('pq').oninput=e=>{let n=0;document.querySelectorAll('.paper').forEach(p=>{p.hidden=!p.querySelector('h3').textContent.toLowerCase().includes(e.target.value.toLowerCase());if(!p.hidden)n++});$('pcn').textContent=`${n} dari ${D.publikasi.length} publikasi`};}
 function find(on){if(on===$('sp').classList.contains('on'))return;$('sp').classList.toggle('on',on);if(!on){document.activeElement.blur();return}history.pushState({s:1},'');$('spb').innerHTML=R.search();$('q').oninput=hits;hits();loadTree();$('q').focus({preventScroll:true})}
 const unfind=()=>history.state?.s?history.back():find(false);
 document.addEventListener('click',e=>{const a=e.target.closest('a[href="#search"]');if(a){e.preventDefault();find(true);return}
  if($('sp').classList.contains('on')){if(e.target.closest('.sph a')){e.preventDefault();unfind()}else if(e.target.closest('#hits a,#hits [data-go]')){history.replaceState(null,'');find(false)}}},true);
-function route(){const h=location.hash.slice(1),q=h==='search';if(q)history.replaceState(null,'',location.pathname);cur=APPS[h]&&!q?h:'';hide();find(false);$('all').classList.remove('on');document.body.classList.toggle('open',!!cur);if(cur){$('title').textContent=APPS[cur];$('app').scrollTop=0;render()}if(q)find(true)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-copy],[data-set],[data-path],[data-file],[data-flip],[data-go],[data-vcard]');if(!b)return;const d=b.dataset;
- if('vcard' in d)vcard();
- else if(d.copy)copy(d.copy,'Email disalin');
+function route(){const h=location.hash.slice(1),q=h==='search';if(q)history.replaceState(null,'',location.pathname);cur=APPS[h]&&!q?h:'';if(was&&!cur&&!q)snd('back');was=cur;hide();find(false);$('all').classList.remove('on');document.body.classList.toggle('open',!!cur);if(cur){$('title').textContent=APPS[cur];$('app').scrollTop=0;render()}if(q)find(true)}
+document.addEventListener('click',e=>{const b=e.target.closest('.pdx,[data-pi],[data-cf],[data-share],[data-copy],[data-set],[data-path],[data-file],[data-flip],[data-go],[data-vcard]');if(!b)return;const d=b.dataset;
+ if(b.classList.contains('pdx'))pdx();
+ else if(d.pi!==undefined)pd(true,+d.pi);
+ else if(d.cf){S.f=d.cf;pd(true,pdi)}
+ else if(d.share!==undefined)shareP(+d.share);
+ else if('vcard' in d)vcard();
+ else if(d.copy)copy(d.copy,d.msg||'Email disalin');
  else if(d.set){S[d.set]=d.v;const t=$('app').scrollTop;render();$('app').scrollTop=t}
  else if(d.path)open_(d.path);else if(d.file)show(d.file);
  else if('flip' in d)b.classList.toggle('on');
  else if(d.go){path=d.go;cur==='github'?open_(path):location.hash='github'}});
-addEventListener('popstate',()=>{if(!history.state?.g)grp(false);hide();if(!history.state?.s&&!history.state?.v)find(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('viewer').classList.contains('on')?close():$('gm')?.classList.contains('open')?ungrp():$('sp').classList.contains('on')?unfind():location.hash=''});
+addEventListener('popstate',()=>{if(!history.state?.d)pd(false);if(!history.state?.g)grp(false);hide();if(!history.state?.s&&!history.state?.v)find(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('viewer').classList.contains('on')?close():$('pd').classList.contains('on')?pdx():$('gm')?.classList.contains('open')?ungrp():$('sp').classList.contains('on')?unfind():location.hash=''});
 $('start').addEventListener('wheel',e=>{if(innerWidth>=800)$('tiles').scrollLeft+=e.deltaY},{passive:true});
 const sk=t=>{const y=+(t.match(/(19|20)\d\d/)?.[0]||0),c=t.match(/^\d{4}([123])$/);return y*10+(c?+c[1]:/genap/i.test(t)?2:/antara|pendek/i.test(t)?3:1)};
 const last=k=>Math.max(0,...(k.mata_kuliah||[]).flatMap(m=>sem(m.semester).map(sk)));
@@ -350,7 +390,7 @@ function vcard(){const a=document.createElement('a');a.href=URL.createObjectURL(
 const h=new Date().getHours();$('hi').textContent=`Selamat ${h<11?'pagi':h<15?'siang':h<18?'sore':'malam'}, ${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})}`;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const SPL={'#edu':'contact','#teach':'user-group','#pub':'research','#srv':'people','#github':'folder'};
-function splash(t,go){if(calm)return go();const r=t.getBoundingClientRect(),z=document.createElement('div'),ease='cubic-bezier(.2,.8,.2,1)';
+function splash(t,go){snd('open');if(calm)return go();const r=t.getBoundingClientRect(),z=document.createElement('div'),ease='cubic-bezier(.2,.8,.2,1)';
  z.style.cssText=`position:fixed;z-index:15;display:grid;place-items:center;overflow:hidden;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;background:${getComputedStyle(t).backgroundColor}`;
  z.innerHTML=`<div class="spl">${ic(SPL[t.hash]||'folder')}</div>`;document.body.append(z);
  z.firstChild.animate([{transform:'scale(.35)',opacity:0},{transform:'none',opacity:1}],{duration:420,delay:80,easing:ease,fill:'both'});
@@ -429,6 +469,7 @@ function symfix(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEX
 symfix(document.body);new MutationObserver(m=>{if(m.some(x=>[...x.addedNodes].some(n=>n.nodeType===1||SR.test(n.nodeValue||''))||x.type==='characterData'))symfix(document.body)}).observe(document.body,{childList:true,subtree:true,characterData:true});
 // emoji berwarna (lembut) di pengumuman dibuang
 const noemo=t=>String(t||'').replace(/\p{Extended_Pictographic}\uFE0F?\u200D?/gu,'').replace(/\s{2,}/g,' ').trim();
+$('snd').onclick=()=>{mute=!mute;try{localStorage.mute=mute?'1':''}catch(e){}sndLabel();if(!mute)snd('ok')};sndLabel();
 addEventListener('hashchange',route);
 tiles();arrange();route();
 fetch('./data.json?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D={...D,...d};for(const k of['publikasi','pengabdian']){const seen=new Set();D[k].sort((a,b)=>!!b.link-!!a.link);D[k]=D[k].filter(x=>{const n=String(x.judul).toLowerCase().replace(/[^a-z0-9]/g,'');return !seen.has(n)&&seen.add(n)})}})
