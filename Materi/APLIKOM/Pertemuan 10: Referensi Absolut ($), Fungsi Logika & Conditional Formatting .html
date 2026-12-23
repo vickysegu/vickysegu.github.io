@@ -1210,6 +1210,7 @@
       .slide-lab .slide-head-text, .flab-status { display: none; }
       .slide-lab .slide-head-actions > button { padding: 4px 8px; }
     }
+    .flab-copy { flex: 0 0 auto; height: 27px; padding: 0 10px; border: 1px solid var(--brand); border-radius: 6px; background: var(--brand-tint); color: var(--brand-dark); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -2082,6 +2083,7 @@
 
       <!-- 2. Bilah Simbol Formula & Logika Cepat -->
       <div class="flab-symbar" data-role="symbar" aria-label="Tombol cepat penyusun formula">
+        <button type="button" class="flab-copy" data-role="copyXls" title="Salin seluruh tabel, lalu tempel di sel A1 pada Excel">Salin ke Excel</button>
         <span class="flab-sym-lbl">Sisipkan:</span>
         <button type="button" class="sym-btn" data-sym="=">=</button>
         <button type="button" class="sym-btn is-f4" data-sym="__F4__" title="Kunci referensi sel dengan $ (setara tombol F4)">$ (F4)</button>
@@ -2557,7 +2559,8 @@
         }
         if (/[$A-Za-z_#]/.test(ch)) {
           let id = "";
-          while (i < len && /[$A-Za-z0-9_:!?\/#]/.test(src[i])) id += src[i++];
+          const idChar = ch === "#" ? /[A-Za-z0-9_!?\/#]/ : /[$A-Za-z0-9_:]/;
+          while (i < len && idChar.test(src[i])) id += src[i++];
           const up = id.toUpperCase();
           if (up === "TRUE" || up === "FALSE") {
             tokens.push({ t: "BOOL", v: up === "TRUE" });
@@ -3087,6 +3090,17 @@
             }
             this.insertSymbol(sym);
           });
+        });
+
+        this.el("copyXls").addEventListener("click", () => {
+          if (this.editing) this.commitEdit();
+          let c2 = 0, r2 = 0;
+          Object.keys(this.sheet.cells).forEach((k) => {
+            const p = parseRef(k);
+            if (p) { c2 = Math.max(c2, p.col); r2 = Math.max(r2, p.row); }
+          });
+          this.toSystemClipboard({ c1: 0, r1: 0, c2, r2 });
+          showToast("Tabel disalin. Klik sel A1 di Excel, lalu tekan Ctrl+V.");
         });
 
         const nb = this.el("nameBox");
@@ -3626,7 +3640,42 @@
         this.renderGrid();
       }
 
+      toSystemClipboard(b) {
+        const tsv = [], html = [];
+        for (let r = b.r1; r <= b.r2; r++) {
+          const line = [], tds = [];
+          for (let c = b.c1; c <= b.c2; c++) {
+            const raw = String(this.getCellObj(toRef(c, r)).raw || "");
+            const f = this.getEffectiveStyle(c, r, this.evalCell(toRef(c, r)));
+            const isF = raw.startsWith("=");
+            const isN = !isF && raw.trim() !== "" && !isNaN(Number(raw));
+            const css = [];
+            if (f.bold) css.push("font-weight:700");
+            if (f.bg) css.push("background:" + f.bg);
+            if (f.color) css.push("color:" + f.color);
+            if (f.border) css.push("border:.5pt solid #4b5563");
+            if (f.align) css.push("text-align:" + f.align);
+            if (f.numFmt === "percent") css.push("mso-number-format:'0%'");
+            if (f.numFmt === "currency") css.push("mso-number-format:'\\0022Rp\\0022 \\#\\,\\#\\#0'");
+            const attr = isF ? ` x:fmla="${esc(raw)}"` : (isN ? ` x:num="${Number(raw)}"` : "");
+            line.push(raw.replace(/[\t\r\n]/g, " "));
+            tds.push(`<td style="${css.join(";")}"${attr}>${esc(raw)}</td>`);
+          }
+          tsv.push(line.join("\t"));
+          html.push("<tr>" + tds.join("") + "</tr>");
+        }
+        const onCopy = (e) => {
+          e.preventDefault();
+          e.clipboardData.setData("text/plain", tsv.join("\r\n"));
+          e.clipboardData.setData("text/html", `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><body><table>${html.join("")}</table></body></html>`);
+        };
+        document.addEventListener("copy", onCopy);
+        document.execCommand("copy");
+        document.removeEventListener("copy", onCopy);
+      }
+
       copySelection(cut) {
+        this.toSystemClipboard(this.getRangeBounds());
         const refs = this.getSelectedRefs();
         const { c1, r1 } = this.getRangeBounds();
         this.clipboard = {
