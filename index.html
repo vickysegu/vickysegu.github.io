@@ -886,6 +886,17 @@ body.light #app header::before{background:#e6e6e6}
 #view .msg-inbox{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;border-right:1px solid var(--ln);padding-right:clamp(14px,2vw,24px)}
 #view .msg-kicker{font-size:12px;font-weight:700;letter-spacing:.04em;margin:2px 0 7px;opacity:.82}
 #view .msg .pivot{margin:0 0 12px;padding:0 0 8px;gap:20px;position:static;background:none}
+@media(min-width:800px) and (max-width:1099px){
+#view .contact .hubwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;width:100%;min-width:0;overflow:visible}
+#view .contact .hubsec{width:auto;min-width:0}
+}
+@media(min-width:1100px){
+#view .contact .hubwrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;width:100%;min-width:0;overflow:visible}
+#view .contact .hubsec{width:auto;min-width:0}
+#view .contact .edu-list article{gap:12px}
+#view .contact .edu-list i{width:44px;height:44px;font-size:16px}
+#view .contact .edu-list b{font-size:19px}
+}
 #view .msg .pivot button{font-size:clamp(34px,4vw,46px);font-weight:300;line-height:1.12;letter-spacing:-.035em}
 #view .msg-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;min-height:30px}
 #view .msg-toolbar small{font-size:12px;color:var(--mut)}
@@ -1090,8 +1101,15 @@ function educationMarkup(){
  const rest=ordered.filter(e=>!preferred.includes(e));
  const list=[...preferred,...rest];
  if(!list.length)return none('Data pendidikan belum tersedia. Pastikan data.json berhasil dimuat.');
- return `<div class="education-list">${list.map(e=>{const level=rank(e.jenjang);const label=level===2?'S2':level===1?'S1':String(e.jenjang||'Pendidikan');const prodi=e.prodi&&e.prodi!=='N/A'?e.prodi:'Program studi tidak dicantumkan';return `<article class="education-item tl"><div class="education-level">${esc(e.tahun||'—')}</div><div class="education-detail"><em>${esc(label)}</em><b>${esc(e.pt||'Perguruan tinggi tidak dicantumkan')}</b><small>${esc(prodi)}</small></div></article>`}).join('')}</div>`;
+ const nm=v=>tc(v).replace(/\bYptk\b/i,'YPTK');
+ return `<div class="edu-list">${list.map(e=>`<article><i>${esc(e.jenjang||'—')}</i><div><b>${esc(e.prodi&&e.prodi!=='N/A'?e.prodi:'Program studi tidak dicantumkan')}</b><span>${esc(nm(e.pt||''))}</span><small>Lulus ${esc(e.tahun||'—')}</small></div></article>`).join('')}</div>`;
 }
+
+const norm=v=>String(v||'').toLowerCase().replace(/pemograman/g,'pemrograman').replace(/programing/g,'programming').replace(/[^a-z0-9]/g,'');
+const ALIAS={aplikasikomputer:'APLIKOM',dasarpemrogramani:'Dasar Pemrograman',webprogramming:'Pemrograman Web',uiux:'UI UX',networkingcloudcomputing:'Networking & Cloud Computing',sistemterintegrasi:'Sistem Terintegrasi'};
+function folderFor(n){const k=norm(n),dirs=(tree||[]).filter(f=>f.path.split('/').length>1).map(f=>f.path.split('/').slice(0,f.type==='tree'||f.type==='dir'?2:-1).join('/')).filter(p=>p.split('/').length===2);const hit=dirs.find(p=>norm(p.slice(7))===k||norm(p.slice(7))===norm(ALIAS[k]));return hit||(!tree&&ALIAS[k]?'Materi/'+ALIAS[k]:'')}
+const mkLink=n=>{const p=folderFor(n);return p?`<button type="button" class="mk-go" data-go="${esc(p)}">Buka materi ›</button>`:'<small class="mk-none">Folder materi belum ada</small>'};
+function mkRow(n,j,linked){const i=`<i style="background:${PAL[j%8]}">${esc(String(n).split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase())}</i>`,p=linked&&folderFor(n);return p?`<button type="button" class="mk" data-go="${esc(p)}">${i}<span>${esc(n)}<small>Buka materi ›</small></span></button>`:`<div class="mk">${i}<span>${esc(n)}${linked?'<small>Folder materi belum ada</small>':''}</span></div>`}
 
 const R={
 edu(){const p=D.profil;S.c??='profil';
@@ -1099,11 +1117,11 @@ edu(){const p=D.profil;S.c??='profil';
  :S.c==='info'?[['NIDN',p.nidn],['Program studi',tc(p.nama_prodi)],['Perguruan tinggi',tc(p.nama_pt)],['Keahlian','Sistem Informasi, Kecerdasan Buatan, Pemrograman Web']].map(([a,b])=>`<div class="row"><span><small>${a}</small>${esc(b||'—')}</span></div>`).join('')
  :educationMarkup();
  return `<div class="contact"><div><img class="big" src="profile.jpeg" onerror="this.onerror=null;this.src='profile.jpg'" alt="Foto profil"><h3>${esc(tc(p.nama))}</h3><small>Dosen Bisnis Digital</small></div><div>${pivot('c',[['profil','hubungi'],['info','info'],['riwayat','pendidikan']])}${info}</div></div>`},
-teach(){const M=[...D.mengajar].sort((a,b)=>/perintis/i.test(b.nama_kampus)-/perintis/i.test(a.nama_kampus)||last(b)-last(a));if(!M.length)return none('Belum ada data mengajar.');
+teach(){if(!tree)loadTree().then(()=>{if(cur==='teach'&&tree)render()});const M=[...D.mengajar].sort((a,b)=>/perintis/i.test(b.nama_kampus)-/perintis/i.test(a.nama_kampus)||last(b)-last(a));if(!M.length)return none('Belum ada data mengajar.');
  S.k??=0;S.m??='sem';const k=M[S.k]||M[0],C=k.mata_kuliah||[],G={};C.forEach(m=>sem(m.semester).forEach(t=>(G[t]??=[]).push(m.nama)));
- const T=Object.keys(G).sort((a,b)=>sk(b)-sk(a));
- const body=S.m==='sem'?T.map((t,i)=>`<details class="term" ${i?'':'open'}><summary><span>${esc(t)}${i?'':' <mark>Terbaru</mark>'}</span><small>${G[t].length} mata kuliah</small></summary>${G[t].map((n,j)=>`<div class="mk"><i style="background:${PAL[j%8]}">${esc(String(n).split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase())}</i>${esc(n)}</div>`).join('')}</details>`).join('')
- :C.map((m,i)=>`<div class="term mkc" style="border-color:${PAL[i%8]}">${esc(m.nama)}<div>${sem(m.semester).sort((a,b)=>sk(b)-sk(a)).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div>`).join('');
+ const T=Object.keys(G).sort((a,b)=>sk(b)-sk(a)),linked=/perintis/i.test(k.nama_kampus);
+ const body=S.m==='sem'?T.map((t,i)=>`<details class="term" ${i?'':'open'}><summary><span>${esc(t)}${i?'':' <mark>Terbaru</mark>'}</span><small>${G[t].length} mata kuliah</small></summary>${G[t].map((n,j)=>mkRow(n,j,linked)).join('')}</details>`).join('')
+ :C.map((m,i)=>`<div class="term mkc" style="border-color:${PAL[i%8]}">${esc(m.nama)}${linked?mkLink(m.nama):''}<div>${sem(m.semester).sort((a,b)=>sk(b)-sk(a)).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div>`).join('');
  return pivot('k',M.map((x,i)=>[i,x.nama_kampus||'Kampus']))+`<div class="seg">${chips('m',[['sem','Per semester'],['mk','Per mata kuliah']])}</div><div class="narrow">${body}</div>`},
 pub(){S.y??='all';S.s??='new';S.j??='all';const P=D.publikasi,jn=p=>p.jenis||'Lainnya',JS=[...new Set(P.map(jn))],ys=[...new Set(P.map(p=>String(p.tahun||'')).filter(Boolean))].sort(),max=Math.max(1,...ys.map(y=>P.filter(p=>String(p.tahun)===y).length));
  const L=P.filter(p=>(S.y==='all'||String(p.tahun)===S.y)&&(S.j==='all'||S.j==='__stat'||jn(p)===S.j)).sort((a,b)=>S.s==='cite'?citationCount(b)-citationCount(a):num(b.tahun)-num(a.tahun));
@@ -1116,11 +1134,11 @@ msg(){
  const r=readSet(),list=[...news].sort((a,b)=>String(b.tanggal||'').localeCompare(String(a.tanggal||''))),active=S.newsItem??history.state?.newsThread??null;
  const selected=S.ntab==='threads'?news.find(n=>nkey(n)===active):null;
  const name=esc(tc(D.profil.nama||'Vicky Setia Gunawan'));
- const arch=archSet(),f=S.nfil||'all';
+ const arch=archSet(),f=(S.nfil??='all');
  const threads=list.map((n,i)=>{const key=nkey(n),isRead=r.has(key),opened=active===key;if(f==='arch'?!arch.has(key):arch.has(key)||(f==='unread'&&isRead&&!opened))return'';return `<button type="button" class="thread${isRead?'':' unread'}${opened?' selected':''}" data-msg-item="${i}" aria-current="${opened?'page':'false'}"><b>${esc(n.judul)}</b><time>${shortDate(n.tanggal)}</time><span>${esc(n.isi||'')}</span></button>`}).join('');
- const inbox=S.ntab==='threads'?`<div class="msg-toolbar"><small>${unread()} belum dibaca</small>${unread()?'<button type="button" data-msg-action="read">Tandai semua dibaca</button>':''}</div><div class="msg-filter">${[['all','Semua'],['unread','Belum dibaca'],['arch','Arsip']].map(([v,t])=>`<button type="button" data-msg-filter="${v}" aria-pressed="${f===v}">${t}</button>`).join('')}</div><div class="pane threads">${threads||`<p class="nil">${f==='arch'?'Arsip kosong.':f==='unread'?'Semua sudah dibaca.':'Belum ada pengumuman.'}</p>`}</div>`:`<div class="pane online"><h4>recent</h4><a class="person" href="#edu"><img src="profile.jpeg" onerror="this.onerror=null;this.src='profile.jpg'" alt=""><span><b>${name}</b><small>available</small></span></a></div>`;
+ S.nfil??='all';const inbox=`<div class="msg-toolbar"><small>${unread()} belum dibaca</small>${unread()?'<button type="button" data-msg-action="read">Tandai semua dibaca</button>':''}</div><div class="pane threads">${threads||`<p class="nil">${f==='arch'?'Arsip kosong.':f==='unread'?'Semua sudah dibaca.':'Belum ada pengumuman.'}</p>`}</div>`;
  const detail=selected?`<article class="msg-detail-card"><div class="msg-detail-head"><button type="button" data-msg-action="back" aria-label="Kembali ke daftar">← <span>threads</span></button><time>${tgl(selected.tanggal)}</time></div><h2>${esc(selected.judul)}</h2><div class="msg-content">${esc(selected.isi||'').replace(/\r?\n/g,'<br>')}</div><div class="msg-detail-actions"><button type="button" data-msg-action="unread">Tandai belum dibaca</button><button type="button" data-msg-action="arch">${arch.has(active)?'Pulihkan':'Arsipkan'}</button></div></article>`:`<div class="msg-empty"><span aria-hidden="true">${ic('msg')}</span><p>Pilih pengumuman untuk membaca detailnya.</p><small>Pengumuman akan terbuka di sini.</small></div>`;
- return `<section class="msg" aria-label="Pengumuman"><div class="msg-layout${selected?' selected':''}"><div class="msg-inbox"><div class="msg-kicker">PENGUMUMAN</div>${pivot('ntab',[['threads','threads'],['online','online']])}${inbox}</div><div class="msg-detail">${detail}</div></div></section>`
+ return `<section class="msg" aria-label="Pengumuman"><div class="msg-layout${selected?' selected':''}"><div class="msg-inbox"><div class="msg-kicker">PENGUMUMAN</div>${pivot('nfil',[['all','semua'],['unread','belum dibaca'],['arch','arsip']])}${inbox}</div><div class="msg-detail">${detail}</div></div></section>`
 },
 github(){return `<div class="bar crumb" id="crumb"></div><div class="bar"><input class="field" id="gq" placeholder="Cari file atau folder" aria-label="Cari file"><button class="btn" id="mode" style="margin:0">Ubah tampilan</button></div><div class="files${S.list?' list':''}" id="files"></div>`},
 search(){return `<input class="field" id="q" style="width:100%" placeholder="Cari materi, publikasi, mata kuliah, pengabdian" aria-label="Cari"><div id="hits"></div>`}
@@ -1165,8 +1183,9 @@ const nice=n=>n.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').replace(/\s{2,}/g,' 
 function list(){const q=$('gq').value.toLowerCase();
  $('files').innerHTML=files.filter(f=>f.name.toLowerCase().includes(q)).map(f=>{const x=ext(f.name);
   if(f.type==='dir')return `<button class="file" data-path="${esc(f.path)}"><div class="thumb">${ic('folder').replace('class="','class="fold ')}</div><span class="cap"><b>${esc(f.name)}</b><small>Folder</small></span></button>`;
-  return `<button class="file" title="${esc(f.name)}" data-file="${esc(f.path)}"><div class="thumb" data-thumb="${esc(f.path)}"><span class="ext" style="--c:${COL[x]||'#555'}">${esc(x.toUpperCase())}</span></div><span class="cap"><b>${esc(nice(f.name))}</b><small>${esc(x.toUpperCase())}</small></span></button>`}).join('')||none('Tidak ada file.');
- document.querySelectorAll('[data-thumb]').forEach(e=>io.observe(e))}
+  return `<button class="file" title="${esc(f.name)}" data-file="${esc(f.path)}"><div class="thumb ftype">${fileIcon(x)}</div><span class="cap"><b>${esc(nice(f.name))}</b><small>${esc(x.toUpperCase())}</small></span></button>`}).join('')||none('Tidak ada file.');
+ }
+function fileIcon(x){x=x.toLowerCase();const n={doc:'docx',docx:'docx',ppt:'pptx',pptx:'pptx',xls:'xlsx',xlsx:'xlsx',csv:'csv',pdf:'pdf',txt:'txt',md:'txt',html:'html',htm:'html',zip:'zip',rar:'zip','7z':'zip',png:'photo',jpg:'photo',jpeg:'photo',gif:'photo',webp:'photo',svg:'vector',mp4:'video',webm:'video',mp3:'audio',wav:'audio',js:'code',py:'code',css:'code',json:'code',php:'code',java:'code',sql:'code'}[x]||'genericfile';return `<img src="https://res.cdn.office.net/files/fabric-cdn-prod_20261110.001/assets/item-types/48/${n}.svg" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ext',textContent:'${esc(x.toUpperCase().slice(0,4))}'}))">`}
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 async function page(doc,n,w){const p=await doc.getPage(n),v=p.getViewport({scale:w/p.getViewport({scale:1}).width}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;return c}
 const pdf=p=>pdfjsLib.getDocument({url:url(p),isEvalSupported:false}).promise;
@@ -1389,7 +1408,7 @@ function news_(){if(fresh||!tree)return fresh||new Set();const now=blobs().map(f
 let wait;
 function decorate(){const v=$('view');if(!tree){if(cur==='teach'||cur==='github'){clearTimeout(wait);wait=setTimeout(decorate,500)}return}
  const F=news_(),folders=[...new Set(blobs().map(f=>f.path.split('/')).filter(a=>a.length>2).map(a=>a[1]))];
- v.querySelectorAll('.mk,.mkc').forEach(m=>{if(m.dataset.go)return;const c=norm((m.classList.contains('mkc')?m.firstChild:m).textContent),hit=folders.filter(f=>{const n=norm(f);return n&&(n===c||n.length>3&&(' '+c+' ').includes(' '+n+' ')||c.length>3&&(' '+n+' ').includes(' '+c+' '))});
+ v.querySelectorAll('.mk,.mkc').forEach(m=>{if(cur==='teach'||m.dataset.go)return;const c=norm((m.classList.contains('mkc')?m.firstChild:m).textContent),hit=folders.filter(f=>{const n=norm(f);return n&&(n===c||n.length>3&&(' '+c+' ').includes(' '+n+' ')||c.length>3&&(' '+n+' ').includes(' '+c+' '))});
   if(hit.length===1){m.dataset.go='Materi/'+hit[0];m.classList.add('go');m.tabIndex=0;m.setAttribute('role','button')}});
  v.querySelectorAll('[data-file]').forEach(e=>{if(!e.querySelector('.more'))e.insertAdjacentHTML('beforeend','<span class="more" role="button" tabindex="0" aria-label="Opsi file">⋯</span>');if(F.has(e.dataset.file)&&!e.querySelector('.new'))e.insertAdjacentHTML('beforeend','<span class="new">baru</span>')});
  v.querySelectorAll('[data-path]:not(#crumb *)').forEach(e=>{if(!e.querySelector('.new')&&[...F].some(p=>p.startsWith(e.dataset.path+'/')))e.insertAdjacentHTML('beforeend','<span class="new">baru</span>')})}
@@ -1582,14 +1601,53 @@ render=function(){plain();const v=$('view');v.classList.remove('hub');const bar=
 $('view').addEventListener('wheel',e=>{const w=e.target.closest('.hubwrap');if(w&&!e.ctrlKey&&w.scrollWidth>w.clientWidth)w.scrollLeft+=e.deltaY},{passive:true});
 let was=wide();addEventListener('resize',()=>{if(wide()!==was){was=wide();if(cur==='edu')render()}});
 
-// Continuum: judul yang diketuk terbang menjadi judul halaman
-document.addEventListener('click',e=>{const r=e.target.closest('#all .row,#view .thread,#hits .row');if(!r||still())return;
- const src=r.querySelector('b,span:not(.sq)')||r,a=src.getBoundingClientRect(),f=document.createElement('div');f.id='w8fly';f.textContent=(src.firstChild?.textContent||'').trim().slice(0,32);f.style.left=a.left+'px';f.style.top=a.top+'px';document.body.append(f);
- f.animate([{transform:'none',opacity:1},{transform:`translate(${20-a.left}px,${20-a.top}px) scale(.75)`,opacity:0}],{duration:360,easing:'cubic-bezier(.1,.9,.2,1)'}).onfinish=()=>f.remove()},true);
-
 function hint(){if(localStorage.hint||cur)return;const d=mk('w8hint','Petunjuk');d.textContent=wide()?'Klik kanan untuk app bar, Ctrl+scroll untuk memperkecil.':'Tekan lama sebuah tile untuk mengaturnya.';
  const done=()=>{localStorage.hint=1;d.remove()};btn(d,'Oke',done);document.body.append(d);addEventListener(wide()?'contextmenu':'touchend',function f(e){if(wide()||document.querySelector('#tiles.edit')){done();removeEventListener(e.type,f)}});addEventListener('hashchange',()=>d.remove(),{once:true})}
 setTimeout(hint,6000);
+})();
+</script>
+<style id="light-wide">
+body.light:not(.open){background:#000!important}
+body.light #start{--bg:#000;--fg:#fff;--mut:#aaa;--pn:#1f1f1f;--ln:#333;color:#fff}
+@media(min-width:800px){
+body.light:not(.open){background:linear-gradient(#0a1423a6,#0a1423a6),url('bg.webp') center/cover,url('https://images.unsplash.com/photo-1723621901726-eacc52c8fc4d?q=80&w=2070&auto=format') center/cover #180052!important}
+body.light #app,body.light #app header,body.light #all{--bg:#fff;--fg:#000;--mut:#555;--pn:#f1f1f1;--ln:#ddd;background:#fff!important;color:#000!important}
+body.light #app header :is(button,a,h2,#title),body.light #view,body.light #view .pivot button,body.light #all .row{color:#000!important}
+body.light #view .pivot button:not(.on){color:#767676!important}
+body.light .sq,body.light .sq *{color:#fff!important}
+}
+</style>
+<style id="v7">
+#view .thumb.ftype{display:grid!important;place-items:center;background:none}
+#view .thumb.ftype img{width:40px;height:40px;object-fit:contain}
+#view .edu-list{display:grid;gap:10px;max-width:560px}
+#view .edu-list article{display:flex;gap:16px;align-items:flex-start;padding:4px 0 14px}
+#view .edu-list i{flex:none;width:56px;height:56px;background:var(--a);color:#fff;font:normal 20px "Segoe UI","Open Sans",sans-serif;display:flex;align-items:flex-end;padding:6px 8px}
+#view .edu-list b{display:block;font-weight:300;font-size:22px;line-height:1.2}
+#view .edu-list span{display:block;font-size:14px;margin-top:4px}
+#view .edu-list small{display:block;color:var(--a);margin-top:2px}
+#view button.mk{display:flex;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#view .mk span small{display:block;font-size:12px;color:var(--mut)}
+#view button.mk span small,#view .mk-go{color:var(--a)}
+#view .mk-go{display:block;background:none;border:0;padding:6px 0;cursor:pointer;font:inherit}
+#view .mk-none{display:block;color:var(--mut)}
+#view .msg .pivot button{font-size:clamp(26px,8vw,40px)}
+@media(min-width:800px){#view .msg .pivot button{font-size:24px}}
+#pdbar{position:fixed;right:0;bottom:0;width:100%;display:flex;justify-content:center;gap:34px;background:#1f1f1f;color:#fff;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:5}
+#pdbar button{background:none;border:0;color:#fff;font:11px "Segoe UI","Open Sans",sans-serif;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+#pdbar svg{width:36px;height:36px;padding:7px;border:2px solid;border-radius:50%;fill:none;stroke:currentColor;stroke-width:1.8}
+#pd.on{padding-bottom:100px!important}
+@media(min-width:800px){#pdbar{width:min(48vw,760px)}}
+</style>
+<script id="v7-js">
+(()=>{
+const base=pd;
+pd=function(on,i){base(on,i);if(!on||!$('pd').classList.contains('on'))return;$('pdbar')?.remove();const b=document.createElement('div');b.id='pdbar';
+ for(const[t,d,fn]of[['kembali','M20 12H5m7-7-7 7 7 7',()=>pdx()],['cari','M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500 21 21',()=>{pdx();setTimeout(()=>location.hash='search',120)}]]){const x=document.createElement('button');x.type='button';x.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${t}`;x.onclick=e=>{e.stopPropagation();fn()};b.append(x)}
+ $('pd').append(b)};
+document.addEventListener('click',e=>{const r=e.target.closest('#all .row,#view .thread,#hits .row');if(!r||r.matches('#sm,#tm,#pwa')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const src=r.querySelector('b,span:not(.sq)')||r,a=src.getBoundingClientRect(),f=document.createElement('div');f.id='w8fly';f.textContent=(src.firstChild?.textContent||'').trim().slice(0,32);f.style.left=a.left+'px';f.style.top=a.top+'px';document.body.append(f);
+ f.animate([{transform:'none',opacity:1},{transform:`translate(${20-a.left}px,${20-a.top}px) scale(.75)`,opacity:0}],{duration:360,easing:'cubic-bezier(.1,.9,.2,1)'}).onfinish=()=>f.remove()},true);
 })();
 </script>
 </body>
