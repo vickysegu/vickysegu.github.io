@@ -296,7 +296,7 @@
                 title: "Berat Volumetrik (Chargeable Weight) & Cargo Min 5 kg",
                 category: "Kalkulasi Ongkir",
                 main: "Perhitungan berat berdasarkan ruang kardus: (P × L × T) ÷ 6.000 untuk reguler/udara (standar internasional IATA ≈ 167 kg/m³ karena kapasitas pesawat lebih ketat di bobot), dan ÷ 4.000 (≈ 250 kg/m³, min. 5 kg) untuk cargo darat/laut agar ruang bak truk bertarif murah tidak merugi bila penuh barang ringan tapi besar.",
-                detail: "Ekspedisi selalu menagih angka TERBESAR antara berat fisik vs volumetrik. Pada SP003 (36×28×14 cm), berat fisiknya 1,3 kg, namun volumetriknya 2,35 kg (tertagih 3 kg). Jika toko hanya kirim berat fisik, toko menanggung selisih nombok 2 kg di tiap kiriman!",
+                detail: "Ekspedisi selalu menagih angka TERBESAR antara berat fisik vs volumetrik. Pada SP001 (31×21×12 cm) ke Jakarta, berat fisiknya 0,85 kg (1 kg), namun volumetriknya 1,302 kg (tertagih 2 kg). Jika toko hanya kirim berat fisik, toko menanggung selisih nombok Rp 28.000 di tiap kiriman!",
                 source: "Slide 5 & 6"
             },
             awb_resi: {
@@ -366,8 +366,8 @@
                 title: "Minimasi Data Pelanggan (UU PDP No. 27/2022)",
                 category: "Etika & Privasi Data",
                 main: "Prinsip hanya mengirimkan data pribadi yang benar-benar diperlukan ke pihak ketiga (API Kurir hanya butuh nama, HP tersamar, & alamat tujuan—BUKAN password hash, NIK, atau saldo rekening).",
-                detail: "Menjadi jembatan langsung menuju materi Keamanan API & Kepatuhan UU PDP No. 27 Tahun 2022 di Pertemuan 11.",
-                source: "Slide 10 & 16"
+                detail: "Prinsip kepatuhan privasi bisnis ini akan kembali diperdalam secara praktis pada sesi Tata Kelola & Etika Data (Pertemuan 14).",
+                source: "Slide 10 & 15"
             }
         };
 
@@ -382,8 +382,8 @@
         function term(key, customLabel) {
             const item = GLOSSARY_DB[key];
             if (!item) return customLabel || key;
-            const label = customLabel || item.title.split(' (')[0];
-            return '<span class="tech-term" onclick="showTerm(\'' + key + '\')">' + escapeHtml(label) + '</span>';
+            const text = customLabel || item.title.split(' (')[0];
+            return '<span class="tech-term" onclick="showTerm(\'' + key + '\')">' + escapeHtml(text) + '</span>';
         }
 
         function formatRp(angka) {
@@ -559,11 +559,11 @@
         let anim5Mode = 'akurat'; // 'lupa' | 'akurat'
         let anim5Step = 0;
 
-        // --- SIMULATOR #1 (SLIDE 6): Checkout Ongkir + Panel Merchant (Volumetrik & Cargo Min 5kg) ---
+        // --- SIMULATOR #1 (SLIDE 6): Checkout Ongkir + Panel Merchant (Start SP001->JKT, OFF/OFF agar efek demo dramatis!) ---
         const LOG1_PRODS = [
+            { sku: 'SP001', nama: 'Sneakers Pro',    harga: 450000, hpp: 280000, beratGr: 850,  p: 31, l: 21, t: 12 },
             { sku: 'SP003', nama: 'Boots Adventure', harga: 520000, hpp: 325000, beratGr: 1300, p: 36, l: 28, t: 14 },
             { sku: 'SP007', nama: 'Trail Hiker Pro', harga: 610000, hpp: 390000, beratGr: 1150, p: 34, l: 26, t: 13 },
-            { sku: 'SP001', nama: 'Sneakers Pro',    harga: 450000, hpp: 280000, beratGr: 850,  p: 31, l: 21, t: 12 },
             { sku: 'SP005', nama: 'Casual Canvas',   harga: 275000, hpp: 175000, beratGr: 680,  p: 29, l: 19, t: 11 }
         ];
         const LOG1_DESTS = {
@@ -573,11 +573,11 @@
             MKS: { label: 'Makassar (Sulawesi)',    reg: 49000, yes: 78000, cargo: 19500, etdReg: '4–6 hari', etdYes: '2–3 hari' }
         };
         let appLog1 = {
-            sku: 'SP003',
+            sku: 'SP001',
             qty: 1,
-            dest: 'MKS',
-            sendVolumetric: true,
-            enableCargo: true,
+            dest: 'JKT',
+            sendVolumetric: false,
+            enableCargo: false,
             showJson: false
         };
 
@@ -600,7 +600,7 @@
         let anim9Mode = 'otomatis'; // 'manual' | 'otomatis'
         let anim9Step = 0;
 
-        // --- SIMULATOR #3 (SLIDE 10): WhatsApp & Email Notification Studio ---
+        // --- SIMULATOR #3 (SLIDE 10): WhatsApp & Email Notification Studio (+ Banner Umpan Balik Visual) ---
         let appLog3 = {
             waOnline: true,
             antiSpam: true,
@@ -608,6 +608,10 @@
             sentEvents: {},
             waCount: 0,
             emailCount: 0,
+            lastFeedback: {
+                type: 'info',
+                msg: 'Siap diuji! Klik RESI_TERBIT 2× untuk melihat penahanan Anti-Spam, atau matikan saklar WA: OFF untuk menguji Fallback Email.'
+            },
             waMsgs: [{ time: '09:00', text: 'Halo! Ini WhatsApp resmi Toko Sepatu Nusantara. Klik tombol Event di kiri untuk menguji notifikasi otomatis!' }],
             emailMsgs: [],
             lastJson: '// Klik salah satu Event di sebelah kiri untuk mengintip Payload JSON & minimasi data UU PDP!'
@@ -726,14 +730,14 @@
                 exp: 'Benar! Prinsip decoupling & fallback memastikan gangguan layanan notifikasi tidak pernah memblokir transaksi.'
             },
             {
-                id: 5, tag: 'UU PDP (M11)',
+                id: 5, tag: 'Privasi UU PDP',
                 q: 'Sesuai prinsip minimasi data UU PDP No. 27/2022, data apa saja yang boleh dikirim ke API Ekspedisi / Notifikasi pihak ketiga?',
                 opts: [
                     { k: 'A', t: 'Seluruh kolom tabel pelanggan termasuk password_hash, NIK, & nomor rekening.' },
                     { k: 'B', t: 'Hanya data relevan pengiriman/notifikasi (nama penerima, nomor HP tersamar di label, & alamat tujuan).' }
                 ],
                 ans: 'B',
-                exp: 'Sempurna! Prinsip minimasi data ini menjadi pondasi langsung untuk Pertemuan 11 (Keamanan API & UU PDP).'
+                exp: 'Sempurna! Prinsip minimasi data pelanggan ini menjadi standar etika operasional di seluruh integrasi bisnis digital.'
             }
         ];
 
@@ -785,7 +789,7 @@
                                 </button>
                                 <button type="button" onclick="goToSlide(10)" class="w-full text-left flex items-center gap-3 p-2.5 rounded-2xl bg-white hover:bg-rose-50/50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 transition">
                                     <span class="w-8 h-8 rounded-xl bg-rose-600 text-white font-extrabold flex items-center justify-center shrink-0 text-xs">5</span>
-                                    <div class="text-xs"><strong class="text-slate-900 dark:text-white block">Margin Subsidi, Fallback &amp; Briefing LKM 10</strong><span class="text-slate-500">Slide 11–16 · Uji Rugi, 1-Klik Fallback, Kuis &amp; No-Code</span></div>
+                                    <div class="text-xs"><strong class="text-slate-900 dark:text-white block">Margin Subsidi, Fallback &amp; Briefing LKM 10</strong><span class="text-slate-500">Slide 11–16 · Uji Rugi, 1-Klik Fallback, Kuis &amp; Jembatan ERP</span></div>
                                 </button>
                             </div>
                         </div>
@@ -1034,7 +1038,7 @@
         // SLIDE 6: SIMULATOR APLIKASI ASLI #1 — Checkout Ongkir Volumetrik, Cargo Min 5kg & Panel Merchant
         function renderSlide6() {
             const p = LOG1_PRODS.find(function (x) { return x.sku === appLog1.sku; }) || LOG1_PRODS[0];
-            const d = LOG1_DESTS[appLog1.dest] || LOG1_DESTS.MKS;
+            const d = LOG1_DESTS[appLog1.dest] || LOG1_DESTS.JKT;
             const qty = appLog1.qty;
             const sendVol = appLog1.sendVolumetric;
             const enableCargo = appLog1.enableCargo;
@@ -1076,7 +1080,7 @@
                 });
             }
 
-            // Pelanggan otomatis memilih opsi paling ekonomis (Cargo jika qty >= 3 & lebih murah; selain itu REG)
+            // Pelanggan otomatis memilih opsi paling ekonomis yang tampil di layar checkout
             const cargoOpt = couriers.find(function (c) { return c.name === 'SiCepat GOKIL'; });
             const chosenC = (cargoOpt && cargoOpt.checkoutCost < couriers[0].checkoutCost) ? cargoOpt : couriers[0];
             const subtotal = p.harga * qty;
@@ -1102,11 +1106,12 @@
                         <div class="space-y-0.5">
                             <span class="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">🖥️ Simulator Aplikasi Asli #1 · Panel Merchant &amp; Checkout Ongkir</span>
                             <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Uji Berat Volumetrik (÷6.000) &amp; Titik Balik Cargo Min 5 kg (÷4.000)</h2>
-                            <p class="text-xs text-slate-600 dark:text-slate-300">Coba matikan <strong>Volumetrik: OFF</strong> untuk melihat <em>Nombok Toko</em>, lalu naikkan <strong>Qty jadi 3</strong> agar melihat pembeli otomatis pindah ke <strong>Cargo</strong>!</p>
+                            <p class="text-xs text-slate-600 dark:text-slate-300">Saat ini <strong>Volumetrik OFF</strong> (lihat <em>Nombok Toko</em>!). Nyalakan <strong>Volumetrik &amp; Cargo: ON</strong> lalu naikkan <strong>Qty ke 2–3</strong> agar melihat pembeli berpindah ke Cargo!</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                             <button type="button" onclick="appLog1.sendVolumetric=!appLog1.sendVolumetric;renderCurrentSlide();" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold transition ${sendVol ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">📐 Volumetrik: ${sendVol ? 'ON' : 'OFF'}</button>
                             <button type="button" onclick="appLog1.enableCargo=!appLog1.enableCargo;renderCurrentSlide();" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold transition ${enableCargo ? 'bg-teal-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}">🚛 Cargo: ${enableCargo ? 'ON' : 'OFF'}</button>
+                            <button type="button" onclick="appLog1PresetBoots()" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-950 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800 text-[11px] font-extrabold">🥾 Uji SP003 MKS</button>
                             <button type="button" onclick="appLog1.showJson=!appLog1.showJson;renderCurrentSlide();" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-mono font-extrabold ${appLog1.showJson ? 'bg-slate-900 text-teal-400 border-slate-700' : 'bg-slate-100 dark:bg-slate-800'}">{ } JSON</button>
                         </div>
                     </div>
@@ -1398,9 +1403,18 @@
             `;
         }
 
-        // SLIDE 10: SIMULATOR APLIKASI ASLI #3 — WhatsApp & Email Notification Studio
+        // SLIDE 10: SIMULATOR APLIKASI ASLI #3 — WhatsApp & Email Notification Studio (+ Banner Visual Anti-Spam)
         function renderSlide10() {
             const waCost = appLog3.waCount * 300;
+            const fb = appLog3.lastFeedback || { type: 'info', msg: '' };
+            const fbClsMap = {
+                info:   'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200',
+                ok:     'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-400 text-emerald-900 dark:text-emerald-200',
+                warn:   'bg-amber-50 dark:bg-amber-950/50 border-amber-400 text-amber-950 dark:text-amber-200',
+                danger: 'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-900 dark:text-rose-200',
+                sky:    'bg-sky-50 dark:bg-sky-950/50 border-sky-400 text-sky-900 dark:text-sky-200'
+            };
+
             const waBubbles = appLog3.waMsgs.slice(-4).map(function (m) {
                 return `<div class="p-2 rounded-xl bg-white dark:bg-slate-800 shadow-2xs text-[10.5px] leading-snug space-y-0.5 border border-slate-200/70 dark:border-slate-700"><div class="text-slate-800 dark:text-slate-100 whitespace-pre-line">${escapeHtml(m.text)}</div><div class="text-[9px] text-right text-slate-400 font-mono">${m.time} ✓✓</div></div>`;
             }).join('');
@@ -1430,15 +1444,20 @@
                     ${appLog3.showJson ? `<pre class="code-console max-h-24 overflow-y-auto pop-in">${escapeHtml(appLog3.lastJson)}</pre>` : ''}
 
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch my-auto">
-                        <div class="lg:col-span-7 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border flex flex-col justify-between gap-3">
+                        <div class="lg:col-span-7 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border flex flex-col justify-between gap-2.5">
                             <div class="space-y-1.5">
                                 <div class="text-[10.5px] font-extrabold uppercase text-slate-500">1. Picu Event Pesanan (ORD-P10-001 · AWB JNE-PDG-9001)</div>
                                 <div class="grid grid-cols-2 gap-2 text-xs">
-                                    <button type="button" onclick="appLog3Send('PAID')" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-left">✅ 1. Event PAID (Lunas)</button>
-                                    <button type="button" onclick="appLog3Send('RESI_TERBIT')" class="py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-left">📦 2. Event RESI_TERBIT</button>
-                                    <button type="button" onclick="appLog3Send('DELIVERED')" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-left">🎉 3. Event DELIVERED</button>
-                                    <button type="button" onclick="appLog3Send('RTS')" class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-left">⚠️ 4. Event RTS (Gagal)</button>
+                                    <button type="button" onclick="appLog3Send('PAID')" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-left">✅ 1. Event PAID (Lunas)</button>
+                                    <button type="button" onclick="appLog3Send('RESI_TERBIT')" class="py-2 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-left">📦 2. Event RESI_TERBIT</button>
+                                    <button type="button" onclick="appLog3Send('DELIVERED')" class="py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-left">🎉 3. Event DELIVERED</button>
+                                    <button type="button" onclick="appLog3Send('RTS')" class="py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-left">⚠️ 4. Event RTS (Gagal)</button>
                                 </div>
+                            </div>
+
+                            <!-- Banner Umpan Balik Visual Anti-Spam / Fallback -->
+                            <div class="px-3 py-2 rounded-xl border text-[11px] font-bold leading-snug pop-in ${fbClsMap[fb.type] || fbClsMap.info}">
+                                ${escapeHtml(fb.msg)}
                             </div>
 
                             <div class="grid grid-cols-3 gap-2 text-center font-mono text-xs">
@@ -1447,7 +1466,7 @@
                                 <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border"><span class="text-[10px] font-sans text-slate-400 block">ROI 500 Order/bln</span><strong class="text-indigo-600">~300rb vs CS 2,8jt</strong></div>
                             </div>
 
-                            <div class="space-y-1.5">
+                            <div class="space-y-1">
                                 <div class="text-[10.5px] font-extrabold uppercase text-sky-700 dark:text-sky-400">📧 Kotak Masuk Fallback Email (SMTP)</div>
                                 <div class="space-y-1.5">${emailRows}</div>
                             </div>
@@ -1542,7 +1561,7 @@
             `;
         }
 
-        // SLIDE 12: SIMULATOR APLIKASI ASLI #4 — Kalkulator Profit Subsidi Ongkir & 3PL Fulfillment
+        // SLIDE 12: SIMULATOR APLIKASI ASLI #4 — Kalkulator Profit Subsidi Ongkir & 3PL (Slider DOM-Only Anti-Stutter!)
         function renderSlide12() {
             const h = appLog4.harga;
             const hpp = appLog4.hpp;
@@ -1553,7 +1572,6 @@
             const laba = h - hpp - mdr - sub;
             const marginPct = h > 0 ? ((laba / h) * 100) : 0;
 
-            // Perbandingan 3PL Fulfillment Jakarta (Fee Rp 5.000 + Ongkir lokal Rp 10.000)
             const fulfTotalCost = 15000;
             const hematFulf = Math.max(0, ong - fulfTotalCost);
 
@@ -1580,12 +1598,12 @@
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch my-auto">
                         <div class="lg:col-span-6 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border space-y-3 text-xs">
                             <div class="space-y-1">
-                                <div class="flex justify-between font-bold"><span>Harga Jual Produk:</span><strong class="font-mono text-teal-700 dark:text-teal-300">${formatRp(h)}</strong></div>
-                                <input type="range" min="150000" max="800000" step="10000" value="${h}" oninput="appLog4.harga=parseInt(this.value,10);appLog4.hpp=Math.round(appLog4.harga*0.64);renderCurrentSlide();" class="w-full accent-teal-600">
+                                <div class="flex justify-between font-bold"><span>Harga Jual Produk:</span><strong id="log4HargaVal" class="font-mono text-teal-700 dark:text-teal-300">${formatRp(h)}</strong></div>
+                                <input type="range" min="150000" max="800000" step="10000" value="${h}" oninput="appLog4UpdateSlider('harga', this.value)" class="w-full accent-teal-600 cursor-pointer">
                             </div>
                             <div class="space-y-1">
-                                <div class="flex justify-between font-bold"><span>Tarif Ongkir Ekspedisi Riil:</span><strong class="font-mono text-indigo-700 dark:text-indigo-300">${formatRp(ong)}</strong></div>
-                                <input type="range" min="10000" max="150000" step="5000" value="${ong}" oninput="appLog4.ongkir=parseInt(this.value,10);renderCurrentSlide();" class="w-full accent-indigo-600">
+                                <div class="flex justify-between font-bold"><span>Tarif Ongkir Ekspedisi Riil:</span><strong id="log4OngkirVal" class="font-mono text-indigo-700 dark:text-indigo-300">${formatRp(ong)}</strong></div>
+                                <input type="range" min="10000" max="150000" step="5000" value="${ong}" oninput="appLog4UpdateSlider('ongkir', this.value)" class="w-full accent-indigo-600 cursor-pointer">
                             </div>
                             <div class="space-y-1.5 pt-1">
                                 <div class="font-bold text-slate-500">Mode Kebijakan Subsidi Toko:</div>
@@ -1599,21 +1617,21 @@
 
                         <div class="lg:col-span-6 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border flex flex-col justify-between gap-3 text-xs">
                             <div class="grid grid-cols-2 gap-2 font-mono">
-                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border"><span class="font-sans text-[10px] text-slate-400 block">HPP Modal</span><strong>-${formatRp(hpp)}</strong></div>
-                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border"><span class="font-sans text-[10px] text-slate-400 block">MDR BI 0,7%</span><strong class="text-rose-600">-${formatRp(mdr)}</strong></div>
-                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border"><span class="font-sans text-[10px] text-slate-400 block">Subsidi Ditanggung Toko</span><strong class="text-amber-600">-${formatRp(sub)}</strong></div>
-                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border"><span class="font-sans text-[10px] text-slate-400 block">Ongkir Dibayar Pembeli</span><strong class="text-indigo-600">${formatRp(buyerOng)}</strong></div>
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border"><span class="font-sans text-[10px] text-slate-400 block">HPP Modal</span><strong id="log4HppVal">-${formatRp(hpp)}</strong></div>
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border"><span class="font-sans text-[10px] text-slate-400 block">MDR BI 0,7%</span><strong id="log4MdrVal" class="text-rose-600">-${formatRp(mdr)}</strong></div>
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border"><span class="font-sans text-[10px] text-slate-400 block">Subsidi Ditanggung Toko</span><strong id="log4SubVal" class="text-amber-600">-${formatRp(sub)}</strong></div>
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border"><span class="font-sans text-[10px] text-slate-400 block">Ongkir Dibayar Pembeli</span><strong id="log4BuyerOngVal" class="text-indigo-600">${formatRp(buyerOng)}</strong></div>
                             </div>
 
-                            <div class="p-3.5 rounded-2xl border-2 space-y-1 ${statusCls}">
-                                <div class="flex items-center justify-between">
-                                    <span class="font-extrabold text-xs">${statusText}</span>
-                                    <span class="font-mono text-base font-extrabold">${formatRp(laba)} (${marginPct.toFixed(1)}%)</span>
+                            <div id="log4StatusBox" class="p-3.5 rounded-2xl border-2 space-y-1 ${statusCls}">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span id="log4StatusText" class="font-extrabold text-xs">${statusText}</span>
+                                    <span id="log4LabaText" class="font-mono text-base font-extrabold">${formatRp(laba)} (${marginPct.toFixed(1)}%)</span>
                                 </div>
                             </div>
 
                             <div class="p-2.5 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-[11px] text-slate-700 dark:text-slate-200">
-                                🏢 <strong>Wawasan 3PL Fulfillment (Padang vs Gudang Mitra Jakarta):</strong> Untuk pembeli Jawa, kirim dari Padang kena ongkir <strong>${formatRp(ong)}</strong>; jika titip stok di 3PL Jakarta (~Rp 5rb fee + Rp 10rb lokal = <strong>Rp 15.000</strong>), potensi hemat ongkir mencapai <strong>${formatRp(hematFulf)}/order</strong>!
+                                🏢 <strong>Wawasan 3PL Fulfillment (Padang vs Gudang Mitra Jakarta):</strong> Untuk pembeli Jawa, kirim dari Padang kena ongkir <strong id="log4FulfOng">${formatRp(ong)}</strong>; jika titip stok di 3PL Jakarta (~Rp 5rb fee + Rp 10rb lokal = <strong>Rp 15.000</strong>), potensi hemat ongkir mencapai <strong id="log4FulfHemat">${formatRp(hematFulf)}/order</strong>!
                             </div>
                         </div>
                     </div>
@@ -1840,7 +1858,7 @@
                     <div class="flex flex-wrap items-start justify-between gap-2">
                         <div class="space-y-0.5">
                             <span class="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">Babak 6 · Kuis Kilat Pertemuan 10</span>
-                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Uji Cepat Volumetrik, COD RTS, WA API &amp; UU PDP</h2>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Uji Cepat Volumetrik, COD RTS, WA API &amp; Privasi Data</h2>
                             <p class="text-xs text-slate-600 dark:text-slate-300">Jawab 5 soal singkat berikut sebelum kita beralih ke Praktikum Browser Lab LKM 10.</p>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
@@ -1851,12 +1869,12 @@
 
                     <div class="space-y-2 my-auto">${rows}</div>
 
-                    ${slideTransitionNote("Terakhir di Slide 16: Briefing Browser Lab LKM 10 (Tanpa XAMPP) & Wawasan No-Code + Jembatan UU PDP (Pertemuan 11)!")}
+                    ${slideTransitionNote("Terakhir di Slide 16: Briefing Browser Lab LKM 10 (Tanpa XAMPP), No-Code & Jembatan ke Pertemuan 11 (ERP & SCM)!")}
                 </div>
             `;
         }
 
-        // SLIDE 16: Briefing Browser Lab LKM 10 (Tanpa XAMPP) + No-Code Integration & Jembatan UU PDP M11
+        // SLIDE 16: Briefing Browser Lab LKM 10 (Tanpa XAMPP) + No-Code & Jembatan Pertemuan 11 (ERP & SCM)
         function renderSlide16() {
             const isLab = slide16Tab === 'lab';
             let tabBodyHtml = '';
@@ -1897,14 +1915,14 @@
                             </p>
                         </div>
 
-                        <div class="p-5 rounded-3xl bg-rose-50/70 dark:bg-rose-950/30 border-2 border-rose-400 dark:border-rose-800 space-y-2.5">
+                        <div class="p-5 rounded-3xl bg-indigo-50/70 dark:bg-indigo-950/30 border-2 border-indigo-400 dark:border-indigo-800 space-y-2.5">
                             <div class="flex items-center justify-between">
-                                <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-extrabold">🔐 JEMBATAN MINGGU 11</span>
-                                <span class="font-mono text-xs font-bold text-rose-700 dark:text-rose-300">UU PDP No. 27/2022</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-extrabold">🏢 JEMBATAN MINGGU 11</span>
+                                <span class="font-mono text-xs font-bold text-indigo-700 dark:text-indigo-300">ERP &amp; SCM Terpadu</span>
                             </div>
-                            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Keamanan API &amp; Pelindungan Data Pribadi</h3>
+                            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Dari Modul Terpisah Menuju ERP &amp; Rantai Pasok (SCM)</h3>
                             <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                                Makin banyak pihak ketiga yang kita hubungi (Payment, Kurir, WA), makin besar pula tanggung jawab menjaga ${term('uu_pdp_logistik', 'privasi data pelanggan')}. Minggu depan kita bedah <strong>OWASP API Security, Rotasi Kunci, Data Masking, &amp; Kepatuhan UU PDP</strong>!
+                                Kita sudah menghubungkan Toko, Pembayaran, Gudang, dan Logistik. Minggu depan kita naik ke skala perusahaan: menyatukan <strong>Pembelian, Inventaris, Keuangan, &amp; Pemasok (ERP &amp; SCM)</strong> serta mengevaluasi keputusan strategis <strong>Buy vs Build</strong> (Odoo / Accurate vs <em>Custom</em>)!
                             </p>
                         </div>
                     </div>
@@ -1921,7 +1939,7 @@
                         </div>
                         <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border text-xs font-extrabold shrink-0">
                             <button type="button" onclick="slide16Tab='lab';renderCurrentSlide();" class="px-3 py-1.5 rounded-xl transition ${isLab ? 'bg-teal-600 text-white' : 'text-slate-600 dark:text-slate-300'}">🧪 Browser Lab LKM 10</button>
-                            <button type="button" onclick="slide16Tab='nocode';renderCurrentSlide();" class="px-3 py-1.5 rounded-xl transition ${!isLab ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'}">⚡ No-Code &amp; UU PDP (M11)</button>
+                            <button type="button" onclick="slide16Tab='nocode';renderCurrentSlide();" class="px-3 py-1.5 rounded-xl transition ${!isLab ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'}">⚡ No-Code &amp; ERP (M11)</button>
                         </div>
                     </div>
 
@@ -1953,8 +1971,8 @@
             { id: 12, category: "🖥️ Aplikasi Asli #4",      title: "Kalkulator Profit Subsidi Ongkir (Uji Kasus Rugi) & 3PL Fulfillment",     render: renderSlide12 },
             { id: 13, category: "Babak 5 · Fallback",       title: "Strategi Fallback 3 Skenario Gangguan API Mitra (Simulasi 1-Klik)",       render: renderSlide13 },
             { id: 14, category: "Babak 6 · Diskusi",        title: "Diskusi Kelas (Timer 2:00) & 3 Studi Kasus Keputusan Manajer",            render: renderSlide14 },
-            { id: 15, category: "Babak 6 · Kuis Kilat",     title: "Kuis Kilat Pertemuan 10 (5 Soal Volumetrik, RTS, WA API & UU PDP)",       render: renderSlide15 },
-            { id: 16, category: "Briefing LKM 10",          title: "Briefing Browser Lab LKM 10 (Tanpa XAMPP), No-Code & Jembatan M11",       render: renderSlide16 }
+            { id: 15, category: "Babak 6 · Kuis Kilat",     title: "Kuis Kilat Pertemuan 10 (5 Soal Volumetrik, RTS, WA API & Privasi)",    render: renderSlide15 },
+            { id: 16, category: "Briefing LKM 10",          title: "Briefing Browser Lab LKM 10 (Tanpa XAMPP), No-Code & Jembatan ERP M11",   render: renderSlide16 }
         ];
 
         function renderCurrentSlide() {
@@ -2085,6 +2103,16 @@
             renderCurrentSlide();
         }
 
+        // --- Simulator #1 (Slide 6): Preset Uji Boots SP003 ke Makassar ---
+        function appLog1PresetBoots() {
+            appLog1.sku = 'SP003';
+            appLog1.dest = 'MKS';
+            appLog1.qty = 1;
+            appLog1.sendVolumetric = false;
+            appLog1.enableCargo = false;
+            renderCurrentSlide();
+        }
+
         // --- Simulator #2 (Slide 8): Scanner Kurir & RTS COD ---
         function appLog2CreateAwb() {
             if (appLog2.awb) return;
@@ -2138,10 +2166,15 @@
             renderCurrentSlide();
         }
 
-        // --- Simulator #3 (Slide 10): WhatsApp & Email Notification Studio ---
+        // --- Simulator #3 (Slide 10): WhatsApp & Email Notification Studio (+ Banner Umpan Balik Visual) ---
         function appLog3Send(ev) {
             const jam = getJamNow();
-            if (appLog3.antiSpam && appLog3.sentEvents[ev]) {
+            const isDup = !!appLog3.sentEvents[ev];
+            if (appLog3.antiSpam && isDup) {
+                appLog3.lastFeedback = {
+                    type: 'warn',
+                    msg: '🛡️ Anti-Spam Aktif: Kiriman ganda event ' + ev + ' berhasil ditahan (Skipped)! Nomor WA toko aman dari blokir spam.'
+                };
                 appLog3.lastJson = JSON.stringify({
                     status: 'SKIPPED_DEDUPLICATED',
                     event: ev,
@@ -2171,9 +2204,16 @@
             if (appLog3.waOnline) {
                 appLog3.waCount++;
                 appLog3.waMsgs.push({ time: jam, text: txt });
+                appLog3.lastFeedback = isDup
+                    ? { type: 'danger', msg: '⚠️ PERINGATAN SPAM! Event ' + ev + ' terkirim ganda karena Anti-Spam OFF — boros biaya & rawan blokir nomor WA!' }
+                    : { type: 'ok', msg: '✅ Event ' + ev + ' terkirim ke HP Pembeli via WA Utility (~Rp 300). Klik tombol yang sama lagi untuk tes Anti-Spam!' };
             } else {
                 appLog3.emailCount++;
                 appLog3.emailMsgs.push({ time: jam, subject: '[Fallback SMTP] ' + ev + ' · ORD-P10-001', body: txt });
+                appLog3.lastFeedback = {
+                    type: 'sky',
+                    msg: '📧 WA Gateway OFF (HTTP 503): Event ' + ev + ' otomatis dialihkan ke Fallback Email SMTP tanpa memacetkan proses toko!'
+                };
             }
             renderCurrentSlide();
         }
@@ -2181,6 +2221,10 @@
         function resetAppLog3() {
             appLog3 = {
                 waOnline: true, antiSpam: true, showJson: false, sentEvents: {}, waCount: 0, emailCount: 0,
+                lastFeedback: {
+                    type: 'info',
+                    msg: 'Siap diuji! Klik RESI_TERBIT 2× untuk melihat penahanan Anti-Spam, atau matikan saklar WA: OFF untuk menguji Fallback Email.'
+                },
                 waMsgs: [{ time: '09:00', text: 'Halo! Ini WhatsApp resmi Toko Sepatu Nusantara. Klik tombol Event di kiri untuk menguji notifikasi otomatis!' }],
                 emailMsgs: [],
                 lastJson: '// Klik salah satu Event di sebelah kiri untuk mengintip Payload JSON & minimasi data UU PDP!'
@@ -2188,7 +2232,47 @@
             renderCurrentSlide();
         }
 
-        // --- Simulator #4 (Slide 12): Preset Otomatis Termasuk Uji Kasus Rugi (Gratis Penuh) ---
+        // --- Simulator #4 (Slide 12): Update Slider DOM-Only (Halus) + Preset ---
+        function appLog4UpdateSlider(field, rawVal) {
+            const val = parseInt(rawVal, 10) || 0;
+            if (field === 'harga') {
+                appLog4.harga = val;
+                appLog4.hpp = Math.round(val * 0.64);
+            } else if (field === 'ongkir') {
+                appLog4.ongkir = val;
+            }
+            const h = appLog4.harga;
+            const hpp = appLog4.hpp;
+            const ong = appLog4.ongkir;
+            const mdr = h > 100000 ? Math.round(h * 0.007) : 0;
+            const sub = appLog4.mode === 'full' ? ong : (appLog4.mode === 'cap' ? Math.min(appLog4.capVal, ong) : 0);
+            const buyerOng = Math.max(0, ong - sub);
+            const laba = h - hpp - mdr - sub;
+            const marginPct = h > 0 ? ((laba / h) * 100) : 0;
+            const hematFulf = Math.max(0, ong - 15000);
+
+            const statusCls = laba < 0
+                ? 'p-3.5 rounded-2xl border-2 space-y-1 bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-800 dark:text-rose-200'
+                : (marginPct < 15
+                    ? 'p-3.5 rounded-2xl border-2 space-y-1 bg-amber-50 dark:bg-amber-950/40 border-amber-500 text-amber-900 dark:text-amber-200'
+                    : 'p-3.5 rounded-2xl border-2 space-y-1 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-800 dark:text-emerald-200');
+            const statusText = laba < 0 ? '🚨 RUGI BERSIH! Subsidi Membakar Modal' : (marginPct < 15 ? '⚠️ MARGIN TIPIS (< 15%)' : '✅ PROFIT SEHAT (> 15%)');
+
+            const setText = function (id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; };
+            setText('log4HargaVal', formatRp(h));
+            setText('log4OngkirVal', formatRp(ong));
+            setText('log4HppVal', '-' + formatRp(hpp));
+            setText('log4MdrVal', '-' + formatRp(mdr));
+            setText('log4SubVal', '-' + formatRp(sub));
+            setText('log4BuyerOngVal', formatRp(buyerOng));
+            setText('log4StatusText', statusText);
+            setText('log4LabaText', formatRp(laba) + ' (' + marginPct.toFixed(1) + '%)');
+            setText('log4FulfOng', formatRp(ong));
+            setText('log4FulfHemat', formatRp(hematFulf) + '/order');
+            const box = document.getElementById('log4StatusBox');
+            if (box) box.className = statusCls;
+        }
+
         function appLog4Preset(harga, hpp, ongkir, mode) {
             appLog4.harga = harga;
             appLog4.hpp = hpp;
