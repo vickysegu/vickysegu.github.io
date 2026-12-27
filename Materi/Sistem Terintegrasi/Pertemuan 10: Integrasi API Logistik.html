@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pertemuan 10: Integrasi API Logistik (Cek Ongkir &amp; Tracking) &amp; Notifikasi Otomatis (BD5231)</title>
+    <!-- Tailwind CSS CDN untuk tata letak responsif & mode terang/gelap -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                            mono: ['"JetBrains Mono"', 'monospace']
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Istilah penting interaktif bergaya Logistik & CX (Teal/Emerald) */
+        .tech-term {
+            color: #0d9488;
+            font-weight: 700;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+            text-underline-offset: 3px;
+            cursor: pointer;
+            transition: color 0.15s ease, opacity 0.15s ease;
+        }
+        .dark .tech-term { color: #2dd4bf; }
+        .tech-term:hover { color: #0f766e; opacity: 0.85; }
+        .dark .tech-term:hover { color: #5eead4; }
+
+        /* Pengaman anti-terpotong di proyektor, laptop, maupun ponsel */
+        #slideViewport, #slideViewport p, #slideViewport span, #slideViewport div,
+        #slideViewport h2, #slideViewport h3, #slideViewport h4, #slideViewport button {
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+        }
+
+        .slide-enter {
+            animation: fadeSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.35); transform: scale(1); }
+            50% { box-shadow: 0 0 0 10px rgba(13, 148, 136, 0); transform: scale(1.02); }
+        }
+        .pulse-glow { animation: pulseGlow 1.9s ease-in-out infinite; }
+
+        /* Animasi paket/sinyal diperlambat (2.7s–2.8s) agar nyaman diamati saat dijelaskan */
+        @keyframes packetMoveRight {
+            0%   { left: 2%;  opacity: 0; transform: scale(0.92); }
+            12%  { opacity: 1; transform: scale(1); }
+            88%  { opacity: 1; transform: scale(1); }
+            100% { left: 76%; opacity: 0; transform: scale(0.92); }
+        }
+        @keyframes packetMoveLeft {
+            0%   { left: 76%; opacity: 0; transform: scale(0.92); }
+            12%  { opacity: 1; transform: scale(1); }
+            88%  { opacity: 1; transform: scale(1); }
+            100% { left: 2%;  opacity: 0; transform: scale(0.92); }
+        }
+        @keyframes packetMoveFlow {
+            0%   { left: 4%;  opacity: 0; }
+            12%  { opacity: 1; }
+            88%  { opacity: 1; }
+            100% { left: 82%; opacity: 0; }
+        }
+        .packet-right { animation: packetMoveRight 2.7s ease-in-out infinite; }
+        .packet-left  { animation: packetMoveLeft  2.7s ease-in-out infinite; }
+        .packet-flow  { animation: packetMoveFlow  2.8s ease-in-out infinite; }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.97); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .pop-in { animation: popIn 0.32s ease-out; }
+
+        /* Bingkai mock HP cerah & nyaman dipandang */
+        .phone-frame {
+            border: 6px solid #1e293b;
+            border-radius: 1.75rem;
+            box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.2);
+        }
+        .dark .phone-frame {
+            border-color: #334155;
+        }
+
+        pre.code-console {
+            background: #090d16;
+            color: #e2e8f0;
+            border-radius: 0.9rem;
+            padding: 0.75rem 0.95rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            line-height: 1.55;
+            overflow-x: auto;
+            border: 1px solid #1e293b;
+            margin: 0;
+        }
+
+        /* Latar chat bergaya WhatsApp terang/gelap yang bersih */
+        .wa-bg {
+            background-color: #efeae2;
+            background-image: radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px);
+            background-size: 14px 14px;
+        }
+        .dark .wa-bg {
+            background-color: #0b141a;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #334155; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors duration-200">
+
+    <!-- Header Navigasi Atas (Bersih & Rapi) -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+        <div class="w-full h-1 bg-slate-100 dark:bg-slate-800">
+            <div id="topProgressBar" class="h-full bg-teal-600 dark:bg-teal-500 transition-all duration-300" style="width: 6.25%;"></div>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" onclick="toggleSlideDrawer()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-2 text-xs sm:text-sm font-bold shrink-0">
+                    <i class="fa-solid fa-bars-staggered text-teal-600 dark:text-teal-400"></i>
+                    <span class="hidden sm:inline">Daftar Slide</span>
+                    <span id="slideCounterBadge" class="px-2 py-0.5 text-xs rounded-lg bg-teal-600 text-white font-bold">1 / 16</span>
+                </button>
+
+                <div class="hidden md:flex items-center gap-2.5 min-w-0">
+                    <span id="slideCategoryPill" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300 shrink-0">
+                        Sampul · M10
+                    </span>
+                    <h1 id="headerSlideTitle" class="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
+                        Integrasi API Logistik (Cek Ongkir &amp; Tracking) &amp; Notifikasi Otomatis
+                    </h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="openGlossaryIndex()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold flex items-center gap-2 transition">
+                    <i class="fa-solid fa-book-open text-teal-600 dark:text-teal-400"></i>
+                    <span>Kamus</span>
+                </button>
+
+                <button type="button" onclick="toggleTheme()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition" title="Ganti Tema Layar">
+                    <i id="themeIcon" class="fa-solid fa-moon text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Drawer Daftar Slide -->
+    <div id="slideDrawerBackdrop" onclick="toggleSlideDrawer()" class="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-40 hidden opacity-0 transition-opacity duration-200"></div>
+    <aside id="slideDrawer" class="fixed top-0 left-0 bottom-0 w-80 sm:w-96 bg-white dark:bg-slate-900 z-50 shadow-2xl border-r border-slate-200 dark:border-slate-800 transform -translate-x-full transition-transform duration-200 flex flex-col">
+        <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">Sistem Terintegrasi (BD5231) · UPERTIS</span>
+                <h2 class="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">Pertemuan 10: Logistik &amp; Notifikasi</h2>
+            </div>
+            <button type="button" onclick="toggleSlideDrawer()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div id="drawerSlideList" class="p-3.5 overflow-y-auto space-y-1 flex-1"></div>
+        <div class="p-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
+            <span>4 Animasi Konsep + 4 Simulator Aplikasi</span>
+            <span class="font-bold">16 Slide</span>
+        </div>
+    </aside>
+
+    <!-- Area Konten Slide Utama -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-5 flex flex-col justify-center">
+        <div id="slideViewport" class="bg-white dark:bg-slate-900 rounded-3xl shadow-xs border border-slate-200/80 dark:border-slate-800 p-5 sm:p-8 lg:p-9 min-h-[545px] flex flex-col justify-between relative overflow-hidden">
+            <div class="py-12 text-center text-sm text-slate-500">Memuat materi interaktif Pertemuan 10...</div>
+        </div>
+    </main>
+
+    <!-- Footer Navigasi Bawah -->
+    <footer class="sticky bottom-0 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 py-3 px-4 sm:px-6">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+            <button type="button" id="prevSlideBtn" onclick="changeSlide(-1)" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+                <i class="fa-solid fa-arrow-left text-xs"></i>
+                <span>Sebelumnya</span>
+            </button>
+
+            <div id="slideDotsContainer" class="hidden md:flex items-center gap-1.5 flex-wrap justify-center"></div>
+
+            <div class="md:hidden text-xs font-bold text-slate-500 dark:text-slate-400" id="mobileFooterCounter">1 / 16</div>
+
+            <button type="button" id="nextSlideBtn" onclick="changeSlide(1)" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-teal-600 hover:bg-teal-700 text-white transition flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+                <span id="nextBtnText">Selanjutnya</span>
+                <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Modal Penjelasan Istilah -->
+    <div id="termModalBackdrop" onclick="closeTermModal()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl slide-enter">
+            <div class="flex items-start justify-between gap-4 mb-4">
+                <div>
+                    <span id="termCategoryBadge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300">Kategori</span>
+                    <h3 id="termTitle" class="text-xl font-extrabold text-slate-900 dark:text-white mt-1.5">Nama Istilah</h3>
+                </div>
+                <button type="button" onclick="closeTermModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <p id="termMainDesc" class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-700/70"></p>
+                <div class="p-3.5 rounded-2xl bg-teal-50/60 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800/70">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400 mb-1">Penerapan di Toko Sepatu Nusantara:</div>
+                    <p id="termDetailDesc" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-slate-800 text-xs px-1">
+                    <span id="termSourceName" class="font-semibold text-slate-400">Referensi</span>
+                    <button type="button" onclick="closeTermModal(); openGlossaryIndex();" class="font-bold text-teal-600 dark:text-teal-400 hover:underline flex items-center gap-1.5">
+                        <span>Buka Kamus Lengkap</span>
+                        <i class="fa-solid fa-book-open text-[10px]"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Kamus Lengkap -->
+    <div id="glossaryModalBackdrop" onclick="closeGlossaryIndex()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden slide-enter">
+            <div class="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Kamus Bisnis Digital — Pertemuan 10 (Logistik &amp; CX)</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Penjelasan ramah bisnis mengenai API ongkir, volumetrik, cargo, AWB, COD/RTS, WA API, &amp; No-Code.</p>
+                </div>
+                <button type="button" onclick="closeGlossaryIndex()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                    <input id="glossarySearchInput" oninput="renderGlossaryList(this.value)" type="text" placeholder="Cari istilah: Agregator, Volumetrik, Cargo, AWB, RTS COD, WISMO, Fallback, No-Code, UU PDP..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                </div>
+            </div>
+            <div id="glossaryListGrid" class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. KAMUS ISTILAH BISNIS DIGITAL — PERTEMUAN 10 (LOGISTIK & NOTIFIKASI)
+           ===================================================================== */
+        const GLOSSARY_DB = {
+            agregator_logistik: {
+                title: "Agregator API Logistik (RajaOngkir / Biteship / Komerce)",
+                category: "Ekosistem Logistik",
+                main: "Platform perantara yang menyatukan banyak ekspedisi (JNE, J&T, SiCepat, Pos, AnterAja) ke dalam satu API standar untuk cek ongkir, cetak resi otomatis, dan pelacakan paket.",
+                detail: "Toko Sepatu Nusantara di Padang cukup mengintegrasikan 1 API agregator tanpa perlu mendaftar & memelihara 5 API ekspedisi terpisah.",
+                source: "Slide 2 & 3"
+            },
+            area_mapping: {
+                title: "Address Normalization & Area ID Mapping",
+                category: "Integrasi Data",
+                main: "Pemetaan alamat pembeli ke ID Kecamatan / Kode Pos baku milik API ekspedisi. Penyebab #1 gagalnya cek ongkir adalah input alamat ketikan bebas (typo) seperti 'Lubeg, Pdg'.",
+                detail: "Formulir checkout wajib memakai dropdown bertingkat (Provinsi → Kota → Kecamatan/Kode Pos) agar payload JSON selalu cocok dengan tabel wilayah ekspedisi.",
+                source: "Slide 3"
+            },
+            berat_volumetrik: {
+                title: "Berat Volumetrik (Chargeable Weight) & Cargo Min 5 kg",
+                category: "Kalkulasi Ongkir",
+                main: "Perhitungan berat berdasarkan ruang kardus: (P × L × T) ÷ 6.000 untuk reguler/udara (standar internasional IATA ≈ 167 kg/m³ karena kapasitas pesawat lebih ketat di bobot), dan ÷ 4.000 (≈ 250 kg/m³, min. 5 kg) untuk cargo darat/laut agar ruang bak truk bertarif murah tidak merugi bila penuh barang ringan tapi besar.",
+                detail: "Ekspedisi selalu menagih angka TERBESAR antara berat fisik vs volumetrik. Pada SP003 (36×28×14 cm), berat fisiknya 1,3 kg, namun volumetriknya 2,35 kg (tertagih 3 kg). Jika toko hanya kirim berat fisik, toko menanggung selisih nombok 2 kg di tiap kiriman!",
+                source: "Slide 5 & 6"
+            },
+            awb_resi: {
+                title: "Nomor Resi / AWB (Airway Bill) Otomatis",
+                category: "Fulfillment & Tracking",
+                main: "Kode pelacakan unik yang diterbitkan sistem ekspedisi (Booking API) begitu pesanan lunas (PAID), sekaligus menghasilkan label pengiriman siap tempel di kardus.",
+                detail: "Dengan resi otomatis (misal JNE-PDG-9001), staf gudang tidak perlu mengetik ulang nomor resi manual satu per satu sehingga bebas salah ketik.",
+                source: "Slide 4 & 7"
+            },
+            cod_rts: {
+                title: "COD (Cash on Delivery) & Risiko Retur RTS (Return to Sender)",
+                category: "Operasional E-Commerce RI",
+                main: "RTS terjadi ketika paket COD ditolak penerima atau alamat gagal di depan kurir lalu dikembalikan ke toko. Toko menanggung ongkir pergi–pulang hangus, COD fee 3%–4%, dan modal barang tertahan 7–14 hari.",
+                detail: "Stok fisik di db_gudang baru boleh dikembalikan (+1 via stok-masuk.php) SETELAH kardus fisik tiba kembali di Padang dan lolos cek kondisi (QC).",
+                source: "Slide 4, 8 & 13"
+            },
+            wismo: {
+                title: "WISMO (Where Is My Order?) & ROI WA Business API",
+                category: "Customer Experience (CX)",
+                main: "Pertanyaan berulang dari pembeli ('Kak, barangku sudah dikirim belum? Mana resinya?') yang menyedot 40%–60% waktu kerja CS. WA Business API resmi (~Rp 300/pesan utility) jauh lebih hemat daripada menggaji admin CS tambahan.",
+                detail: "Pada skala 500 pesanan/bulan (2 pesan/order), biaya WA resmi hanya ~Rp 300.000/bulan dibanding merekrut 1 staf CS tambahan (Rp 2,5–3 juta/bulan).",
+                source: "Slide 2, 9 & 10"
+            },
+            tracking_webhook: {
+                title: "Webhook Tracking (Pembaruan Status Paket Real-Time)",
+                category: "Integrasi Logistik",
+                main: "Sinyal HTTP POST otomatis dari sistem ekspedisi ke Web Toko setiap kali paket dipindai barcode-nya (Pick-Up → Transit → Kurir Antar → Diterima / RTS).",
+                detail: "Konsepnya sama persis dengan Webhook Payment Gateway di Pertemuan 9—bedanya kali ini pengirim sinyalnya adalah mitra ekspedisi.",
+                source: "Slide 7 & 8"
+            },
+            notif_gateway: {
+                title: "Notification Gateway (WhatsApp API & Email SMTP)",
+                category: "Otomasi Komunikasi",
+                main: "Layanan pihak ketiga (WhatsApp Business API resmi / Mailgun / SMTP) yang mengirim pesan transaksional otomatis berdasarkan pemicu kejadian (Event-Driven).",
+                detail: "Setiap kali status berubah (PAID, RESI_TERBIT, DELIVERED, RTS), sistem otomatis mengisi template {{nama}} & {{no_resi}} lalu mengirimkannya ke HP pembeli.",
+                source: "Slide 9 & 10"
+            },
+            deduplikasi_notif: {
+                title: "Deduplikasi Notifikasi & Anti-Spam",
+                category: "Tata Kelola Komunikasi",
+                main: "Pengaman (tabel log event + order_id) agar 1 kejadian yang sama tidak mengirim pesan WA berulang kali ke pembeli dan tidak melanggar batas pengiriman (Rate Limit).",
+                detail: "Jika toko mengirim WA berulang atau memakai bot tidak resmi, nomor WhatsApp resmi toko berisiko diblokir (banned)!",
+                source: "Slide 9 & 10"
+            },
+            subsidi_ongkir: {
+                title: "Subsidi Gratis Ongkir, Cap & 3PL Fulfillment",
+                category: "Strategi Margin Bisnis",
+                main: "Program potongan ongkir untuk mendongkrak konversi wajib diberi batas atas (Cap, misal Rp 20.000) & minimum belanja (AOV). Untuk toko di Padang dengan pembeli dominan Jawa, penitipan stok di gudang mitra (3PL Fulfillment Jakarta) juga menekan ongkir lintas pulau.",
+                detail: "Memberi gratis ongkir penuh untuk pengiriman Padang → Makassar (Rp 85.000) pada sepatu Rp 240.000 langsung membuat transaksi merugi bersih!",
+                source: "Slide 11 & 12"
+            },
+            fallback_eksternal: {
+                title: "Strategi Fallback (Rencana Cadangan saat API Mitra Down)",
+                category: "Kontinuitas Bisnis",
+                main: "Mekanisme otomatis agar checkout toko tetap berjalan saat API pihak ketiga (Ongkir/WA) sedang timeout/down—misalnya beralih ke tarif ongkir flat cadangan atau fallback asinkron ke Email SMTP.",
+                detail: "Menjamin gangguan di server perusahaan mitra tidak ikut melumpuhkan omzet toko kita.",
+                source: "Slide 13"
+            },
+            nocode_integration: {
+                title: "No-Code Integration (Make / Zapier / n8n)",
+                category: "Praktik Bisnis Digital",
+                main: "Platform otomasi visual yang memungkinkan tim Bisnis Digital menyambungkan Webhook toko online ke WhatsApp, Email, dan Google Sheets/CRM tanpa menulis kode PHP dari nol.",
+                detail: "Di industri, konsep Trigger → Filter → Action pada n8n/Make memakai prinsip JSON & Webhook yang persis sama dengan materi hari ini.",
+                source: "Slide 16"
+            },
+            uu_pdp_logistik: {
+                title: "Minimasi Data Pelanggan (UU PDP No. 27/2022)",
+                category: "Etika & Privasi Data",
+                main: "Prinsip hanya mengirimkan data pribadi yang benar-benar diperlukan ke pihak ketiga (API Kurir hanya butuh nama, HP tersamar, & alamat tujuan—BUKAN password hash, NIK, atau saldo rekening).",
+                detail: "Menjadi jembatan langsung menuju materi Keamanan API & Kepatuhan UU PDP No. 27 Tahun 2022 di Pertemuan 11.",
+                source: "Slide 10 & 16"
+            }
+        };
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function term(key, customLabel) {
+            const item = GLOSSARY_DB[key];
+            if (!item) return customLabel || key;
+            const label = customLabel || item.title.split(' (')[0];
+            return '<span class="tech-term" onclick="showTerm(\'' + key + '\')">' + escapeHtml(label) + '</span>';
+        }
+
+        function formatRp(angka) {
+            const n = Number(angka || 0);
+            const sign = n < 0 ? '-' : '';
+            return sign + 'Rp ' + Math.abs(Math.round(n)).toLocaleString('id-ID');
+        }
+
+        function slideHeader(eyebrow, titleHtml, subtitleHtml, eyebrowColor) {
+            const clr = eyebrowColor || 'text-teal-600 dark:text-teal-400';
+            return `
+                <div class="space-y-1">
+                    <span class="text-xs font-bold uppercase tracking-wider ${clr}">${eyebrow}</span>
+                    <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight">${titleHtml}</h2>
+                    ${subtitleHtml ? `<p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-4xl">${subtitleHtml}</p>` : ''}
+                </div>
+            `;
+        }
+
+        function thinkFirstBox(promptHtml) {
+            return `
+                <div class="px-3.5 py-2 rounded-2xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-300/80 dark:border-amber-800 text-xs text-amber-950 dark:text-amber-200 flex items-start gap-2">
+                    <span class="font-extrabold shrink-0">💭 Pikirkan Dulu:</span>
+                    <span class="leading-relaxed">${promptHtml}</span>
+                </div>
+            `;
+        }
+
+        function slideTransitionNote(nextHint) {
+            return `
+                <div class="pt-3 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+                    <span><strong class="text-teal-600 dark:text-teal-400">Berikutnya &rarr;</strong> ${nextHint}</span>
+                    <button type="button" onclick="changeSlide(1)" class="text-teal-600 dark:text-teal-400 font-extrabold hover:underline shrink-0">Lanjut</button>
+                </div>
+            `;
+        }
+
+        function renderStepControls(stepVar, currentStep, maxStep, accentCls) {
+            let pills = '';
+            for (let i = 0; i <= maxStep; i++) {
+                const isCur = i === currentStep;
+                const isPast = i < currentStep;
+                const pillCls = isCur
+                    ? (accentCls + ' text-white shadow-xs')
+                    : (isPast ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800' : 'bg-white dark:bg-slate-900 text-slate-400 border-slate-200 dark:border-slate-700');
+                pills += `<button type="button" onclick="setAnimStep('${stepVar}', ${i})" class="px-2.5 py-1 rounded-lg border text-[11px] font-mono font-extrabold transition ${pillCls}">${i === 0 ? 'Awal' : 'Tahap ' + i}</button>`;
+            }
+            const nextLabel = currentStep < maxStep
+                ? ('▶ Tahap ' + (currentStep + 1) + '/' + maxStep + ' (Spasi)')
+                : '🔄 Ulangi (Spasi)';
+            const nextAction = currentStep < maxStep
+                ? `setAnimStep('${stepVar}', ${currentStep + 1})`
+                : `setAnimStep('${stepVar}', 0)`;
+
+            return `
+                <div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-2xl bg-slate-100/90 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                    <div class="flex flex-wrap items-center gap-1.5">${pills}</div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" ${currentStep === 0 ? 'disabled' : ''} onclick="setAnimStep('${stepVar}', ${Math.max(0, currentStep - 1)})" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-200 disabled:opacity-40 transition">
+                            <i class="fa-solid fa-backward-step mr-1"></i>Mundur
+                        </button>
+                        <button type="button" onclick="${nextAction}" class="px-3.5 py-1.5 rounded-xl ${accentCls} hover:opacity-95 text-white text-xs font-extrabold shadow-xs transition">
+                            ${nextLabel}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderNarratorBox(stepNum, maxStep, title, explanation, borderColorCls) {
+            const isThinkStep = stepNum === 0;
+            const boxBg = isThinkStep
+                ? 'bg-amber-50/90 dark:bg-amber-950/40 border-amber-500'
+                : ('bg-white dark:bg-slate-900 ' + borderColorCls);
+            const labelHtml = isThinkStep
+                ? '💭 Pikirkan Dulu Sebelum Menjalankan Animasi'
+                : '📢 Apa yang Sedang Terjadi di Tahap Ini?';
+            const labelClr = isThinkStep
+                ? 'text-amber-800 dark:text-amber-300'
+                : 'text-slate-500 dark:text-slate-400';
+
+            return `
+                <div class="p-3.5 rounded-2xl border-l-4 ${boxBg} shadow-2xs space-y-1 pop-in">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider ${labelClr}">${labelHtml}</span>
+                        <span class="font-mono text-[10.5px] font-extrabold px-2 py-0.5 rounded bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${isThinkStep ? 'TAHAP AWAL (0/' + maxStep + ')' : 'TAHAP ' + stepNum + ' DARI ' + maxStep}</span>
+                    </div>
+                    <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">${title}</div>
+                    <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${explanation}</p>
+                </div>
+            `;
+        }
+
+        function renderCollapsibleTheory(key, labelText, innerHtml) {
+            const isOpen = !!animTheoryOpen[key];
+            return `
+                <div class="space-y-1.5">
+                    <button type="button" onclick="toggleAnimTheory('${key}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-[11px] font-extrabold text-slate-700 dark:text-slate-200 transition">
+                        <i class="fa-solid ${isOpen ? 'fa-chevron-down' : 'fa-chevron-right'} text-[10px] text-teal-600 dark:text-teal-400"></i>
+                        <span>📖 ${escapeHtml(labelText)}</span>
+                        <span class="text-[10px] font-semibold text-slate-400">(${isOpen ? 'Klik untuk lipat' : 'Klik untuk buka'})</span>
+                    </button>
+                    ${isOpen ? innerHtml : ''}
+                </div>
+            `;
+        }
+
+        /* =====================================================================
+           2. STATE GLOBAL ANIMASI + 4 SIMULATOR APLIKASI NYATA + DISKUSI/KUIS
+           ===================================================================== */
+        let currentSlideIndex = 0;
+        const TOTAL_SLIDES = 16;
+        let activeTimers = [];
+
+        function clearAllTimers() {
+            for (let i = 0; i < activeTimers.length; i++) {
+                clearTimeout(activeTimers[i]);
+                clearInterval(activeTimers[i]);
+            }
+            activeTimers = [];
+        }
+
+        let activeShipStatus = 'IN_TRANSIT';
+        let animTheoryOpen = { s5: true, s7: true, s9: true, s11: true };
+        let slide13Tab = 'ongkir_down'; // 'ongkir_down' | 'wa_down' | 'rts'
+        let slide13FallbackRun = { ongkir_down: false, wa_down: false, rts: false };
+        let slide16Tab = 'lab';         // 'lab' | 'nocode'
+
+        const SHIP_LIFECYCLE = {
+            BOOKED: {
+                label: 'BOOKED (AWB)',
+                title: 'Resi Otomatis Terbit & Siap Packing',
+                badge: 'bg-sky-100 text-sky-800 border-sky-400 dark:bg-sky-950 dark:text-sky-300',
+                desc: 'Begitu pesanan PAID di M9, Web Toko memanggil Booking API ekspedisi untuk menerbitkan nomor resi (AWB) dan mencetak label pengiriman.',
+                notif: 'Sistem bersiap mengirim info resi ke pembeli setelah paket di-pickup.',
+                audit: 'Nomor AWB tersimpan pada pesanan_online agar bisa dilacak 1 klik.'
+            },
+            PICKUP: {
+                label: 'PICKUP',
+                title: 'Paket Dijemput & Barcode Dipindai Kurir',
+                badge: 'bg-indigo-100 text-indigo-800 border-indigo-400 dark:bg-indigo-950 dark:text-indigo-300',
+                desc: 'Kurir menjemput kardus di gudang Padang dan memindai barcode label. Server ekspedisi mengirim Webhook PICKUP ke Web Toko.',
+                notif: '💬 WA Otomatis #1: "Paketmu sudah diserahkan ke kurir! Nomor resi: JNE-PDG-9001."',
+                audit: 'Tanggung jawab fisik paket resmi berpindah dari Gudang Toko ke Mitra Ekspedisi.'
+            },
+            IN_TRANSIT: {
+                label: 'IN_TRANSIT',
+                title: 'Paket Dalam Perjalanan Antar-Kota / Hub Sortir',
+                badge: 'bg-teal-100 text-teal-800 border-teal-500 dark:bg-teal-950 dark:text-teal-300',
+                desc: 'Paket bergerak dari Hub Padang menuju Hub tujuan (misal Jakarta/Surabaya/Makassar). Status di halaman pesanan pembeli ter-update otomatis.',
+                notif: 'Cukup tampilkan di halaman tracking (JANGAN kirim WA tiap sortir agar bebas spam!).',
+                audit: 'Menekan 50%+ chat WISMO karena pembeli melihat pergerakan paket secara real-time.'
+            },
+            DELIVERED: {
+                label: 'DELIVERED',
+                title: 'Paket Diterima Pembeli (Bukti Foto POD)',
+                badge: 'bg-emerald-100 text-emerald-800 border-emerald-500 dark:bg-emerald-950 dark:text-emerald-300',
+                desc: 'Kurir menyerahkan paket dan mengunggah bukti foto penerimaan (Proof of Delivery). Webhook DELIVERED menutup siklus pesanan.',
+                notif: '💬 WA Otomatis #2: "Paketmu sudah diterima! Yuk beri ulasan & klaim voucher repeat order."',
+                audit: 'Transaksi tuntas 100%; jika COD, dana mulai masuk siklus pencairan ke toko.'
+            },
+            RTS_RETURN: {
+                label: 'RTS (RETUR)',
+                title: 'Gagal Antar / Ditolak Pembeli — Kembali ke Pengirim',
+                badge: 'bg-rose-100 text-rose-800 border-rose-500 dark:bg-rose-950 dark:text-rose-300',
+                desc: 'Penerima tidak di tempat, alamat tak ditemukan, atau menolak bayar COD. Ekspedisi mengirim Webhook RTS dan memulangkan paket ke Padang.',
+                notif: '⚠️ Peringatan ke CS untuk menghubungi pembeli & konfirmasi apakah perlu kirim ulang.',
+                audit: 'SOP Gudang: Stok TIDAK boleh ditambah sebelum kardus fisik tiba kembali & lolos QC di Padang!'
+            }
+        };
+
+        // --- ANIMASI SLIDE 5: Berat Fisik vs Berat Volumetrik & Cargo ---
+        let anim5Mode = 'akurat'; // 'lupa' | 'akurat'
+        let anim5Step = 0;
+
+        // --- SIMULATOR #1 (SLIDE 6): Checkout Ongkir + Panel Merchant (Volumetrik & Cargo Min 5kg) ---
+        const LOG1_PRODS = [
+            { sku: 'SP003', nama: 'Boots Adventure', harga: 520000, hpp: 325000, beratGr: 1300, p: 36, l: 28, t: 14 },
+            { sku: 'SP007', nama: 'Trail Hiker Pro', harga: 610000, hpp: 390000, beratGr: 1150, p: 34, l: 26, t: 13 },
+            { sku: 'SP001', nama: 'Sneakers Pro',    harga: 450000, hpp: 280000, beratGr: 850,  p: 31, l: 21, t: 12 },
+            { sku: 'SP005', nama: 'Casual Canvas',   harga: 275000, hpp: 175000, beratGr: 680,  p: 29, l: 19, t: 11 }
+        ];
+        const LOG1_DESTS = {
+            PKU: { label: 'Pekanbaru (Sumatera)',   reg: 16000, yes: 28000, cargo: 8500,  etdReg: '2–3 hari', etdYes: '1 hari' },
+            JKT: { label: 'Jakarta Selatan (Jawa)', reg: 28000, yes: 46000, cargo: 12000, etdReg: '2–4 hari', etdYes: '1–2 hari' },
+            SBY: { label: 'Surabaya (Jawa Timur)',  reg: 34000, yes: 56000, cargo: 14500, etdReg: '3–5 hari', etdYes: '1–2 hari' },
+            MKS: { label: 'Makassar (Sulawesi)',    reg: 49000, yes: 78000, cargo: 19500, etdReg: '4–6 hari', etdYes: '2–3 hari' }
+        };
+        let appLog1 = {
+            sku: 'SP003',
+            qty: 1,
+            dest: 'MKS',
+            sendVolumetric: true,
+            enableCargo: true,
+            showJson: false
+        };
+
+        // --- ANIMASI SLIDE 7: Booking Resi Otomatis & Tracking Webhook ---
+        let anim7Mode = 'otomatis'; // 'manual' | 'otomatis'
+        let anim7Step = 0;
+
+        // --- SIMULATOR #2 (SLIDE 8): Scanner Kurir 4 Tahap + Mockup HP + RTS COD & QC Fisik ---
+        let appLog2 = {
+            awb: '',
+            stage: 0,
+            isRts: false,
+            qcDone: false,
+            stokSP003: 5,
+            timeline: [],
+            statusNote: 'Klik "1. Terbitkan Resi AWB" untuk memulai pelacakan paket SP003 ke Makassar!'
+        };
+
+        // --- ANIMASI SLIDE 9: Event-Driven WA + Anti-Spam & Unit Economics ---
+        let anim9Mode = 'otomatis'; // 'manual' | 'otomatis'
+        let anim9Step = 0;
+
+        // --- SIMULATOR #3 (SLIDE 10): WhatsApp & Email Notification Studio ---
+        let appLog3 = {
+            waOnline: true,
+            antiSpam: true,
+            showJson: false,
+            sentEvents: {},
+            waCount: 0,
+            emailCount: 0,
+            waMsgs: [{ time: '09:00', text: 'Halo! Ini WhatsApp resmi Toko Sepatu Nusantara. Klik tombol Event di kiri untuk menguji notifikasi otomatis!' }],
+            emailMsgs: [],
+            lastJson: '// Klik salah satu Event di sebelah kiri untuk mengintip Payload JSON & minimasi data UU PDP!'
+        };
+
+        // --- ANIMASI SLIDE 11: Aliran Laba Bersih & Kebocoran Gratis Ongkir ---
+        let anim11Mode = 'cap'; // 'bocor' | 'cap'
+        let anim11Step = 0;
+
+        // --- SIMULATOR #4 (SLIDE 12): Kalkulator Profit Subsidi Ongkir & 3PL Fulfillment ---
+        let appLog4 = {
+            harga: 450000,
+            hpp: 280000,
+            ongkir: 49000,
+            mode: 'cap', // 'full' | 'cap' | 'none'
+            capVal: 20000
+        };
+
+        // --- SLIDE 14: Diskusi Terbuka (Timer 2:00 DOM-Only) + 3 Studi Kasus ---
+        let slide14Tab = 'diskusi';
+        let oqRevealed = { 1: false, 2: false };
+        let oqTimerSec = { 1: 120, 2: 120 };
+        let oqRunningId = null;
+
+        const OPEN_QUESTIONS_P10 = [
+            {
+                id: 1,
+                badge: '💬 Diskusi 1 · COD Luar Pulau & Risiko RTS',
+                q: 'Toko sepatu kita di Padang sering mendapat pesanan COD dari Sulawesi dan Kalimantan, tetapi 25% paket COD berakhir ditolak di tempat (RTS) sehingga ongkir PP Rp 98.000 hangus! Haruskah kita mematikan COD luar pulau sepenuhnya atau mewajibkan DP ongkir via QRIS?',
+                points: '1) Mematikan COD luar pulau memangkas RTS drastis namun bisa sedikit menurunkan konversi pembeli baru. 2) Jalan tengah paling populer di UMKM digital: aktifkan COD khusus satu pulau (Sumatera), sementara untuk luar pulau wajib QRIS/VA penuh atau wajib DP ongkir via QRIS + konfirmasi WA otomatis sebelum resi dicetak.'
+            },
+            {
+                id: 2,
+                badge: '💬 Diskusi 2 · Gratis Ongkir vs Gudang Mitra (3PL Fulfillment)',
+                q: '60% pembeli Toko Sepatu Nusantara ternyata berada di Jabodetabek, sementara gudang kita di Padang (ongkir Rp 28rb–Rp 84rb). Lebih menguntungkan mana: menanggung subsidi ongkir dari Padang atau menitipkan 3 SKU terlaris di gudang mitra (3PL Fulfillment) Jakarta?',
+                points: '1) Kirim dari Padang menanggung ongkir lintas pulau tinggi + waktu tiba 3–4 hari. 2) Menitip stok best-seller di 3PL Jakarta (biaya kirim kargo massal jauh lebih murah + fulfillment fee ~Rp 5.000/order + ongkir lokal Rp 10.000) memangkas total biaya kirim >50% dan membuat paket tiba H+1!'
+            }
+        ];
+
+        let activeCaseP10 = 0;
+        let caseP10Ans = {};
+        const CASES_P10 = [
+            {
+                id: 1,
+                badge: '🎯 Kasus 1 · Jebakan Volumetrik & Titik Balik Cargo',
+                title: 'Reseller dari Surabaya memesan 3 pasang Boots SP003 sekaligus (kardus 36×28×14 cm; berat fisik 1,3 kg/psg). Jika checkout hanya memakai berat fisik 4 kg tanpa volumetrik dan tanpa opsi Cargo, apa dampak bisnisnya?',
+                opts: [
+                    { ltr: 'A', text: 'Toko akan nombok selisih ongkir volumetrik (aslinya 8 kg di layanan reguler), dan jika Cargo min 5 kg dibuka pembeli justru hemat besar sehingga konversi grosir naik!', ok: true, fb: 'Analisis Bisnis Sangat Tepat! Dimensi P×L×T menutup kebocoran nombok toko, sementara layanan Cargo (÷4.000, min 5 kg) membuat pesanan grosir tetap terjangkau.' },
+                    { ltr: 'B', text: 'Lebih baik melepas semua kardus sepatu lalu membungkus plastik tipis agar beratnya tetap kecil.', ok: false, fb: 'Merusak kualitas produk & memicu ulasan bintang 1 akibat sepatu penyok selama pengiriman lintas pulau.' },
+                    { ltr: 'C', text: 'Tagih saja ongkir 4 kg dulu di website lalu admin menagih kekurangannya manual lewat WhatsApp.', ok: false, fb: 'Menimbulkan kesan jebakan harga yang membuat pembeli membatalkan pesanan & merusak reputasi toko.' }
+                ]
+            },
+            {
+                id: 2,
+                badge: '🎯 Kasus 2 · SOP Retur Fisik RTS COD',
+                title: 'Webhook ekspedisi baru saja melaporkan bahwa paket COD SP003 di Makassar gagal antar (RTS) dan sedang dikirim kembali ke Padang (estimasi tiba 8 hari lagi). Kapan stok SP003 di db_gudang boleh ditambah +1?',
+                opts: [
+                    { ltr: 'A', text: 'Detik ini juga begitu Webhook RTS masuk agar sepatu cepat bisa dijual lagi hari ini.', ok: false, fb: 'Berbahaya! Jika barang terjual lagi hari ini padahal 8 hari kemudian kardus tiba dalam kondisi rusak/basah, toko mengalami overselling!' },
+                    { ltr: 'B', text: 'Tahan dulu dengan status RTS_IN_TRANSIT, lalu panggil stok-masuk.php (RETUR-AWB) HANYA SETELAH kardus fisik tiba di Padang dan lolos cek kualitas (QC)!', ok: true, fb: 'Sempurna! Itulah SOP pengendalian persediaan yang menjaga stok buku 100% cocok dengan fisik layak jual di rak.' },
+                    { ltr: 'C', text: 'Hapus permanen baris transaksi dari database penjualan agar laporan terlihat bersih.', ok: false, fb: 'Melanggar audit keuangan! Jejak transaksi dan biaya ongkir retur wajib tercatat sebagai beban operasional.' }
+                ]
+            },
+            {
+                id: 3,
+                badge: '🎯 Kasus 3 · Banjir WISMO & WA Gateway HTTP 503',
+                title: 'Saat promo gajian (500 order/bulan), chat "Mana resinya?" membludak dan server WA Gateway mendadak mengalami HTTP 503 selama 1 jam. Rancangan arsitektur mana yang paling sehat secara ROI dan stabilitas?',
+                opts: [
+                    { ltr: 'A', text: 'Hentikan dulu pencetakan resi & packing gudang selama 1 jam sampai server WA Gateway hijau kembali.', ok: false, fb: 'Keliru! Gangguan layanan notifikasi tidak boleh menghentikan operasional packing & pengiriman barang.' },
+                    { ltr: 'B', text: 'Pakai WA Business API resmi (~Rp 300/pesan) untuk 3–4 milestone penting, aktifkan Deduplikasi Anti-Spam, dan jalankan Fallback asinkron ke Email SMTP / Antrean Retry saat WA 503.', ok: true, fb: 'Keputusan Arsitektur Terbaik! Biaya hanya ~Rp 300rb/bln (jauh lebih murah dari gaji CS tambahan), bebas blokir spam, dan operasional toko tidak macet saat mitra gangguan.' },
+                    { ltr: 'C', text: 'Gunakan bot WA tidak resmi tanpa anti-spam dan kirim notifikasi di setiap 15 titik sortir ekspedisi.', ok: false, fb: 'Berisiko tinggi memicu pemblokiran nomor WA resmi toko akibat spam berlebihan.' }
+                ]
+            }
+        ];
+
+        // --- KUIS KILAT PERTEMUAN 10 (SLIDE 15) ---
+        let quizP10Ans = {};
+        const QUIZ_P10 = [
+            {
+                id: 1, tag: 'Volumetrik & Cargo',
+                q: 'Rumus pembagi berat volumetrik untuk layanan Reguler/Udara vs Cargo Darat (minimal 5 kg) adalah...',
+                opts: [
+                    { k: 'A', t: 'Reguler (P×L×T) ÷ 6.000; Cargo Darat (P×L×T) ÷ 4.000 dengan berat minimum 5 kg.' },
+                    { k: 'B', t: 'Keduanya selalu memakai berat timbangan fisik saja tanpa mengukur kardus.' }
+                ],
+                ans: 'A',
+                exp: 'Tepat! Ekspedisi menagih nilai terbesar antara berat fisik vs volumetrik (÷6.000 utk reguler, ÷4.000 min 5 kg utk cargo).'
+            },
+            {
+                id: 2, tag: 'Area Mapping',
+                q: 'Mengapa formulir checkout toko online wajib memakai dropdown bertingkat (Provinsi → Kota → Kecamatan/Kode Pos) dan bukan kotak ketikan bebas?',
+                opts: [
+                    { k: 'A', t: 'Agar alamat pembeli cocok dengan ID Wilayah baku API Ekspedisi (Address Normalization) sehingga cek ongkir tidak error.' },
+                    { k: 'B', t: 'Hanya supaya formulir terlihat lebih panjang.' }
+                ],
+                ans: 'A',
+                exp: 'Benar! Typo ketikan bebas (misal "Lubeg, Pdg") adalah penyebab utama gagalnya pemetaan ongkir & alamat kurir.'
+            },
+            {
+                id: 3, tag: 'COD & RTS',
+                q: 'Apa yang terjadi pada stok db_gudang tepat saat Webhook RTS dari ekspedisi baru diterima (paket masih dalam perjalanan pulang)?',
+                opts: [
+                    { k: 'A', t: 'Langsung ditambah +1 detik itu juga.' },
+                    { k: 'B', t: 'Belum ditambah — baru dipulihkan (+1 via stok-masuk) SETELAH fisik kardus tiba di gudang & lolos QC.' }
+                ],
+                ans: 'B',
+                exp: 'Tepat! Mencegah penjualan barang yang ternyata tiba dalam kondisi rusak/basah di gudang.'
+            },
+            {
+                id: 4, tag: 'WA API & Fallback',
+                q: 'Saat WA Gateway mengalami gangguan 503 di jam ramai, apa tindakan yang benar pada arsitektur toko online?',
+                opts: [
+                    { k: 'A', t: 'Checkout & cetak resi tetap jalan normal, sementara notifikasi otomatis beralih ke Fallback Email SMTP / Antrean Retry.' },
+                    { k: 'B', t: 'Menutup halaman checkout sampai server WA pulih.' }
+                ],
+                ans: 'A',
+                exp: 'Benar! Prinsip decoupling & fallback memastikan gangguan layanan notifikasi tidak pernah memblokir transaksi.'
+            },
+            {
+                id: 5, tag: 'UU PDP (M11)',
+                q: 'Sesuai prinsip minimasi data UU PDP No. 27/2022, data apa saja yang boleh dikirim ke API Ekspedisi / Notifikasi pihak ketiga?',
+                opts: [
+                    { k: 'A', t: 'Seluruh kolom tabel pelanggan termasuk password_hash, NIK, & nomor rekening.' },
+                    { k: 'B', t: 'Hanya data relevan pengiriman/notifikasi (nama penerima, nomor HP tersamar di label, & alamat tujuan).' }
+                ],
+                ans: 'B',
+                exp: 'Sempurna! Prinsip minimasi data ini menjadi pondasi langsung untuk Pertemuan 11 (Keamanan API & UU PDP).'
+            }
+        ];
+
+        /* =====================================================================
+           3. RENDER 16 SLIDE LENGKAP (LEGA, CERAH, 4 ANIMASI + 4 SIMULATOR)
+           ===================================================================== */
+
+        // SLIDE 1: Sampul & Peta 5 Babak
+        function renderSlide1() {
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-5">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto">
+                        <div class="lg:col-span-7 space-y-4">
+                            <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-teal-50 dark:bg-teal-950/80 text-teal-700 dark:text-teal-300 text-xs font-bold border border-teal-200/70 dark:border-teal-800/70">
+                                <span>Minggu 10 · Ekosistem Eksternal (CPMK-3)</span>
+                                <span>•</span>
+                                <span>Sub-CPMK 3.1 (Bobot 3%)</span>
+                            </div>
+
+                            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white leading-tight tracking-tight">
+                                Integrasi ${term('agregator_logistik', 'API Logistik')} (Ongkir &amp; Tracking) &amp; ${term('notif_gateway', 'Notifikasi Otomatis')}
+                            </h2>
+
+                            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Melanjutkan status lunas (<strong>PAID</strong>) dari Pertemuan 9, hari ini kita menuntaskan perjalanan pesanan hingga tiba di tangan pembeli: menghitung ${term('berat_volumetrik', 'ongkir volumetrik & cargo')}, menerbitkan ${term('awb_resi', 'resi otomatis')}, mengendalikan risiko ${term('cod_rts', 'COD RTS')}, serta memangkas chat ${term('wismo', 'WISMO')} via WhatsApp/Email otomatis!
+                            </p>
+
+                            ${thinkFirstBox("Pernah belanja online lalu ongkirnya lebih mahal dari perkiraan berat barang, atau otomatis dapat pesan WA berisi nomor resi 5 menit setelah bayar? Bagaimana toko mengatur semua itu tanpa harus manual satu per satu?")}
+                        </div>
+
+                        <div class="lg:col-span-5">
+                            <div class="p-5 sm:p-6 rounded-3xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2.5">
+                                <div class="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">Alur Belajar (Konsep &rarr; Animasi &rarr; Simulator)</div>
+                                <button type="button" onclick="goToSlide(1)" class="w-full text-left flex items-center gap-3 p-2.5 rounded-2xl bg-white hover:bg-teal-50/50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 transition">
+                                    <span class="w-8 h-8 rounded-xl bg-teal-600 text-white font-extrabold flex items-center justify-center shrink-0 text-xs">1</span>
+                                    <div class="text-xs"><strong class="text-slate-900 dark:text-white block">Ekosistem Logistik, Area ID &amp; Status Paket</strong><span class="text-slate-500">Slide 2–4 · 3 Masalah manual, Agregator &amp; Siklus AWB</span></div>
+                                </button>
+                                <button type="button" onclick="goToSlide(4)" class="w-full text-left flex items-center gap-3 p-2.5 rounded-2xl bg-white hover:bg-teal-50/50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 transition">
+                                    <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center shrink-0 text-xs">2</span>
+                                    <div class="text-xs"><strong class="text-slate-900 dark:text-white block">Volumetrik &amp; Cargo &rarr; 🖥️ App Checkout</strong><span class="text-slate-500">Slide 5–6 · Panel Merchant (ON/OFF) &amp; Cargo Min 5 kg</span></div>
+                                </button>
+                                <button type="button" onclick="goToSlide(6)" class="w-full text-left flex items-center gap-3 p-2.5 rounded-2xl bg-white hover:bg-amber-50/50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 transition">
+                                    <span class="w-8 h-8 rounded-xl bg-amber-600 text-white font-extrabold flex items-center justify-center shrink-0 text-xs">3</span>
+                                    <div class="text-xs"><strong class="text-slate-900 dark:text-white block">Booking AWB &amp; COD RTS &rarr; 🖥️ Scanner HP</strong><span class="text-slate-500">Slide 7–8 · Tracking Webhook, Rugi RTS &amp; QC Fisik</span></div>
+                                </button>
+                                <button type="button" onclick="goToSlide(8)" class="w-full text-left flex items-center gap-3 p-2.5 rounded-2xl bg-white hover:bg-emerald-50/50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 transition">
+                                    <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-extrabold flex items-center justify-center shrink-0 text-xs">4</span>
+                                    <div class="text-xs"><strong class="text-slate-900 dark:text-white block">WA API, ROI &amp; Anti-Spam &rarr; 🖥️ WA Studio</strong><span class="text-slate-500">Slide 9–10 · Rp 300/psn vs CS, Fallback &amp; UU PDP</span></div>
+                                </button>
+                                <button type="button" onclick="goToSlide(10)" class="w-full text-left flex items-center gap-3 p-2.5 rounded-2xl bg-white hover:bg-rose-50/50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 transition">
+                                    <span class="w-8 h-8 rounded-xl bg-rose-600 text-white font-extrabold flex items-center justify-center shrink-0 text-xs">5</span>
+                                    <div class="text-xs"><strong class="text-slate-900 dark:text-white block">Margin Subsidi, Fallback &amp; Briefing LKM 10</strong><span class="text-slate-500">Slide 11–16 · Uji Rugi, 1-Klik Fallback, Kuis &amp; No-Code</span></div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // SLIDE 2: Jembatan M9 -> M10 & 3 Masalah Pengiriman Manual
+        function renderSlide2() {
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideHeader("Babak 1 · Menyambung Status PAID (Pertemuan 9)", "Setelah Pembayaran Lunas, Mengapa Pengiriman Manual Bikin Toko Boncos?", "Pembayaran otomatis di Minggu 9 baru menyelesaikan separuh pengalaman belanja. Tanpa integrasi logistik &amp; notifikasi, 3 kebocoran ini langsung muncul:")}
+
+                    ${thinkFirstBox("Bayangkan tokomu di Padang mengirim 50 kardus sepatu per hari ke seluruh Indonesia sambil mengecek ongkir &amp; membalas chat resi satu per satu. Masalah mana yang paling cepat menggerus laba?")}
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-auto">
+                        <div class="p-5 rounded-3xl bg-rose-50/70 dark:bg-rose-950/30 border-t-4 border-rose-600 border space-y-2.5">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-rose-600 text-white text-xs font-extrabold">1. NOMBOK VOLUMETRIK</span>
+                            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Kardus Ringan Tapi Besar!</h3>
+                            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                                Toko menagih ongkir 1 kg dari berat sepatu, padahal di loket ekspedisi kardus Boots diukur volumenya jadi <strong>3 kg</strong>. Toko terpaksa <strong>nombok selisih ongkir</strong> di tiap kiriman!
+                            </p>
+                        </div>
+
+                        <div class="p-5 rounded-3xl bg-amber-50/70 dark:bg-amber-950/30 border-t-4 border-amber-500 border space-y-2.5">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-amber-600 text-white text-xs font-extrabold">2. BANJIR CHAT WISMO</span>
+                            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">"Kak, Mana Resiku?"</h3>
+                            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                                Separuh waktu admin CS habis menyalin-tempel nomor resi manual satu per satu ke WhatsApp. Rawan salah ketik resi, telat balas, dan memaksa toko menggaji admin CS tambahan.
+                            </p>
+                        </div>
+
+                        <div class="p-5 rounded-3xl bg-purple-50/70 dark:bg-purple-950/30 border-t-4 border-purple-600 border space-y-2.5">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-purple-600 text-white text-xs font-extrabold">3. SUBSIDI BOCOR &amp; RTS COD</span>
+                            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Ramai Order Tapi Rugi Bersih!</h3>
+                            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                                Promo gratis ongkir tanpa batas ke luar pulau &amp; paket COD yang ditolak pembeli (<strong>RTS</strong>) langsung menghabiskan margin sepatu bahkan membuat transaksi merugi!
+                            </p>
+                        </div>
+                    </div>
+
+                    ${slideTransitionNote("Kenali 2 mitra API eksternal (Agregator Logistik & Notification Gateway) serta pentingnya Area ID Mapping di Slide 3.")}
+                </div>
+            `;
+        }
+
+        // SLIDE 3: Ekosistem 2 Mitra Baru + Address Normalization / Area ID Mapping
+        function renderSlide3() {
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideHeader("Babak 1 · Ekosistem Mitra &amp; Normalisasi Alamat", `Dua Mitra Eksternal Baru + Pentingnya ${term('area_mapping', 'Area ID Mapping')}`, "Sama seperti Payment Gateway menyatukan banyak bank, dunia logistik &amp; komunikasi pelanggan juga memakai agregator API terpusat:")}
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-auto">
+                        <div class="p-5 rounded-3xl bg-teal-50/70 dark:bg-teal-950/30 border-2 border-teal-500 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-3 py-1 rounded-xl bg-teal-600 text-white text-xs font-extrabold">🚚 AGREGATOR LOGISTIK</span>
+                                <span class="font-mono text-xs font-bold text-teal-700 dark:text-teal-300">RajaOngkir · Biteship · Komerce</span>
+                            </div>
+                            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">1 Integrasi untuk Multi-Ekspedisi</h3>
+                            <ul class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 space-y-1.5 list-disc pl-4 leading-relaxed">
+                                <li><strong>Cek Ongkir API:</strong> Mengambil tarif real-time JNE, SiCepat, J&amp;T, hingga Cargo sekaligus.</li>
+                                <li><strong>Booking Resi (AWB):</strong> Menerbitkan kode resi &amp; label kirim otomatis tanpa antre di agen.</li>
+                                <li><strong>Tracking Webhook:</strong> Mengirim update status paket langsung ke halaman pesanan pembeli.</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-5 rounded-3xl bg-emerald-50/70 dark:bg-emerald-950/30 border-2 border-emerald-500 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">💬 NOTIFICATION GATEWAY</span>
+                                <span class="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">WA Business API · Email SMTP</span>
+                            </div>
+                            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Komunikasi Proaktif Berbasis Event</h3>
+                            <ul class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 space-y-1.5 list-disc pl-4 leading-relaxed">
+                                <li><strong>WA Utility Resmi (~Rp 300/psn):</strong> Centang hijau terpercaya, template variabel <code class="font-mono">{{nama}}</code> &amp; <code class="font-mono">{{awb}}</code>.</li>
+                                <li><strong>Email SMTP Cadangan:</strong> Kanal <em>fallback</em> otomatis jika server WA gangguan (503).</li>
+                                <li><strong>Anti-Spam &amp; Opt-Out:</strong> Mencegah nomor toko diblokir &amp; menghormati privasi UU PDP.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border-l-4 border-indigo-600 text-xs sm:text-sm text-slate-800 dark:text-slate-100">
+                        📍 <strong>Fakta Lapangan E-Commerce RI — <em>Address Normalization (Area ID Mapping)</em>:</strong> Penyebab #1 API Cek Ongkir gagal adalah pembeli mengetik alamat bebas (misal <em>"Lubeg, Pdg"</em>). Formulir checkout wajib menyediakan <strong>dropdown baku Provinsi &rarr; Kota &rarr; Kecamatan/Kode Pos</strong> agar cocok dengan kode wilayah milik ekspedisi!
+                    </div>
+
+                    ${slideTransitionNote("Lihat peta utuh 4 sistem terintegrasi beserta siklus hidup status paket interaktif di Slide 4!")}
+                </div>
+            `;
+        }
+
+        // SLIDE 4: Peta 4 Sistem & Siklus Hidup Status Pengiriman Interaktif
+        function renderSlide4() {
+            const st = SHIP_LIFECYCLE[activeShipStatus] || SHIP_LIFECYCLE.IN_TRANSIT;
+            const mainKeys = ['BOOKED', 'PICKUP', 'IN_TRANSIT', 'DELIVERED'];
+
+            const makeBtn = function (key) {
+                const it = SHIP_LIFECYCLE[key];
+                const act = activeShipStatus === key;
+                return `<button type="button" onclick="activeShipStatus='${key}';renderCurrentSlide();" class="px-3 py-2 rounded-2xl border-2 font-mono text-xs font-extrabold transition ${act ? 'bg-slate-900 text-white border-slate-900 dark:bg-teal-500 dark:border-teal-500 shadow-sm scale-[1.02]' : it.badge + ' hover:opacity-90'}">${it.label}</button>`;
+            };
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideHeader("Babak 1 · Arsitektur 4 Sistem &amp; Siklus Paket", "Peta 4 Sistem Terintegrasi &amp; Siklus Hidup Pengiriman", "Klik kelima status paket di bawah untuk memahami kapan notifikasi WA harus dikirim dan bagaimana dampaknya terhadap audit stok gudang:")}
+
+                    <div class="p-3.5 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
+                        <div class="text-[10.5px] font-extrabold uppercase text-slate-500 text-center mb-2">Arsitektur 4 Sistem Bisnis Digital (M1–M10)</div>
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-center text-xs">
+                            <div class="p-2.5 rounded-2xl bg-indigo-600 text-white font-extrabold">🛒 1. Web Toko<div class="font-normal text-[10px] opacity-90">Checkout &amp; Aturan Bisnis</div></div>
+                            <div class="p-2.5 rounded-2xl bg-sky-600 text-white font-extrabold">💳 2. PayGate (M9)<div class="font-normal text-[10px] opacity-90">QRIS/VA &amp; Webhook PAID</div></div>
+                            <div class="p-2.5 rounded-2xl bg-emerald-600 text-white font-extrabold">📦 3. Gudang Pusat<div class="font-normal text-[10px] opacity-90">Potong Stok &amp; QC Retur</div></div>
+                            <div class="p-2.5 rounded-2xl bg-teal-600 text-white font-extrabold">🚚 4. Logistik &amp; WA (M10)<div class="font-normal text-[10px] opacity-90">Ongkir, AWB &amp; Notifikasi</div></div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 sm:p-5 rounded-3xl bg-teal-50/50 dark:bg-teal-950/20 border-2 border-teal-200 dark:border-teal-900 space-y-3.5 my-auto">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold uppercase text-teal-700 dark:text-teal-300">📦 Siklus Hidup Status Pengiriman (Klik Status untuk Detail)</span>
+                            <span class="text-[11px] text-slate-500">Utama: BOOKED &rarr; PICKUP &rarr; IN_TRANSIT &rarr; DELIVERED</span>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2.5">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                ${makeBtn(mainKeys[0])}
+                                <span class="font-mono font-extrabold text-slate-400">&rarr;</span>
+                                ${makeBtn(mainKeys[1])}
+                                <span class="font-mono font-extrabold text-slate-400">&rarr;</span>
+                                ${makeBtn(mainKeys[2])}
+                                <span class="font-mono font-extrabold text-slate-400">&rarr;</span>
+                                ${makeBtn(mainKeys[3])}
+                            </div>
+                            <div class="flex items-center gap-1.5 pl-2 border-l-2 border-slate-300 dark:border-slate-700">
+                                <span class="text-[10.5px] font-bold text-slate-500">Gagal:</span>
+                                ${makeBtn('RTS_RETURN')}
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs pop-in">
+                            <div class="space-y-1">
+                                <span class="font-mono text-[10.5px] font-extrabold text-teal-600 dark:text-teal-400">STATUS: ${st.label}</span>
+                                <div class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(st.title)}</div>
+                                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(st.desc)}</p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 space-y-1">
+                                <div class="font-extrabold text-emerald-800 dark:text-emerald-300">💬 Aksi Notifikasi Pembeli</div>
+                                <p class="text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtml(st.notif)}</p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-1">
+                                <div class="font-extrabold text-amber-800 dark:text-amber-300">📋 Dampak Audit &amp; Gudang</div>
+                                <p class="text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtml(st.audit)}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${slideTransitionNote("Masuk Babak 2: bagaimana rumus Berat Volumetrik & Cargo Min 5 kg bekerja agar toko tidak nombok? Lihat Animasi Slide 5!")}
+                </div>
+            `;
+        }
+
+        // SLIDE 5: MATERI KONSEP (LIPAT) + ANIMASI STEP-BY-STEP #1 — Berat Volumetrik & Cargo
+        function renderSlide5() {
+            const isLupa = anim5Mode === 'lupa';
+            const st = anim5Step;
+
+            const narrations = isLupa ? [
+                { title: 'Sepatu Boots SP003 Beratnya Cuma 1,3 kg — Kenapa Ekspedisi Menagih 3 kg?', desc: 'Checkout toko lupa mengirim dimensi kardus (36×28×14 cm) dan hanya mengirim berat fisik 1,3 kg. Siapa yang menanggung selisih ongkir di loket kurir? Tekan "Spasi" atau klik Tahap 1!' },
+                { title: 'Tahap 1 — Checkout Menagih Pembeli Hanya 1 kg (Rp 49.000)', desc: 'Karena API checkout hanya membaca berat timbangan 1,3 kg (toleransi 1 kg), pembeli ke Makassar cukup membayar ongkir Rp 49.000.' },
+                { title: 'Tahap 2 — Di Hub Ekspedisi, Kardus Diukur Ulang: (36×28×14) ÷ 6.000 = 2,35 kg!', desc: 'Mesin pemindai dimensi ekspedisi membulatkan 2,35 kg menjadi 3 kg tertagih (Chargeable Weight) — tarif aslinya 3 × Rp 49.000 = Rp 147.000!' },
+                { title: 'Tahap 3 — 🚨 Toko Nombok Rp 98.000 per Pasang (Deposit Ekspedisi Terpotong)!', desc: 'Ekspedisi memotong selisih Rp 98.000 langsung dari saldo deposit toko (Weight Adjustment). Separuh laba sepatu lenyap seketika!' }
+            ] : [
+                { title: 'Bagaimana Konfigurasi API Merchant Menutup Kebocoran Nombok & Menang Grosir?', desc: 'Manajer mengaktifkan pengiriman dimensi P×L×T ke API ekspedisi serta membuka layanan Cargo (pembagi ÷ 4.000, minimum 5 kg). Amati perbedaannya dengan menekan "Spasi" / Tahap 1!' },
+                { title: 'Tahap 1 — Server Toko Mengirim Berat Fisik (1,3 kg) + Dimensi (36×28×14 cm)', desc: 'Payload API checkout kini lengkap. API Agregator membandingkan MAX(1,3 kg fisik, 2,35 kg volumetrik) → menetapkan 3 kg sejak awal di layar pembeli.' },
+                { title: 'Tahap 2 — Pembeli Membayar Tarif Akurat (Rp 147.000) → Nombok Toko Rp 0!', desc: 'Tidak ada kejutan selisih tagihan di Hub kurir! Margin penjualan sepatu 100% utuh sesuai kalkulasi akuntansi.' },
+                { title: 'Tahap 3 — Bonus Grosir (Qty 3 psg): Opsi Cargo Min 5 kg (÷4.000) Jauh Lebih Hemat!', desc: 'Untuk 3 pasang ke Makassar: JNE REG kena 8 kg (Rp 392.000), sedangkan SiCepat GOKIL Cargo (11 kg × Rp 19.500) cuma Rp 214.500 — pembeli hemat Rp 177.500!' }
+            ];
+            const nar = narrations[st];
+
+            const theoryCards = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs pop-in">
+                    <div class="p-2.5 rounded-2xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800">
+                        <strong class="text-teal-800 dark:text-teal-300 block mb-0.5">📐 Kenapa Pembagi 6.000 (Reguler) vs 4.000 (Cargo)?</strong>
+                        • <strong>Reguler/Udara (<code class="font-mono font-bold">÷ 6.000</code>):</strong> Standar IATA (~167 kg/m³) karena pesawat lebih ketat pada batas bobot.<br>
+                        • <strong>Cargo Darat (<code class="font-mono font-bold">÷ 4.000</code>, min 5 kg):</strong> Pembagi lebih kecil (~250 kg/m³) melindungi ruang bak truk bertarif murah agar tak rugi diisi kardus ringan tapi besar.
+                    </div>
+                    <div class="p-2.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
+                        <strong class="text-amber-800 dark:text-amber-300 block mb-0.5">🏪 Peran Manajer vs Pembeli di Checkout</strong>
+                        <strong>Manajer</strong> mengatur konfigurasi API (kirim dimensi &amp; buka layanan Cargo); <strong>Pembeli</strong> yang memilih kurir di layar checkout sesuai kebutuhan!
+                    </div>
+                </div>
+            `;
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-2.5">
+                    ${slideHeader("Babak 2 · Materi &amp; Animasi Step-by-Step #1", `Memahami ${term('berat_volumetrik', 'Berat Volumetrik (÷6.000)')} &amp; Titik Balik Cargo Min 5 kg`, "Mengapa mengirim dimensi kardus (<code class='font-mono'>P×L×T</code>) ke API ekspedisi sangat krusial bagi toko sepatu online?")}
+
+                    ${renderCollapsibleTheory('s5', 'Ringkasan Konsep: Rumus Volumetrik & Cargo Min 5 kg', theoryCards)}
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border">
+                            <button type="button" onclick="anim5Mode='akurat';anim5Step=0;renderCurrentSlide();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${!isLupa ? 'bg-teal-600 text-white' : 'text-slate-600 dark:text-slate-300'}">✅ Volumetrik &amp; Cargo ON</button>
+                            <button type="button" onclick="anim5Mode='lupa';anim5Step=0;renderCurrentSlide();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${isLupa ? 'bg-rose-600 text-white' : 'text-slate-600 dark:text-slate-300'}">🚨 Lupa Dimensi (Nombok)</button>
+                        </div>
+                        <div class="flex-1 min-w-[260px]">${renderStepControls('anim5Step', anim5Step, 3, isLupa ? 'bg-rose-600' : 'bg-teal-600')}</div>
+                    </div>
+
+                    <div class="p-3.5 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border-2 ${isLupa ? 'border-rose-400 dark:border-rose-800' : 'border-teal-500'} space-y-2.5 my-auto">
+                        <div class="grid grid-cols-1 md:grid-cols-11 gap-2 items-center text-center">
+                            <div class="md:col-span-3 p-2.5 rounded-2xl bg-white dark:bg-slate-900 border-2 ${st === 1 ? 'border-teal-500 pulse-glow' : 'border-slate-200 dark:border-slate-700'}">
+                                <div class="text-xl">🥾</div>
+                                <div class="text-xs font-extrabold mt-0.5">Kardus SP003</div>
+                                <div class="text-[10px] font-mono text-slate-500">Fisik: 1,3 kg · 36×28×14 cm</div>
+                                <div class="text-[10px] font-bold mt-0.5 ${isLupa ? 'text-rose-600' : 'text-teal-600'}">${isLupa ? 'API kirim fisik saja!' : 'API kirim fisik + P×L×T'}</div>
+                            </div>
+
+                            <div class="md:col-span-1 relative h-8 flex items-center">
+                                <div class="w-full h-1 bg-slate-300 dark:bg-slate-700 rounded-full"></div>
+                                ${st === 1 ? `<span class="absolute -top-2 px-1.5 py-0.5 rounded ${isLupa ? 'bg-rose-600' : 'bg-teal-600'} text-white text-[9px] font-extrabold packet-right">📦</span>` : ''}
+                            </div>
+
+                            <div class="md:col-span-3 p-2.5 rounded-2xl bg-slate-900 text-white border-2 ${st === 2 ? 'border-amber-400 pulse-glow' : 'border-slate-700'} space-y-0.5">
+                                <div class="text-[10px] font-mono text-teal-400">UKUR HUB EKSPEDISI</div>
+                                <div class="font-mono text-xs font-extrabold">${st < 2 ? 'Menunggu paket...' : 'Vol: 2,35 kg → Tagih 3 kg'}</div>
+                                <div class="text-[10px] text-slate-300">${st >= 2 ? 'Tarif Asli MKS: Rp 147.000' : '(P×L×T) ÷ 6.000'}</div>
+                            </div>
+
+                            <div class="md:col-span-1 relative h-8 flex items-center">
+                                <div class="w-full h-1 bg-slate-300 dark:bg-slate-700 rounded-full"></div>
+                                ${st === 3 ? `<span class="absolute -top-2 px-1.5 py-0.5 rounded ${isLupa ? 'bg-rose-600' : 'bg-emerald-600'} text-white text-[9px] font-extrabold packet-right">${isLupa ? '💸' : '✓'}</span>` : ''}
+                            </div>
+
+                            <div class="md:col-span-3 p-2.5 rounded-2xl bg-white dark:bg-slate-900 border-2 ${st === 3 ? (isLupa ? 'border-rose-600 pulse-glow' : 'border-emerald-500 pulse-glow') : 'border-slate-200 dark:border-slate-700'}">
+                                <div class="text-xl">${st < 3 ? '📊' : (isLupa ? '🚨' : '🏆')}</div>
+                                <div class="text-xs font-extrabold mt-0.5">Dampak ke Margin Toko</div>
+                                <div class="font-mono text-xs font-extrabold mt-0.5 ${st < 3 ? 'text-slate-400' : (isLupa ? 'text-rose-600' : 'text-emerald-600')}">${st < 3 ? '—' : (isLupa ? 'NOMBOK -Rp 98.000!' : 'NOMBOK Rp 0 + Cargo!')}</div>
+                            </div>
+                        </div>
+
+                        ${renderNarratorBox(st, 3, nar.title, nar.desc, isLupa ? 'border-rose-600' : 'border-teal-600')}
+                    </div>
+
+                    ${slideTransitionNote("Uji langsung saklar Panel Merchant (Volumetrik & Cargo Min 5 kg) di 🖥️ Simulator Checkout Ongkir pada Slide 6!")}
+                </div>
+            `;
+        }
+
+        // SLIDE 6: SIMULATOR APLIKASI ASLI #1 — Checkout Ongkir Volumetrik, Cargo Min 5kg & Panel Merchant
+        function renderSlide6() {
+            const p = LOG1_PRODS.find(function (x) { return x.sku === appLog1.sku; }) || LOG1_PRODS[0];
+            const d = LOG1_DESTS[appLog1.dest] || LOG1_DESTS.MKS;
+            const qty = appLog1.qty;
+            const sendVol = appLog1.sendVolumetric;
+            const enableCargo = appLog1.enableCargo;
+
+            const beratAktualKg = (p.beratGr * qty) / 1000;
+            const aktualBillKg = beratAktualKg <= 1.3 ? 1 : Math.ceil(beratAktualKg);
+            const beratVolKg = ((p.p * p.l * p.t) / 6000) * qty;
+            const maxKg = Math.max(beratAktualKg, beratVolKg);
+            const chargeableKg = maxKg <= 1.3 ? 1 : Math.ceil(maxKg);
+            const checkoutRegKg = sendVol ? chargeableKg : aktualBillKg;
+            const isVolWin = beratVolKg > beratAktualKg;
+
+            // Rumus Cargo darat: pembagi ÷ 4.000 & berat minimum 5 kg
+            const cargoVolKg = ((p.p * p.l * p.t) / 4000) * qty;
+            const cargoChargeable = Math.max(5, Math.ceil(Math.max(beratAktualKg, cargoVolKg)));
+            const cargoActualKg = Math.max(5, Math.ceil(beratAktualKg));
+            const cargoCheckoutKg = sendVol ? cargoChargeable : cargoActualKg;
+
+            const couriers = [
+                {
+                    name: 'JNE REG', etd: d.etdReg,
+                    cost: d.reg * chargeableKg, checkoutCost: d.reg * checkoutRegKg,
+                    nombok: Math.max(0, (d.reg * chargeableKg) - (d.reg * checkoutRegKg)),
+                    tag: sendVol ? ('Volumetrik ÷6.000 (' + chargeableKg + ' kg)') : ('Checkout ' + aktualBillKg + ' kg vs asli ' + chargeableKg + ' kg!')
+                },
+                {
+                    name: 'JNE YES', etd: d.etdYes,
+                    cost: d.yes * chargeableKg, checkoutCost: d.yes * checkoutRegKg,
+                    nombok: Math.max(0, (d.yes * chargeableKg) - (d.yes * checkoutRegKg)),
+                    tag: 'Ekspres (' + (sendVol ? chargeableKg : aktualBillKg) + ' kg)'
+                }
+            ];
+            if (enableCargo) {
+                couriers.push({
+                    name: 'SiCepat GOKIL', etd: '4–7 hari',
+                    cost: d.cargo * cargoChargeable, checkoutCost: d.cargo * cargoCheckoutKg,
+                    nombok: Math.max(0, (d.cargo * cargoChargeable) - (d.cargo * cargoCheckoutKg)),
+                    tag: 'Cargo Min 5 kg · ÷4.000 (' + cargoChargeable + ' kg)'
+                });
+            }
+
+            // Pelanggan otomatis memilih opsi paling ekonomis (Cargo jika qty >= 3 & lebih murah; selain itu REG)
+            const cargoOpt = couriers.find(function (c) { return c.name === 'SiCepat GOKIL'; });
+            const chosenC = (cargoOpt && cargoOpt.checkoutCost < couriers[0].checkoutCost) ? cargoOpt : couriers[0];
+            const subtotal = p.harga * qty;
+            const grandTotal = subtotal + chosenC.checkoutCost;
+
+            const jsonStr = JSON.stringify({
+                origin: 'Kota Padang (PDG)',
+                destination: d.label,
+                merchant_config: { send_volumetric_dim: sendVol, enable_cargo_min5kg: enableCargo },
+                berat_aktual_kg: Number(beratAktualKg.toFixed(2)),
+                berat_volumetrik_reg_kg: Number(beratVolKg.toFixed(2)),
+                chargeable_reg_kg: chargeableKg,
+                chargeable_cargo_kg: cargoChargeable,
+                kurir_dipilih_pembeli: chosenC.name,
+                ongkir_checkout: chosenC.checkoutCost,
+                tagihan_asli_ekspedisi: chosenC.cost,
+                nombok_toko: chosenC.nombok
+            }, null, 2);
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-2.5">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div class="space-y-0.5">
+                            <span class="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">🖥️ Simulator Aplikasi Asli #1 · Panel Merchant &amp; Checkout Ongkir</span>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Uji Berat Volumetrik (÷6.000) &amp; Titik Balik Cargo Min 5 kg (÷4.000)</h2>
+                            <p class="text-xs text-slate-600 dark:text-slate-300">Coba matikan <strong>Volumetrik: OFF</strong> untuk melihat <em>Nombok Toko</em>, lalu naikkan <strong>Qty jadi 3</strong> agar melihat pembeli otomatis pindah ke <strong>Cargo</strong>!</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="appLog1.sendVolumetric=!appLog1.sendVolumetric;renderCurrentSlide();" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold transition ${sendVol ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">📐 Volumetrik: ${sendVol ? 'ON' : 'OFF'}</button>
+                            <button type="button" onclick="appLog1.enableCargo=!appLog1.enableCargo;renderCurrentSlide();" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold transition ${enableCargo ? 'bg-teal-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}">🚛 Cargo: ${enableCargo ? 'ON' : 'OFF'}</button>
+                            <button type="button" onclick="appLog1.showJson=!appLog1.showJson;renderCurrentSlide();" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-mono font-extrabold ${appLog1.showJson ? 'bg-slate-900 text-teal-400 border-slate-700' : 'bg-slate-100 dark:bg-slate-800'}">{ } JSON</button>
+                        </div>
+                    </div>
+
+                    ${appLog1.showJson ? `<pre class="code-console max-h-24 overflow-y-auto pop-in">${escapeHtml(jsonStr)}</pre>` : ''}
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch my-auto">
+                        <div class="lg:col-span-5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border space-y-2.5 text-xs">
+                            <div class="font-extrabold uppercase text-[10.5px] text-slate-500">1. Keranjang Pembeli (Asal: Padang)</div>
+                            <div class="space-y-1.5">
+                                ${LOG1_PRODS.map(function (it) {
+                                    const act = it.sku === appLog1.sku;
+                                    return `<button type="button" onclick="appLog1.sku='${it.sku}';renderCurrentSlide();" class="w-full text-left p-2 rounded-xl border-2 transition flex items-center justify-between ${act ? 'border-teal-600 bg-teal-50/70 dark:bg-teal-950/50' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'}"><div><strong class="font-mono text-teal-700 dark:text-teal-300">${it.sku}</strong> ${it.nama}<div class="text-[10px] text-slate-400">${(it.beratGr / 1000).toFixed(2)} kg · ${it.p}×${it.l}×${it.t} cm</div></div><span class="font-mono font-bold">${formatRp(it.harga)}</span></button>`;
+                                }).join('')}
+                            </div>
+                            <div class="grid grid-cols-12 gap-2 pt-1">
+                                <div class="col-span-4">
+                                    <label class="text-[10px] font-bold text-slate-500 block mb-0.5">Qty (1–5)</label>
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" onclick="appLog1.qty=Math.max(1,appLog1.qty-1);renderCurrentSlide();" class="w-7 h-8 rounded-lg bg-slate-200 dark:bg-slate-700 font-extrabold">-</button>
+                                        <span class="flex-1 text-center font-mono font-extrabold text-sm">${qty}</span>
+                                        <button type="button" onclick="appLog1.qty=Math.min(5,appLog1.qty+1);renderCurrentSlide();" class="w-7 h-8 rounded-lg bg-slate-200 dark:bg-slate-700 font-extrabold">+</button>
+                                    </div>
+                                </div>
+                                <div class="col-span-8">
+                                    <label class="text-[10px] font-bold text-slate-500 block mb-0.5">Kota Tujuan (Area ID Baku)</label>
+                                    <select onchange="appLog1.dest=this.value;renderCurrentSlide();" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold h-8">
+                                        ${Object.keys(LOG1_DESTS).map(function (k) { return `<option value="${k}" ${k === appLog1.dest ? 'selected' : ''}>${LOG1_DESTS[k].label}</option>`; }).join('')}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border flex flex-col justify-between gap-2.5 text-xs">
+                            <div class="grid grid-cols-3 gap-2 text-center font-mono">
+                                <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border"><span class="text-[10px] text-slate-400 font-sans block">Berat Fisik</span><strong>${beratAktualKg.toFixed(2)} kg</strong></div>
+                                <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border"><span class="text-[10px] text-slate-400 font-sans block">Volumetrik (÷6000)</span><strong class="${isVolWin ? 'text-rose-600' : ''}">${beratVolKg.toFixed(2)} kg</strong></div>
+                                <div class="p-2 rounded-xl bg-teal-600 text-white"><span class="text-[10px] opacity-85 font-sans block">Tertagih Asli REG</span><strong>${chargeableKg} kg ${isVolWin ? '(Vol!)' : ''}</strong></div>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <div class="text-[10.5px] font-extrabold text-slate-500 uppercase">2. Layar Checkout Pembeli (Otomatis Pilih Termurah yang Tersedia)</div>
+                                ${couriers.map(function (c) {
+                                    const picked = c.name === chosenC.name;
+                                    return `
+                                        <div class="p-2.5 rounded-xl border-2 flex items-center justify-between gap-2 ${picked ? 'border-teal-600 bg-teal-50/70 dark:bg-teal-950/50' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 opacity-70'}">
+                                            <div>
+                                                <strong class="text-slate-900 dark:text-white">${c.name}</strong> <span class="text-[10px] text-slate-400">(${c.etd})</span>
+                                                ${picked ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-teal-600 text-white text-[9.5px] font-extrabold">Dipilih Pembeli ✓</span>' : ''}
+                                                <div class="text-[10px] text-slate-500">${c.tag}</div>
+                                            </div>
+                                            <div class="text-right font-mono shrink-0">
+                                                <div class="text-sm font-extrabold text-slate-900 dark:text-white">${formatRp(c.checkoutCost)}</div>
+                                                ${c.nombok > 0 ? `<div class="text-[10px] font-extrabold text-rose-600">Asli: ${formatRp(c.cost)}</div>` : ''}
+                                            </div>
+                                        </div>`;
+                                }).join('')}
+                            </div>
+
+                            <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border-2 ${chosenC.nombok > 0 ? 'border-rose-500' : 'border-emerald-500'} grid grid-cols-3 gap-2 text-center font-mono">
+                                <div><span class="text-[10px] text-slate-400 font-sans block">Total Bayar Pembeli</span><strong class="text-indigo-600 dark:text-indigo-400">${formatRp(grandTotal)}</strong></div>
+                                <div><span class="text-[10px] text-slate-400 font-sans block">Tagihan Ekspedisi</span><strong>${formatRp(chosenC.cost)}</strong></div>
+                                <div><span class="text-[10px] text-slate-400 font-sans block">Nombok Toko</span><strong class="${chosenC.nombok > 0 ? 'text-rose-600' : 'text-emerald-600'}">${chosenC.nombok > 0 ? '-' + formatRp(chosenC.nombok) : 'Rp 0 ✓'}</strong></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${slideTransitionNote("Ongkir akurat sudah beres! Masuk Babak 3: bagaimana Booking Resi (AWB) & Tracking Webhook bekerja? Lihat Slide 7.")}
+                </div>
+            `;
+        }
+
+        // SLIDE 7: MATERI KONSEP (LIPAT) + ANIMASI STEP-BY-STEP #2 — Booking Resi AWB & Tracking Webhook
+        function renderSlide7() {
+            const isMan = anim7Mode === 'manual';
+            const st = anim7Step;
+
+            const narrations = isMan ? [
+                { title: 'Cara Manual: Staf Antre ke Agen Kurir Lalu Ketik 50 Nomor Resi ke Web?', desc: 'Bayangkan admin gudang pulang dari agen JNE membawa 50 lembar kertas resi lalu mengetiknya satu per satu ke komputer. Kesalahan apa yang paling sering terjadi? Tekan "Spasi" atau Tahap 1!' },
+                { title: 'Tahap 1 — Staf Menulis Alamat Manual di Kardus & Antre di Agen Ekspedisi', desc: 'Waktu gudang tersita 1–2 jam per hari hanya untuk antre dan menyalin ulang alamat pembeli dari layar komputer ke kertas tempel.' },
+                { title: 'Tahap 2 — Salah Ketik 1 Digit Nomor Resi (Typo) & Resi Tertukar!', desc: 'Saat mengetik 14 digit kode resi ke sistem, admin salah 1 angka — pembeli mengecek resi namun muncul "Data Tidak Ditemukan" sehingga panik menghubungi CS!' },
+                { title: 'Tahap 3 — Status Paket Tidak Pernah Update di Website Toko', desc: 'Toko tidak tahu paket mana yang nyangkut atau berakhir RTS sampai pembeli melayangkan komplain berhari-hari kemudian.' }
+            ] : [
+                { title: 'Bagaimana Resi Muncul Otomatis Begitu Pembeli Selesai Bayar (PAID)?', desc: 'Saat Webhook PAID (Pertemuan 9) masuk, Web Toko langsung meneruskan data ke API Logistik tanpa campur tangan mengetik manual. Tekan "Spasi" atau klik Tahap 1!' },
+                { title: 'Tahap 1 — Booking API: Web Toko Meminta Resi Otomatis (POST /orders)', desc: 'Begitu pesanan PAID, Web Toko mengirim alamat baku & berat volumetrik ke API Agregator Logistik — dalam 1 detik nomor resi JNE-PDG-9001 & label barcode siap cetak!' },
+                { title: 'Tahap 2 — Kurir Menjemput & Memindai Barcode di Tiap Hub', desc: 'Staf cukup menempel label barcode ke kardus. Saat kurir memindai barcode (PICKUP → IN_TRANSIT), server ekspedisi langsung tahu posisi paket.' },
+                { title: 'Tahap 3 — Tracking Webhook: Status di HP Pembeli Update Otomatis Real-Time!', desc: 'Server ekspedisi mengirim POST Tracking Webhook ke Web Toko → layar pelacakan pembeli langsung terbarui otomatis (hingga DELIVERED atau peringatan RTS)!' }
+            ];
+            const nar = narrations[st];
+
+            const theoryCards = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs pop-in">
+                    <div class="p-2.5 rounded-2xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800">
+                        <strong class="text-teal-800 dark:text-teal-300 block mb-0.5">🏷️ ${term('awb_resi', 'Booking Resi Otomatis (AWB)')}</strong>
+                        Menghasilkan nomor resi &amp; stiker barcode otomatis langsung dari data pesanan (0% salah ketik alamat maupun tertukar resi).
+                    </div>
+                    <div class="p-2.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800">
+                        <strong class="text-indigo-800 dark:text-indigo-300 block mb-0.5">📡 ${term('tracking_webhook', 'Tracking Webhook')}</strong>
+                        Pola bel pintu yang sama seperti M9 — setiap pindaian barcode kurir langsung mendorong pembaruan status ke Web Toko.
+                    </div>
+                </div>
+            `;
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-2.5">
+                    ${slideHeader("Babak 3 · Materi &amp; Animasi Step-by-Step #2", `Otomatisasi ${term('awb_resi', 'Booking Resi (AWB)')} &amp; ${term('tracking_webhook', 'Tracking Webhook')}`, "Bagaimana paket yang sudah lunas langsung mendapat nomor resi dan melapor posisinya secara otomatis ke HP pembeli?", "text-amber-600 dark:text-amber-400")}
+
+                    ${renderCollapsibleTheory('s7', 'Ringkasan Konsep: Booking AWB & Tracking Webhook', theoryCards)}
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border">
+                            <button type="button" onclick="anim7Mode='otomatis';anim7Step=0;renderCurrentSlide();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${!isMan ? 'bg-teal-600 text-white' : 'text-slate-600 dark:text-slate-300'}">⚡ Booking &amp; Webhook</button>
+                            <button type="button" onclick="anim7Mode='manual';anim7Step=0;renderCurrentSlide();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${isMan ? 'bg-rose-600 text-white' : 'text-slate-600 dark:text-slate-300'}">📝 Ketik Manual</button>
+                        </div>
+                        <div class="flex-1 min-w-[260px]">${renderStepControls('anim7Step', anim7Step, 3, isMan ? 'bg-rose-600' : 'bg-teal-600')}</div>
+                    </div>
+
+                    <div class="p-3.5 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border-2 ${isMan ? 'border-rose-400 dark:border-rose-800' : 'border-teal-500'} space-y-2.5 my-auto">
+                        <div class="grid grid-cols-1 md:grid-cols-11 gap-2 items-center text-center">
+                            <div class="md:col-span-3 p-2.5 rounded-2xl bg-white dark:bg-slate-900 border-2 ${st === 1 || st === 3 ? 'border-indigo-500 pulse-glow' : 'border-slate-200 dark:border-slate-700'}">
+                                <div class="text-xl">🛒</div>
+                                <div class="text-xs font-extrabold mt-0.5">Web Toko &amp; Gudang</div>
+                                <div class="text-[10px] font-bold text-indigo-600 mt-0.5">${st === 0 ? 'Pesanan PAID' : (isMan ? 'Ketik resi manual...' : (st === 1 ? 'Cetak AWB Otomatis' : 'Update halaman lacak'))}</div>
+                            </div>
+
+                            <div class="md:col-span-5 relative h-12 flex items-center">
+                                <div class="w-full h-1.5 bg-teal-200 dark:bg-teal-900 rounded-full"></div>
+                                ${st === 1 ? `<span class="absolute top-1 px-2.5 py-0.5 rounded-full ${isMan ? 'bg-rose-600' : 'bg-indigo-600'} text-white font-mono text-[10px] font-extrabold packet-right">${isMan ? 'Antre agen...' : 'POST /booking-awb →'}</span>` : ''}
+                                ${st === 2 ? `<span class="mx-auto px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950 border border-amber-400 text-[10.5px] font-extrabold text-amber-800 dark:text-amber-300 pop-in">${isMan ? '⚠️ Typo 1 digit resi!' : '🚚 Kurir Scan Barcode di Hub!'}</span>` : ''}
+                                ${st === 3 ? `<span class="absolute top-1 px-2.5 py-0.5 rounded-full ${isMan ? 'bg-rose-600' : 'bg-emerald-600'} text-white font-mono text-[10px] font-extrabold packet-left">${isMan ? '← 😡 Komplain Pembeli' : '← 🔔 Webhook Tracking'}</span>` : ''}
+                                ${st === 0 ? `<span class="mx-auto px-3 py-0.5 rounded-full bg-white dark:bg-slate-900 border text-[10.5px] font-bold text-slate-400">Tekan Spasi / Klik Tahap 1</span>` : ''}
+                            </div>
+
+                            <div class="md:col-span-3 p-2.5 rounded-2xl bg-white dark:bg-slate-900 border-2 ${st === 2 ? 'border-teal-500 pulse-glow' : 'border-slate-200 dark:border-slate-700'}">
+                                <div class="text-xl">🚚</div>
+                                <div class="text-xs font-extrabold mt-0.5">Sistem Ekspedisi</div>
+                                <div class="text-[10px] font-mono font-bold text-teal-600 mt-0.5">${st >= 1 ? 'JNE-PDG-9001' : 'Siap terima order'}</div>
+                            </div>
+                        </div>
+
+                        ${renderNarratorBox(st, 3, nar.title, nar.desc, isMan ? 'border-rose-600' : 'border-teal-600')}
+                    </div>
+
+                    ${slideTransitionNote("Mari coba sendiri memindai paket kurir, melihat layar HP pembeli, & menguji kerugian COD RTS di Slide 8!")}
+                </div>
+            `;
+        }
+
+        // SLIDE 8: SIMULATOR APLIKASI ASLI #2 — Scanner Kurir + Mockup HP + Rincian Biaya COD/RTS & QC Fisik
+        function renderSlide8() {
+            const timelineHtml = appLog2.timeline.length === 0
+                ? '<div class="text-center text-[11px] text-slate-400 italic py-8">Belum ada resi AWB. Klik "1. Terbitkan Resi AWB" di kiri!</div>'
+                : appLog2.timeline.map(function (it, idx) {
+                    const dotCls = it.rts ? 'bg-rose-600' : (idx === 0 ? 'bg-teal-600' : 'bg-slate-300 dark:bg-slate-600');
+                    return `<div class="flex items-start gap-2.5 pb-2.5"><span class="w-2.5 h-2.5 rounded-full mt-1 shrink-0 ${dotCls}"></span><div class="text-[11px]"><div class="font-extrabold ${it.rts ? 'text-rose-600' : 'text-slate-900 dark:text-white'}">${escapeHtml(it.title)}</div><div class="text-[10px] text-slate-500">${it.time} · ${escapeHtml(it.loc)}</div></div></div>`;
+                }).join('');
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-2.5">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div class="space-y-0.5">
+                            <span class="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">🖥️ Simulator Aplikasi Asli #2 · Scanner Kurir, Pelacakan HP &amp; Dampak COD RTS</span>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Simulasi Scan Barcode Kurir &amp; SOP Retur Fisik RTS</h2>
+                            <p class="text-xs text-slate-600 dark:text-slate-300">Uji pelacakan normal sampai <strong>DELIVERED</strong>, atau klik <strong>Gagal Antar (RTS)</strong> untuk melihat rincian kerugian COD &amp; SOP QC gudang!</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-800 font-mono text-xs font-extrabold text-emerald-700 dark:text-emerald-300">Stok SP003: ${appLog2.stokSP003} psg</span>
+                            <button type="button" onclick="resetAppLog2()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold"><i class="fa-solid fa-rotate-left mr-1"></i>Reset</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch my-auto">
+                        <div class="lg:col-span-7 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border flex flex-col justify-between gap-3">
+                            <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <div><strong class="text-slate-900 dark:text-white">ORD-P10-001 · SP003 Boots Adventure (COD)</strong><div class="text-[11px] text-slate-500">Padang (PDG) &rarr; Makassar (MKS) · Ongkir Rp 147.000</div></div>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono font-extrabold text-teal-700 dark:text-teal-300">${appLog2.awb || 'BELUM ADA AWB'}</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                                <button type="button" ${appLog2.awb ? 'disabled' : ''} onclick="appLog2CreateAwb()" class="py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-40 text-white font-extrabold text-left">1. Terbitkan Resi AWB (Stok -1)</button>
+                                <button type="button" ${!appLog2.awb || appLog2.stage >= 4 || appLog2.isRts ? 'disabled' : ''} onclick="appLog2ScanNext()" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-extrabold text-left">2. Scan Kurir Berikutnya (${appLog2.stage}/4)</button>
+                                <button type="button" ${!appLog2.awb || appLog2.stage < 2 || appLog2.stage >= 4 || appLog2.isRts ? 'disabled' : ''} onclick="appLog2TriggerRts()" class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white font-extrabold text-left">⚠️ 3. Simulasi Gagal Antar (RTS COD)</button>
+                                <button type="button" ${!appLog2.isRts ? 'disabled' : ''} onclick="appLog2QcReturn()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-extrabold text-left">📦 4. Fisik Tiba &amp; QC Utuh (Stok +1)</button>
+                            </div>
+
+                            <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border text-xs font-semibold text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtml(appLog2.statusNote)}</div>
+                        </div>
+
+                        <div class="lg:col-span-5 flex justify-center">
+                            <div class="phone-frame w-full max-w-[310px] bg-white dark:bg-slate-900 overflow-hidden flex flex-col min-h-[290px]">
+                                <div class="px-3.5 py-2 bg-teal-700 text-white text-[11px] font-extrabold flex justify-between">
+                                    <span>📱 Lacak Paket Pembeli</span>
+                                    <span class="font-mono">${appLog2.awb || 'MENUNGGU'}</span>
+                                </div>
+                                <div class="p-3.5 flex-1 flex flex-col justify-between gap-2">
+                                    <div class="my-auto">${timelineHtml}</div>
+                                    ${appLog2.isRts ? `<div class="p-2.5 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-200 text-[10.5px] font-bold space-y-1 pop-in"><div>💸 <strong>Dampak COD/RTS:</strong> Ongkir pergi–pulang hangus (Rp 294.000), COD Fee 3%–4%, &amp; modal sepatu tertahan 7–14 hari di jalan!</div><div>📦 <strong>SOP Gudang:</strong> Panggil <code class="font-mono">stok-masuk.php</code> (RETUR) hanya setelah kardus fisik dicek utuh di Padang!</div></div>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${slideTransitionNote("Pelacakan & risiko COD RTS sudah jelas! Masuk Babak 4: memangkas chat WISMO via WhatsApp API resmi & Anti-Spam di Slide 9.")}
+                </div>
+            `;
+        }
+
+        // SLIDE 9: MATERI KONSEP (LIPAT + UNIT ECONOMICS WA API) + ANIMASI STEP-BY-STEP #3
+        function renderSlide9() {
+            const isMan = anim9Mode === 'manual';
+            const st = anim9Step;
+
+            const narrations = isMan ? [
+                { title: '500 Pesanan/Bulan: Gaji 1 Admin CS Baru (Rp 2,8 jt) atau Otomasi WA API?', desc: 'Jika setiap pembeli mengirim 2 chat "Sudah dikirim belum? Mana resinya?", admin harus membalas 1.000 chat manual per bulan. Tekan "Spasi" atau klik Tahap 1!' },
+                { title: 'Tahap 1 — 100 Pembeli Bertanya Serentak Lewat WhatsApp Toko (WISMO)', desc: 'Di jam sibuk sore hari, tumpukan chat pembeli menanyakan status paket menenggelamkan chat pembeli baru yang ingin bertanya produk.' },
+                { title: 'Tahap 2 — Admin Kewalahan & Menunda Balas Chat Pembeli Baru', desc: 'Karena fokus mencari nomor resi di Excel lalu menyalinnya satu per satu, pembeli baru kabur ke toko kompetitor (kehilangan omzet!).' },
+                { title: 'Tahap 3 — Biaya Bengkak: Terpaksa Merekrut 1 Staf CS Tambahan (Rp 2,5–3 jt/bln)', desc: 'Pengeluaran tetap melonjak jutaan rupiah setiap bulan hanya untuk pekerjaan repetitif menyalin status resi.' }
+            ] : [
+                { title: 'Bagaimana Event-Driven Notification Memangkas 60% Chat WISMO dengan Biaya ~Rp 300/Pesan?', desc: 'Setiap perubahan status (PAID, RESI_TERBIT, DELIVERED) otomatis memicu pesan WA Utility resmi — lengkap dengan pengaman Deduplikasi Anti-Spam. Tekan "Spasi" atau klik Tahap 1!' },
+                { title: 'Tahap 1 — Event Terjadi (RESI_TERBIT) → Sistem Mengisi Template Variabel', desc: 'Web Toko mengambil data minimal relevan (nama, HP, no_resi) dan memasukkannya ke template WA resmi tanpa mengirim data sensitif (patuh UU PDP).' },
+                { title: 'Tahap 2 — Cek Tabel Deduplikasi Anti-Spam (Cegah Kirim Ganda)', desc: 'Sistem memeriksa apakah kombinasi (ORD-001 + RESI_TERBIT) sudah pernah terkirim. Jika sudah, kiriman ganda dibatalkan agar nomor WA toko aman dari blokir!' },
+                { title: 'Tahap 3 — Pesan WA Official Masuk HP Pembeli (~Rp 300/Pesan · ROI Sangat Tinggi!)', desc: 'Pembeli tenang menerima resi otomatis; pada 500 order/bulan biayanya hanya ~Rp 300.000/bulan — menghemat >Rp 2,2 juta/bulan dibanding menambah staf CS!' }
+            ];
+            const nar = narrations[st];
+
+            const theoryCards = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs pop-in">
+                    <div class="p-2.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800">
+                        <strong class="text-emerald-800 dark:text-emerald-300 block mb-0.5">⚡ Event-Driven ${term('notif_gateway', 'Notification Gateway')} &amp; Unit Economics</strong>
+                        Terpicu otomatis (PAID, RESI, DELIVERED). <strong>WA Business API resmi</strong> hanya ~<strong>Rp 300/pesan</strong> (~Rp 300rb/bln untuk 500 order) — jauh lebih hemat daripada menggaji 1 CS tambahan (Rp 2,5–3jt/bln)!
+                    </div>
+                    <div class="p-2.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
+                        <strong class="text-amber-800 dark:text-amber-300 block mb-0.5">🛡️ ${term('deduplikasi_notif', 'Anti-Spam')} &amp; Minimasi Data (UU PDP)</strong>
+                        Setiap event dicatat agar 1 resi hanya dikirim 1x (cegah blokir WA), dan payload hanya mengirim nama, HP, &amp; nomor resi (tanpa data sensitif).
+                    </div>
+                </div>
+            `;
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-2.5">
+                    ${slideHeader("Babak 4 · Materi &amp; Animasi Step-by-Step #3", `Memangkas Chat ${term('wismo', 'WISMO')} via WhatsApp Business API &amp; Anti-Spam`, "Bandingkan biaya &amp; kecepatan layanan antara balas manual vs notifikasi otomatis berbasis pemicu kejadian (<em>Event-Driven</em>):", "text-emerald-600 dark:text-emerald-400")}
+
+                    ${renderCollapsibleTheory('s9', 'Ringkasan Konsep: Unit Economics WA API & Anti-Spam', theoryCards)}
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border">
+                            <button type="button" onclick="anim9Mode='otomatis';anim9Step=0;renderCurrentSlide();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${!isMan ? 'bg-emerald-600 text-white' : 'text-slate-600 dark:text-slate-300'}">⚡ WA API Otomatis</button>
+                            <button type="button" onclick="anim9Mode='manual';anim9Step=0;renderCurrentSlide();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${isMan ? 'bg-rose-600 text-white' : 'text-slate-600 dark:text-slate-300'}">😓 Balas Manual CS</button>
+                        </div>
+                        <div class="flex-1 min-w-[260px]">${renderStepControls('anim9Step', anim9Step, 3, isMan ? 'bg-rose-600' : 'bg-emerald-600')}</div>
+                    </div>
+
+                    <div class="p-3.5 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border-2 ${isMan ? 'border-rose-400 dark:border-rose-800' : 'border-emerald-500'} space-y-2.5 my-auto">
+                        <div class="grid grid-cols-1 md:grid-cols-11 gap-2 items-center text-center">
+                            <div class="md:col-span-3 p-2.5 rounded-2xl bg-white dark:bg-slate-900 border-2 ${st === 1 ? 'border-teal-500 pulse-glow' : 'border-slate-200 dark:border-slate-700'}">
+                                <div class="text-xl">${isMan ? '😫' : '⚡'}</div>
+                                <div class="text-xs font-extrabold mt-0.5">${isMan ? 'Admin CS Manual' : 'Trigger Event Toko'}</div>
+                                <div class="text-[10px] font-bold text-slate-500 mt-0.5">${st >= 1 ? (isMan ? '1.000 chat WISMO/bln' : 'RESI_TERBIT (ORD-001)') : 'Siap bekerja'}</div>
+                            </div>
+
+                            <div class="md:col-span-1 relative h-8 flex items-center">
+                                <div class="w-full h-1 bg-slate-300 dark:bg-slate-700 rounded-full"></div>
+                                ${st === 1 ? `<span class="absolute -top-2 px-1.5 py-0.5 rounded ${isMan ? 'bg-rose-600' : 'bg-emerald-600'} text-white text-[9px] font-extrabold packet-right">💬</span>` : ''}
+                            </div>
+
+                            <div class="md:col-span-3 p-2.5 rounded-2xl bg-slate-900 text-white border-2 ${st === 2 ? 'border-amber-400 pulse-glow' : 'border-slate-700'} space-y-0.5">
+                                <div class="text-[10px] font-mono text-emerald-400">${isMan ? 'ANTRIAN CHAT CS' : 'DEDUPLIKASI + WA API'}</div>
+                                <div class="font-mono text-xs font-extrabold">${st < 2 ? 'Menunggu...' : (isMan ? 'Tumpukan Chat!' : 'Anti-Spam: LOLOS 1x ✓')}</div>
+                                <div class="text-[10px] text-slate-300">${isMan ? 'Pembeli baru kabur' : 'Tarif Utility ~Rp 300'}</div>
+                            </div>
+
+                            <div class="md:col-span-1 relative h-8 flex items-center">
+                                <div class="w-full h-1 bg-slate-300 dark:bg-slate-700 rounded-full"></div>
+                                ${st === 3 ? `<span class="absolute -top-2 px-1.5 py-0.5 rounded ${isMan ? 'bg-rose-600' : 'bg-emerald-600'} text-white text-[9px] font-extrabold packet-right">✓✓</span>` : ''}
+                            </div>
+
+                            <div class="md:col-span-3 p-2.5 rounded-2xl bg-white dark:bg-slate-900 border-2 ${st === 3 ? (isMan ? 'border-rose-600 pulse-glow' : 'border-emerald-500 pulse-glow') : 'border-slate-200 dark:border-slate-700'}">
+                                <div class="text-xl">${st < 3 ? '📱' : (isMan ? '💸' : '⭐')}</div>
+                                <div class="text-xs font-extrabold mt-0.5">Dampak Bulanan (500 Order)</div>
+                                <div class="font-mono text-xs font-extrabold mt-0.5 ${st < 3 ? 'text-slate-400' : (isMan ? 'text-rose-600' : 'text-emerald-600')}">${st < 3 ? '—' : (isMan ? 'Gaji CS ~Rp 2,8jt' : 'WA API ~Rp 300rb!')}</div>
+                            </div>
+                        </div>
+
+                        ${renderNarratorBox(st, 3, nar.title, nar.desc, isMan ? 'border-rose-600' : 'border-emerald-600')}
+                    </div>
+
+                    ${slideTransitionNote("Coba sendiri mengirim event, mematikan WA Gateway (Fallback Email), & mengecek Payload UU PDP di Slide 10!")}
+                </div>
+            `;
+        }
+
+        // SLIDE 10: SIMULATOR APLIKASI ASLI #3 — WhatsApp & Email Notification Studio
+        function renderSlide10() {
+            const waCost = appLog3.waCount * 300;
+            const waBubbles = appLog3.waMsgs.slice(-4).map(function (m) {
+                return `<div class="p-2 rounded-xl bg-white dark:bg-slate-800 shadow-2xs text-[10.5px] leading-snug space-y-0.5 border border-slate-200/70 dark:border-slate-700"><div class="text-slate-800 dark:text-slate-100 whitespace-pre-line">${escapeHtml(m.text)}</div><div class="text-[9px] text-right text-slate-400 font-mono">${m.time} ✓✓</div></div>`;
+            }).join('');
+
+            const emailRows = appLog3.emailMsgs.length === 0
+                ? '<div class="text-[10.5px] text-slate-400 italic">Belum ada Email cadangan terkirim (matikan saklar WA: OFF untuk menguji Fallback!).</div>'
+                : appLog3.emailMsgs.slice(-2).map(function (em) {
+                    return `<div class="p-2 rounded-lg bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 text-[10.5px]"><strong>📧 ${escapeHtml(em.subject)}</strong> <span class="text-slate-400 font-mono">(${em.time})</span><div class="text-slate-600 dark:text-slate-300">${escapeHtml(em.body)}</div></div>`;
+                }).join('');
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-2.5">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div class="space-y-0.5">
+                            <span class="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">🖥️ Simulator Aplikasi Asli #3 · WhatsApp &amp; Email Notification Studio</span>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Uji Event-Driven, Anti-Spam, Fallback Email &amp; Payload UU PDP</h2>
+                            <p class="text-xs text-slate-600 dark:text-slate-300">Klik <strong>RESI_TERBIT 2×</strong> untuk melihat Anti-Spam, lalu matikan saklar <strong>WA: OFF</strong> untuk menguji Fallback Email SMTP!</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="appLog3.waOnline=!appLog3.waOnline;renderCurrentSlide();" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold ${appLog3.waOnline ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">💬 WA: ${appLog3.waOnline ? 'ON' : 'OFF (503)'}</button>
+                            <button type="button" onclick="appLog3.antiSpam=!appLog3.antiSpam;renderCurrentSlide();" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold ${appLog3.antiSpam ? 'bg-teal-600 text-white' : 'bg-amber-600 text-white'}">🛡️ Anti-Spam: ${appLog3.antiSpam ? 'ON' : 'OFF'}</button>
+                            <button type="button" onclick="appLog3.showJson=!appLog3.showJson;renderCurrentSlide();" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-mono font-extrabold ${appLog3.showJson ? 'bg-slate-900 text-teal-400' : 'bg-slate-100 dark:bg-slate-800'}">{ } UU PDP</button>
+                            <button type="button" onclick="resetAppLog3()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold"><i class="fa-solid fa-rotate-left"></i></button>
+                        </div>
+                    </div>
+
+                    ${appLog3.showJson ? `<pre class="code-console max-h-24 overflow-y-auto pop-in">${escapeHtml(appLog3.lastJson)}</pre>` : ''}
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch my-auto">
+                        <div class="lg:col-span-7 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border flex flex-col justify-between gap-3">
+                            <div class="space-y-1.5">
+                                <div class="text-[10.5px] font-extrabold uppercase text-slate-500">1. Picu Event Pesanan (ORD-P10-001 · AWB JNE-PDG-9001)</div>
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <button type="button" onclick="appLog3Send('PAID')" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-left">✅ 1. Event PAID (Lunas)</button>
+                                    <button type="button" onclick="appLog3Send('RESI_TERBIT')" class="py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-left">📦 2. Event RESI_TERBIT</button>
+                                    <button type="button" onclick="appLog3Send('DELIVERED')" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-left">🎉 3. Event DELIVERED</button>
+                                    <button type="button" onclick="appLog3Send('RTS')" class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-left">⚠️ 4. Event RTS (Gagal)</button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2 text-center font-mono text-xs">
+                                <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border"><span class="text-[10px] font-sans text-slate-400 block">WA Utility (~Rp300)</span><strong class="text-emerald-600">${appLog3.waCount} (${formatRp(waCost)})</strong></div>
+                                <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border"><span class="text-[10px] font-sans text-slate-400 block">Fallback Email</span><strong class="text-sky-600">${appLog3.emailCount} email</strong></div>
+                                <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border"><span class="text-[10px] font-sans text-slate-400 block">ROI 500 Order/bln</span><strong class="text-indigo-600">~300rb vs CS 2,8jt</strong></div>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <div class="text-[10.5px] font-extrabold uppercase text-sky-700 dark:text-sky-400">📧 Kotak Masuk Fallback Email (SMTP)</div>
+                                <div class="space-y-1.5">${emailRows}</div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5 flex justify-center">
+                            <div class="phone-frame w-full max-w-[305px] overflow-hidden flex flex-col min-h-[285px] bg-white dark:bg-slate-900">
+                                <div class="px-3.5 py-2 bg-emerald-700 text-white text-[11px] font-extrabold flex items-center justify-between">
+                                    <span>💬 Toko Sepatu Nusantara</span>
+                                    <span class="text-[9.5px] bg-white/20 px-1.5 py-0.5 rounded">Official ✓</span>
+                                </div>
+                                <div class="wa-bg p-3 flex-1 space-y-2 overflow-y-auto max-h-[260px]">
+                                    ${waBubbles}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${slideTransitionNote("Masuk Babak 5: mengapa promo 'Gratis Ongkir Penuh' bisa membuat toko merugi bersih? Lihat Animasi Slide 11!")}
+                </div>
+            `;
+        }
+
+        // SLIDE 11: MATERI KONSEP (LIPAT) + ANIMASI STEP-BY-STEP #4 — Aliran Laba Bersih & Gratis Ongkir
+        function renderSlide11() {
+            const isBocor = anim11Mode === 'bocor';
+            const st = anim11Step;
+            const omzet = 240000;
+            const hpp = 165000;
+            const mdr = Math.round(omzet * 0.007);
+            const sub = isBocor ? 85000 : 20000;
+            const laba = omzet - hpp - mdr - sub;
+
+            const narrations = isBocor ? [
+                { title: 'Sepatu Rp 240.000 (Laba Kotor Rp 75.000) Dikasih Gratis Ongkir Penuh ke Makassar!', desc: 'Ongkir ke Makassar Rp 85.000 ditanggung penuh oleh toko tanpa batas Cap & tanpa minimum belanja. Kira-kira berapa laba bersih akhirnya? Tekan "Spasi" atau klik Tahap 1!' },
+                { title: 'Tahap 1 — Omzet Rp 240.000 Dipotong Modal HPP (Rp 165.000) → Sisa Rp 75.000', desc: 'Sebelum dipotong biaya pembayaran & promosi ongkir, laba kotor yang tersisa dari penjualan sepatu ini adalah Rp 75.000.' },
+                { title: 'Tahap 2 — Dipotong MDR BI 0,7% (-Rp 1.680) + Subsidi Penuh (-Rp 85.000)!', desc: 'Karena tidak ada batas maksimal subsidi (Cap), seluruh ongkir lintas pulau Rp 85.000 langsung menggerogoti laba kotor Rp 75.000!' },
+                { title: 'Tahap 3 — 🚨 RUGI BERSIH -Rp 11.680! Makin Ramai Order, Makin Cepat Bangkrut!', desc: 'Setiap sepatu terjual ke luar pulau dengan promo tanpa batas justru membakar kas toko. Inilah jebakan klasik promo e-commerce!' }
+            ] : [
+                { title: 'Bagaimana Batas Cap (Maks Rp 20rb) & Syarat AOV Menjaga Laba Tetap Sehat?', desc: 'Dengan aturan bisnis Cap maksimal subsidi Rp 20.000 (serta minimum belanja/AOV), mari lihat perubahan aliran labanya! Tekan "Spasi" atau klik Tahap 1!' },
+                { title: 'Tahap 1 — Omzet Rp 240.000 Dipotong Modal HPP (Rp 165.000) → Sisa Rp 75.000', desc: 'Laba kotor awal sama (Rp 75.000), tetapi kini aturan subsidi toko terkendali secara matematis di sistem checkout.' },
+                { title: 'Tahap 2 — Dipotong MDR BI 0,7% (-Rp 1.680) + Subsidi Terbatas Cap (-Rp 20.000)', desc: 'Pembeli tetap senang mendapat potongan ongkir Rp 20.000 (sisa Rp 65.000 dibayar pembeli), sementara beban toko terkunci aman!' },
+                { title: 'Tahap 3 — ✅ LABA BERSIH +Rp 53.320 (Margin 22,2% — Zona Sehat!)', desc: 'Toko tetap untung besar meski mengirim ke luar pulau, dan promo tetap menarik minat pembeli tanpa membakar modal!' }
+            ];
+            const nar = narrations[st];
+
+            const theoryCards = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs pop-in">
+                    <div class="p-2.5 rounded-2xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800">
+                        <strong class="text-teal-800 dark:text-teal-300 block mb-0.5">📐 Rumus Unit Economics Pengiriman</strong>
+                        <code class="font-mono font-bold">Laba Bersih = Omzet − HPP − MDR BI (M9) − Subsidi Ongkir (M10)</code>
+                    </div>
+                    <div class="p-2.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
+                        <strong class="text-amber-800 dark:text-amber-300 block mb-0.5">🛡️ Dua Pengaman Wajib ${term('subsidi_ongkir', 'Promo Gratis Ongkir')}</strong>
+                        1) <strong>Cap Subsidi</strong> (misal maks. Rp 20.000); 2) <strong>Minimum Belanja (AOV)</strong> agar pembeli menambah keranjang (upselling).
+                    </div>
+                </div>
+            `;
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-2.5">
+                    ${slideHeader("Babak 5 · Materi &amp; Animasi Step-by-Step #4", `Aliran Laba Bersih &amp; Jebakan ${term('subsidi_ongkir', 'Gratis Ongkir Tanpa Batas')}`, "Integrasi ongkir memungkinkan toko menghitung <strong>Unit Economics</strong> secara real-time sebelum menayangkan promo gratis ongkir:", "text-rose-600 dark:text-rose-400")}
+
+                    ${renderCollapsibleTheory('s11', 'Ringkasan Konsep: Rumus Laba Bersih & Cap Subsidi', theoryCards)}
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border">
+                            <button type="button" onclick="anim11Mode='cap';anim11Step=0;renderCurrentSlide();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${!isBocor ? 'bg-emerald-600 text-white' : 'text-slate-600 dark:text-slate-300'}">✅ Cap Maks Rp 20rb</button>
+                            <button type="button" onclick="anim11Mode='bocor';anim11Step=0;renderCurrentSlide();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${isBocor ? 'bg-rose-600 text-white' : 'text-slate-600 dark:text-slate-300'}">🚨 Gratis Penuh (Bocor)</button>
+                        </div>
+                        <div class="flex-1 min-w-[260px]">${renderStepControls('anim11Step', anim11Step, 3, isBocor ? 'bg-rose-600' : 'bg-emerald-600')}</div>
+                    </div>
+
+                    <div class="p-3.5 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border-2 ${isBocor ? 'border-rose-400 dark:border-rose-800' : 'border-emerald-500'} space-y-2.5 my-auto">
+                        <div class="relative h-6 flex items-center px-2">
+                            <div class="w-full h-1.5 ${isBocor ? 'bg-rose-200 dark:bg-rose-900' : 'bg-emerald-200 dark:bg-emerald-900'} rounded-full"></div>
+                            ${st >= 1 ? `<span class="absolute px-2.5 py-0.5 rounded-full ${isBocor ? 'bg-rose-600' : 'bg-emerald-600'} text-white font-mono text-[10px] font-extrabold packet-flow">${st === 1 ? 'Omzet 240rb − HPP 165rb' : (st === 2 ? 'Potong MDR + Subsidi ' + formatRp(sub) : 'Laba Akhir: ' + formatRp(laba))}</span>` : `<span class="mx-auto px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-900 border text-[10px] font-bold text-slate-400">Aliran laba siap dijalankan</span>`}
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center font-mono">
+                            <div class="p-2 rounded-2xl bg-white dark:bg-slate-900 border-2 ${st === 1 ? 'border-teal-500 pulse-glow' : 'border-slate-200 dark:border-slate-700'}"><span class="text-[10px] font-sans text-slate-400 block">1. Omzet &minus; HPP</span><strong class="text-xs sm:text-sm">${formatRp(omzet - hpp)}</strong></div>
+                            <div class="p-2 rounded-2xl bg-white dark:bg-slate-900 border-2 ${st === 2 ? 'border-amber-500 pulse-glow' : 'border-slate-200 dark:border-slate-700'}"><span class="text-[10px] font-sans text-slate-400 block">2. MDR BI 0,7%</span><strong class="text-xs sm:text-sm text-rose-600">${st >= 2 ? '-' + formatRp(mdr) : '—'}</strong></div>
+                            <div class="p-2 rounded-2xl bg-white dark:bg-slate-900 border-2 ${st === 2 ? 'border-rose-500 pulse-glow' : 'border-slate-200 dark:border-slate-700'}"><span class="text-[10px] font-sans text-slate-400 block">3. Subsidi Ongkir</span><strong class="text-xs sm:text-sm text-rose-600">${st >= 2 ? '-' + formatRp(sub) : '—'}</strong></div>
+                            <div class="p-2 rounded-2xl bg-white dark:bg-slate-900 border-2 ${st === 3 ? (laba < 0 ? 'border-rose-600 pulse-glow' : 'border-emerald-500 pulse-glow') : 'border-slate-200 dark:border-slate-700'}"><span class="text-[10px] font-sans text-slate-400 block">4. Laba Bersih</span><strong class="text-xs sm:text-sm ${st < 3 ? 'text-slate-400' : (laba < 0 ? 'text-rose-600' : 'text-emerald-600')}">${st === 3 ? formatRp(laba) : '—'}</strong></div>
+                        </div>
+
+                        ${renderNarratorBox(st, 3, nar.title, nar.desc, isBocor ? 'border-rose-600' : 'border-emerald-600')}
+                    </div>
+
+                    ${slideTransitionNote("Uji langsung tombol preset 'Uji Kasus Rugi' & bandingkan dengan 3PL Fulfillment Jakarta di Slide 12!")}
+                </div>
+            `;
+        }
+
+        // SLIDE 12: SIMULATOR APLIKASI ASLI #4 — Kalkulator Profit Subsidi Ongkir & 3PL Fulfillment
+        function renderSlide12() {
+            const h = appLog4.harga;
+            const hpp = appLog4.hpp;
+            const ong = appLog4.ongkir;
+            const mdr = h > 100000 ? Math.round(h * 0.007) : 0;
+            const sub = appLog4.mode === 'full' ? ong : (appLog4.mode === 'cap' ? Math.min(appLog4.capVal, ong) : 0);
+            const buyerOng = Math.max(0, ong - sub);
+            const laba = h - hpp - mdr - sub;
+            const marginPct = h > 0 ? ((laba / h) * 100) : 0;
+
+            // Perbandingan 3PL Fulfillment Jakarta (Fee Rp 5.000 + Ongkir lokal Rp 10.000)
+            const fulfTotalCost = 15000;
+            const hematFulf = Math.max(0, ong - fulfTotalCost);
+
+            const statusCls = laba < 0
+                ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-800 dark:text-rose-200'
+                : (marginPct < 15 ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-500 text-amber-900 dark:text-amber-200' : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-800 dark:text-emerald-200');
+            const statusText = laba < 0 ? '🚨 RUGI BERSIH! Subsidi Membakar Modal' : (marginPct < 15 ? '⚠️ MARGIN TIPIS (< 15%)' : '✅ PROFIT SEHAT (> 15%)');
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-2.5">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div class="space-y-0.5">
+                            <span class="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">🖥️ Simulator Aplikasi Asli #4 · Kalkulator Profit Subsidi &amp; 3PL Fulfillment</span>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Uji Batas Aman Promo Gratis Ongkir &amp; Strategi Gudang Mitra</h2>
+                            <p class="text-xs text-slate-600 dark:text-slate-300">Klik <strong>🚨 Uji Kasus Rugi</strong> (otomatis memicu mode Gratis Penuh!), lalu klik <strong>Cap Rp 20rb</strong> untuk melihat laba langsung pulih!</p>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 text-[11px] font-extrabold shrink-0">
+                            <button type="button" onclick="appLog4Preset(240000, 165000, 85000, 'full')" class="px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white shadow-xs">🚨 Uji Kasus Rugi</button>
+                            <button type="button" onclick="appLog4Preset(450000, 280000, 49000, 'cap')" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border hover:border-teal-500">👟 Normal (450rb)</button>
+                            <button type="button" onclick="appLog4Preset(610000, 390000, 49000, 'cap')" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border hover:border-teal-500">🥾 Premium (610rb)</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch my-auto">
+                        <div class="lg:col-span-6 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border space-y-3 text-xs">
+                            <div class="space-y-1">
+                                <div class="flex justify-between font-bold"><span>Harga Jual Produk:</span><strong class="font-mono text-teal-700 dark:text-teal-300">${formatRp(h)}</strong></div>
+                                <input type="range" min="150000" max="800000" step="10000" value="${h}" oninput="appLog4.harga=parseInt(this.value,10);appLog4.hpp=Math.round(appLog4.harga*0.64);renderCurrentSlide();" class="w-full accent-teal-600">
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex justify-between font-bold"><span>Tarif Ongkir Ekspedisi Riil:</span><strong class="font-mono text-indigo-700 dark:text-indigo-300">${formatRp(ong)}</strong></div>
+                                <input type="range" min="10000" max="150000" step="5000" value="${ong}" oninput="appLog4.ongkir=parseInt(this.value,10);renderCurrentSlide();" class="w-full accent-indigo-600">
+                            </div>
+                            <div class="space-y-1.5 pt-1">
+                                <div class="font-bold text-slate-500">Mode Kebijakan Subsidi Toko:</div>
+                                <div class="grid grid-cols-3 gap-1.5">
+                                    <button type="button" onclick="appLog4.mode='full';renderCurrentSlide();" class="py-2 rounded-xl border-2 font-extrabold transition ${appLog4.mode === 'full' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">Gratis Penuh</button>
+                                    <button type="button" onclick="appLog4.mode='cap';renderCurrentSlide();" class="py-2 rounded-xl border-2 font-extrabold transition ${appLog4.mode === 'cap' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">Cap Rp 20rb</button>
+                                    <button type="button" onclick="appLog4.mode='none';renderCurrentSlide();" class="py-2 rounded-xl border-2 font-extrabold transition ${appLog4.mode === 'none' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">Tanpa Subsidi</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border flex flex-col justify-between gap-3 text-xs">
+                            <div class="grid grid-cols-2 gap-2 font-mono">
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border"><span class="font-sans text-[10px] text-slate-400 block">HPP Modal</span><strong>-${formatRp(hpp)}</strong></div>
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border"><span class="font-sans text-[10px] text-slate-400 block">MDR BI 0,7%</span><strong class="text-rose-600">-${formatRp(mdr)}</strong></div>
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border"><span class="font-sans text-[10px] text-slate-400 block">Subsidi Ditanggung Toko</span><strong class="text-amber-600">-${formatRp(sub)}</strong></div>
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border"><span class="font-sans text-[10px] text-slate-400 block">Ongkir Dibayar Pembeli</span><strong class="text-indigo-600">${formatRp(buyerOng)}</strong></div>
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl border-2 space-y-1 ${statusCls}">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-extrabold text-xs">${statusText}</span>
+                                    <span class="font-mono text-base font-extrabold">${formatRp(laba)} (${marginPct.toFixed(1)}%)</span>
+                                </div>
+                            </div>
+
+                            <div class="p-2.5 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-[11px] text-slate-700 dark:text-slate-200">
+                                🏢 <strong>Wawasan 3PL Fulfillment (Padang vs Gudang Mitra Jakarta):</strong> Untuk pembeli Jawa, kirim dari Padang kena ongkir <strong>${formatRp(ong)}</strong>; jika titip stok di 3PL Jakarta (~Rp 5rb fee + Rp 10rb lokal = <strong>Rp 15.000</strong>), potensi hemat ongkir mencapai <strong>${formatRp(hematFulf)}/order</strong>!
+                            </div>
+                        </div>
+                    </div>
+
+                    ${slideTransitionNote("Bagaimana menjaga toko tetap berjalan jika API Ongkir atau WA Gateway mendadak down? Uji tombol Fallback 1-klik di Slide 13!")}
+                </div>
+            `;
+        }
+
+        // SLIDE 13: Strategi Fallback 3 Skenario Gangguan + Simulasi Mini 1-Klik!
+        function renderSlide13() {
+            const scenarios = {
+                ongkir_down: {
+                    tab: '⚡ 1. API Ongkir Timeout (504)',
+                    badge: 'GANGGUAN API CEK ONGKIR (HTTP 504)',
+                    problem: 'Saat Flash Sale gajian, server agregator logistik melambat 15 detik hingga timeout. Tanpa rencana cadangan, tombol checkout pembeli macet total dan omzet hilang!',
+                    fallbackTitle: 'Fallback Aktif: SLA 3 dtk → Tarif Flat Zona Cadangan',
+                    fallbackResult: '✅ SLA Timeout memutus tunggu di 3 detik → checkout otomatis menampilkan Tarif Flat Zona (Rp 35.000) dengan Cap Rp 20rb tetap aktif → 160 transaksi Flash Sale terselamatkan, lalu Batch Retry AWB dijalankan saat API pulih!',
+                    btnLbl: '⚡ Uji Fallback Timeout Sekarang'
+                },
+                wa_down: {
+                    tab: '💬 2. WA Gateway Down (503)',
+                    badge: 'GANGGUAN WHATSAPP GATEWAY (HTTP 503)',
+                    problem: 'Server penyedia WhatsApp API sedang perawatan mendadak. Jika pengiriman WA dibuat sinkron (menunggu hijau dulu), pencetakan resi gudang ikut lumpuh!',
+                    fallbackTitle: 'Fallback Aktif: Asinkron → Email SMTP & Antrean Retry',
+                    fallbackResult: '✅ Cetak resi & packing gudang tetap jalan normal 100% → sistem langsung mengalihkan info nomor resi lewat Email SMTP cadangan dan menaruh tugas di Antrean Retry untuk dicoba ulang saat WA normal!',
+                    btnLbl: '⚡ Uji Fallback WA 503 Sekarang'
+                },
+                rts: {
+                    tab: '📦 3. Lonjakan COD RTS',
+                    badge: 'RISIKO PAKET COD DITOLAK (RTS)',
+                    problem: 'Rasio penolakan paket COD luar Pulau Sumatera menembus 25%, membuat ongkir pergi–pulang hangus dan stok tertahan di jalan 10 hari.',
+                    fallbackTitle: 'Mitigasi Aktif: Filter Zona COD & QC Fisik Retur',
+                    fallbackResult: '✅ Sistem otomatis menonaktifkan COD luar pulau (atau mewajibkan DP ongkir via QRIS), menandai paket retur sebagai RTS_IN_TRANSIT, dan hanya memulihkan stok (+1) setelah lolos QC fisik di gudang Padang!',
+                    btnLbl: '⚡ Uji Mitigasi COD RTS Sekarang'
+                }
+            };
+
+            const sc = scenarios[slide13Tab];
+            const isTested = !!slide13FallbackRun[slide13Tab];
+
+            const tabsHtml = Object.keys(scenarios).map(function (k) {
+                const act = k === slide13Tab;
+                return `<button type="button" onclick="slide13Tab='${k}';renderCurrentSlide();" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 transition ${act ? 'bg-teal-600 text-white border-teal-600 shadow-xs' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'}">${scenarios[k].tab} ${slide13FallbackRun[k] ? '✓' : ''}</button>`;
+            }).join('');
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    ${slideHeader("Babak 5 · Kontinuitas Bisnis Eksternal", `Strategi ${term('fallback_eksternal', 'Fallback')} Saat API Mitra Gangguan (Simulasi 1-Klik)`, "Karena API Logistik &amp; WA berada di luar kendali server kita, manajer bisnis wajib menyiapkan <strong>rencana cadangan otomatis</strong>. Uji ketiga skenario di bawah:")}
+
+                    <div class="flex flex-wrap gap-2">${tabsHtml}</div>
+
+                    <div class="p-5 sm:p-6 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border-2 ${isTested ? 'border-emerald-500' : 'border-amber-400 dark:border-amber-800'} space-y-4 my-auto">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-full ${isTested ? 'bg-emerald-600' : 'bg-rose-600'} text-white text-xs font-extrabold">${isTested ? '🛡️ SISTEM TERLINDUNGI' : '🚨 ' + sc.badge}</span>
+                            <button type="button" onclick="slide13FallbackRun['${slide13Tab}']=!slide13FallbackRun['${slide13Tab}'];renderCurrentSlide();" class="px-4 py-2 rounded-xl text-xs font-extrabold shadow-xs transition ${isTested ? 'bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100' : 'bg-teal-600 hover:bg-teal-700 text-white'}">
+                                ${isTested ? '🔄 Ulangi Gangguan' : sc.btnLbl}
+                            </button>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-1">
+                            <div class="text-xs font-extrabold text-rose-600 uppercase">Skenario Gangguan di Lapangan:</div>
+                            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtml(sc.problem)}</p>
+                        </div>
+
+                        ${isTested ? `
+                            <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border-l-4 border-emerald-600 space-y-1 pop-in">
+                                <div class="text-xs font-extrabold text-emerald-800 dark:text-emerald-300 uppercase">${escapeHtml(sc.fallbackTitle)}</div>
+                                <p class="text-xs sm:text-sm font-semibold text-emerald-950 dark:text-emerald-100 leading-relaxed">${escapeHtml(sc.fallbackResult)}</p>
+                            </div>
+                        ` : `
+                            <div class="p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 text-center font-semibold">
+                                Klik tombol <strong>"${escapeHtml(sc.btnLbl)}"</strong> di kanan atas untuk melihat mekanisme pemulihan otomatisnya!
+                            </div>
+                        `}
+                    </div>
+
+                    ${slideTransitionNote("Masuk Babak 6: Diskusi Kelas (Timer 2:00) & 3 Studi Kasus Keputusan Manajer di Slide 14!")}
+                </div>
+            `;
+        }
+
+        // SLIDE 14: Diskusi Terbuka (Timer 2:00 DOM-Only) + 3 Studi Kasus Manajer
+        function renderSlide14() {
+            const isDiskusi = slide14Tab === 'diskusi';
+            let bodyHtml = '';
+
+            if (isDiskusi) {
+                const cards = OPEN_QUESTIONS_P10.map(function (oq) {
+                    const mm = String(Math.floor(oqTimerSec[oq.id] / 60));
+                    const ss = String(oqTimerSec[oq.id] % 60).padStart(2, '0');
+                    const isRun = oqRunningId === oq.id;
+                    const rev = !!oqRevealed[oq.id];
+                    return `
+                        <div class="p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-3.5">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
+                                    <span class="px-2.5 py-0.5 rounded-lg bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 text-xs font-extrabold">${escapeHtml(oq.badge)}</span>
+                                    <button type="button" onclick="toggleOqTimer(${oq.id})" class="px-3 py-1 rounded-xl border text-xs font-mono font-extrabold transition ${isRun ? 'bg-rose-600 text-white border-rose-600' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700'}">
+                                        <i class="fa-regular fa-clock mr-1"></i><span id="oq-timer-${oq.id}">${mm}:${ss}</span> ${isRun ? 'Stop' : 'Mulai'}
+                                    </button>
+                                </div>
+                                <p class="text-sm font-extrabold text-slate-900 dark:text-white leading-snug">"${escapeHtml(oq.q)}"</p>
+                            </div>
+                            <div class="space-y-2">
+                                <button type="button" onclick="oqRevealed[${oq.id}]=!oqRevealed[${oq.id}];renderCurrentSlide();" class="text-xs font-extrabold text-teal-600 dark:text-teal-400 hover:underline">
+                                    <i class="fa-solid ${rev ? 'fa-eye-slash' : 'fa-eye'} mr-1"></i>${rev ? 'Sembunyikan Poin Pertimbangan' : 'Lihat Poin Pertimbangan Dosen'}
+                                </button>
+                                ${rev ? `<div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border-l-4 border-emerald-600 text-xs text-slate-700 dark:text-slate-200 leading-relaxed pop-in">${escapeHtml(oq.points)}</div>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                bodyHtml = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-auto">${cards}</div>`;
+            } else {
+                const sc = CASES_P10[activeCaseP10];
+                const chosen = caseP10Ans[sc.id];
+                const hasAns = chosen !== undefined;
+
+                const tabs = CASES_P10.map(function (c, idx) {
+                    const act = idx === activeCaseP10;
+                    const done = caseP10Ans[c.id] !== undefined;
+                    return `<button type="button" onclick="activeCaseP10=${idx};renderCurrentSlide();" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2 transition flex items-center gap-1.5 ${act ? 'bg-teal-600 text-white border-teal-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'}"><span>Kasus ${idx + 1}</span>${done ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}</button>`;
+                }).join('');
+
+                const opts = sc.opts.map(function (o, j) {
+                    let cls = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-teal-500';
+                    let ltr = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+                    if (hasAns) {
+                        if (o.ok) { cls = 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-900 dark:text-emerald-200'; ltr = 'bg-emerald-600 text-white'; }
+                        else if (chosen === j) { cls = 'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-900 dark:text-rose-200'; ltr = 'bg-rose-600 text-white'; }
+                        else { cls = 'opacity-50 bg-white dark:bg-slate-900 border-slate-200'; }
+                    }
+                    return `<button type="button" ${hasAns ? 'disabled' : ''} onclick="caseP10Ans[${sc.id}]=${j};renderCurrentSlide();" class="w-full text-left p-3 rounded-2xl border-2 text-xs sm:text-sm font-semibold flex items-start gap-3 transition ${cls}"><span class="w-7 h-7 rounded-xl font-mono text-xs font-extrabold flex items-center justify-center shrink-0 ${ltr}">${o.ltr}</span><span class="leading-relaxed pt-0.5">${escapeHtml(o.text)}</span></button>`;
+                }).join('');
+
+                const fb = hasAns ? `
+                    <div class="p-3 rounded-2xl border-l-4 text-xs sm:text-sm font-semibold flex flex-wrap items-center justify-between gap-2 ${sc.opts[chosen].ok ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-600 text-emerald-900 dark:text-emerald-200' : 'bg-rose-50 dark:bg-rose-950/50 border-rose-600 text-rose-900 dark:text-rose-200'}">
+                        <span>${escapeHtml(sc.opts[chosen].fb)}</span>
+                        ${activeCaseP10 < 2 ? `<button type="button" onclick="activeCaseP10=${activeCaseP10 + 1};renderCurrentSlide();" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold shrink-0">Kasus Berikutnya &rarr;</button>` : ''}
+                    </div>
+                ` : '';
+
+                bodyHtml = `
+                    <div class="space-y-3 my-auto">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex gap-1.5">${tabs}</div>
+                            <button type="button" onclick="caseP10Ans={};activeCaseP10=0;renderCurrentSlide();" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold">Ulangi</button>
+                        </div>
+                        <div class="p-4 sm:p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-3">
+                            <div class="space-y-1">
+                                <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-xs font-extrabold">${escapeHtml(sc.badge)}</span>
+                                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white leading-snug">${escapeHtml(sc.title)}</h3>
+                            </div>
+                            <div class="space-y-2">${opts}</div>
+                            ${fb}
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-3.5">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div class="space-y-0.5">
+                            <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Babak 6 · Diskusi Kelas &amp; Studi Kasus Manajer</span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Melatih Keputusan Logistik &amp; Customer Experience</h2>
+                            <p class="text-xs text-slate-600 dark:text-slate-300">Gunakan <strong>Diskusi Terbuka (Timer 2:00)</strong> untuk debat kelas, atau <strong>Latihan 3 Kasus</strong> untuk menguji nalar keputusan.</p>
+                        </div>
+                        <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border text-xs font-extrabold shrink-0">
+                            <button type="button" onclick="slide14Tab='diskusi';renderCurrentSlide();" class="px-3 py-1.5 rounded-xl transition ${isDiskusi ? 'bg-purple-600 text-white' : 'text-slate-600 dark:text-slate-300'}">💬 Diskusi (Timer 2:00)</button>
+                            <button type="button" onclick="slide14Tab='kasus';renderCurrentSlide();" class="px-3 py-1.5 rounded-xl transition ${!isDiskusi ? 'bg-teal-600 text-white' : 'text-slate-600 dark:text-slate-300'}">🎯 3 Kasus Pilihan</button>
+                        </div>
+                    </div>
+
+                    ${bodyHtml}
+
+                    ${slideTransitionNote("Lanjut ke Kuis Kilat 5 Soal untuk mengecek kesiapanmu sebelum masuk Browser Lab LKM 10 di Slide 15!")}
+                </div>
+            `;
+        }
+
+        // SLIDE 15: Kuis Kilat 5 Soal Pertemuan 10
+        function renderSlide15() {
+            let score = 0;
+            let answered = 0;
+            for (let i = 0; i < QUIZ_P10.length; i++) {
+                if (quizP10Ans[QUIZ_P10[i].id]) {
+                    answered++;
+                    if (quizP10Ans[QUIZ_P10[i].id] === QUIZ_P10[i].ans) score++;
+                }
+            }
+
+            const rows = QUIZ_P10.map(function (q) {
+                const chosen = quizP10Ans[q.id];
+                const hasAns = chosen !== undefined;
+                const isRight = chosen === q.ans;
+                const boxCls = hasAns
+                    ? (isRight ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-500' : 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-500')
+                    : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800';
+                const btns = q.opts.map(function (o) {
+                    let cls = 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 hover:border-teal-500';
+                    if (hasAns) {
+                        if (o.k === q.ans) cls = 'bg-emerald-600 text-white border-emerald-600';
+                        else if (chosen === o.k) cls = 'bg-rose-600 text-white border-rose-600';
+                        else cls = 'opacity-45 bg-white dark:bg-slate-900 border-slate-200';
+                    }
+                    return `<button type="button" ${hasAns ? 'disabled' : ''} onclick="quizP10Ans[${q.id}]='${o.k}';renderCurrentSlide();" class="text-left px-3 py-1.5 rounded-xl border text-[11.5px] font-semibold transition ${cls}"><strong class="font-mono mr-1">${o.k}.</strong>${escapeHtml(o.t)}</button>`;
+                }).join('');
+                return `
+                    <div class="p-3 rounded-2xl border ${boxCls} space-y-1.5">
+                        <div class="text-xs font-extrabold text-slate-900 dark:text-white flex items-start gap-2">
+                            <span class="px-1.5 py-0.5 rounded bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 font-mono text-[10px] shrink-0">${q.tag}</span>
+                            <span>${q.id}. ${escapeHtml(q.q)}</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${btns}</div>
+                        ${hasAns ? `<div class="text-[11px] text-slate-700 dark:text-slate-300 pl-3 border-l-2 ${isRight ? 'border-emerald-600' : 'border-rose-600'}">${escapeHtml(q.exp)}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-3">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div class="space-y-0.5">
+                            <span class="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">Babak 6 · Kuis Kilat Pertemuan 10</span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Uji Cepat Volumetrik, COD RTS, WA API &amp; UU PDP</h2>
+                            <p class="text-xs text-slate-600 dark:text-slate-300">Jawab 5 soal singkat berikut sebelum kita beralih ke Praktikum Browser Lab LKM 10.</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="px-3 py-1.5 rounded-xl bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 font-mono text-xs font-extrabold">Skor: ${score} / ${QUIZ_P10.length} (${answered} dijawab)</span>
+                            <button type="button" onclick="quizP10Ans={};renderCurrentSlide();" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold">Ulangi</button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 my-auto">${rows}</div>
+
+                    ${slideTransitionNote("Terakhir di Slide 16: Briefing Browser Lab LKM 10 (Tanpa XAMPP) & Wawasan No-Code + Jembatan UU PDP (Pertemuan 11)!")}
+                </div>
+            `;
+        }
+
+        // SLIDE 16: Briefing Browser Lab LKM 10 (Tanpa XAMPP) + No-Code Integration & Jembatan UU PDP M11
+        function renderSlide16() {
+            const isLab = slide16Tab === 'lab';
+            let tabBodyHtml = '';
+
+            if (isLab) {
+                tabBodyHtml = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-auto pop-in">
+                        <div class="p-5 rounded-3xl bg-teal-50/70 dark:bg-teal-950/30 border-2 border-teal-500 space-y-2">
+                            <span class="px-2.5 py-0.5 rounded bg-teal-600 text-white font-mono text-[11px] font-extrabold">1. FORM 1 &amp; 2 TIKET UNIK NIM</span>
+                            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">4 Kebijakan &amp; 2 Pesanan Masuk</h3>
+                            <p class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">Tetapkan Cap Subsidi, AOV, Kebijakan COD Luar Pulau, &amp; Fallback. NIM Anda otomatis membangkitkan <strong>Tiket #1 (QRIS Grosir)</strong> &amp; <strong>Tiket #2 (COD Ritel)</strong> yang unik.</p>
+                        </div>
+
+                        <div class="p-5 rounded-3xl bg-indigo-50/70 dark:bg-indigo-950/30 border-2 border-indigo-400 dark:border-indigo-800 space-y-2">
+                            <span class="px-2.5 py-0.5 rounded bg-indigo-600 text-white font-mono text-[11px] font-extrabold">2. LAB #1 &rarr; #2 &rarr; #3 TERHUBUNG</span>
+                            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">100% Browser Lab (Tanpa XAMPP!)</h3>
+                            <p class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">Atur saklar API Merchant di Lab #1 (pembeli pilih kurir otomatis), proses AWB &amp; RTS/QC di Lab #2, lalu uji Anti-Spam WA, Fallback 503, &amp; UU PDP di Lab #3 sambil mencatat via <strong>Pop-Up Misi</strong>.</p>
+                        </div>
+
+                        <div class="p-5 rounded-3xl bg-emerald-50/70 dark:bg-emerald-950/30 border-2 border-emerald-500 space-y-2">
+                            <span class="px-2.5 py-0.5 rounded bg-emerald-600 text-white font-mono text-[11px] font-extrabold">3. ESKALASI &amp; AUDIT XAI (PDF A4)</span>
+                            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Verifikasi Akar Masalah &amp; Solusi</h3>
+                            <p class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">Bandingkan <em>Unit Economics</em> 2 tiket (Form 3A), selesaikan 5 pekan eskalasi (Form 3B), lalu verifikasi <strong>Ringkasan Audit XAI</strong> (Form 4) sebelum unduh <strong>PDF A4</strong>!</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                tabBodyHtml = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-auto pop-in">
+                        <div class="p-5 rounded-3xl bg-teal-50/70 dark:bg-teal-950/30 border-2 border-teal-400 dark:border-teal-800 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-lg bg-teal-600 text-white text-xs font-extrabold">⚡ ${term('nocode_integration', 'NO-CODE INTEGRATION')}</span>
+                                <span class="font-mono text-xs font-bold text-teal-700 dark:text-teal-300">Make · Zapier · n8n</span>
+                            </div>
+                            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Cara Praktis Tim Bisnis Digital di Industri</h3>
+                            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                                Di banyak UMKM &amp; startup, lulusan Bisnis Digital menghubungkan Webhook toko online (WooCommerce/Shopify) ke <strong>WhatsApp API</strong>, <strong>Google Sheets</strong>, dan <strong>CRM</strong> cukup dengan merangkai blok visual <em>Trigger &rarr; Filter &rarr; Action</em> di <strong>Make / Zapier / n8n</strong> — berbekal pemahaman JSON &amp; Webhook hari ini!
+                            </p>
+                        </div>
+
+                        <div class="p-5 rounded-3xl bg-rose-50/70 dark:bg-rose-950/30 border-2 border-rose-400 dark:border-rose-800 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-extrabold">🔐 JEMBATAN MINGGU 11</span>
+                                <span class="font-mono text-xs font-bold text-rose-700 dark:text-rose-300">UU PDP No. 27/2022</span>
+                            </div>
+                            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Keamanan API &amp; Pelindungan Data Pribadi</h3>
+                            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                                Makin banyak pihak ketiga yang kita hubungi (Payment, Kurir, WA), makin besar pula tanggung jawab menjaga ${term('uu_pdp_logistik', 'privasi data pelanggan')}. Minggu depan kita bedah <strong>OWASP API Security, Rotasi Kunci, Data Masking, &amp; Kepatuhan UU PDP</strong>!
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="slide-enter flex flex-col justify-between h-full gap-4">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div class="space-y-1 max-w-2xl">
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Penutup &amp; Briefing Praktikum · LKM 10</span>
+                            <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight">Siap Masuk Browser Lab LKM 10 &amp; Wawasan Industri</h2>
+                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">Praktikum 10 berjalan <strong>100% langsung di browser (tanpa instalasi XAMPP baru)</strong> agar Anda fokus pada kebijakan bisnis &amp; analisis integrasi:</p>
+                        </div>
+                        <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border text-xs font-extrabold shrink-0">
+                            <button type="button" onclick="slide16Tab='lab';renderCurrentSlide();" class="px-3 py-1.5 rounded-xl transition ${isLab ? 'bg-teal-600 text-white' : 'text-slate-600 dark:text-slate-300'}">🧪 Browser Lab LKM 10</button>
+                            <button type="button" onclick="slide16Tab='nocode';renderCurrentSlide();" class="px-3 py-1.5 rounded-xl transition ${!isLab ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'}">⚡ No-Code &amp; UU PDP (M11)</button>
+                        </div>
+                    </div>
+
+                    ${tabBodyHtml}
+
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-200">
+                        <span><strong>🎯 Target LKM 10:</strong> Tetapkan 4 Kebijakan Bisnis &rarr; Proses 2 Tiket Unik NIM (QRIS &amp; COD) di Lab #1–#3 &rarr; Verifikasi Audit XAI &rarr; Ekspor PDF A4!</span>
+                        <span class="font-mono font-extrabold text-teal-600 dark:text-teal-400">Sub-CPMK 3.1 · Siap Praktikum</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =====================================================================
+           4. DAFTAR 16 SLIDE & ENGINE NAVIGASI
+           ===================================================================== */
+        const SLIDES = [
+            { id: 1,  category: "Sampul · M10",             title: "Integrasi API Logistik (Cek Ongkir & Tracking) & Notifikasi Otomatis",    render: renderSlide1 },
+            { id: 2,  category: "Babak 1 · Pasca-PAID",     title: "Dari PAID ke Paket Tiba: 3 Masalah Pengiriman Manual",                    render: renderSlide2 },
+            { id: 3,  category: "Babak 1 · Ekosistem",      title: "Agregator Logistik, Notification Gateway & Area ID Mapping",              render: renderSlide3 },
+            { id: 4,  category: "Babak 1 · Siklus Paket",   title: "Peta 4 Sistem Terintegrasi & Siklus Hidup Status Pengiriman",             render: renderSlide4 },
+            { id: 5,  category: "🎬 Animasi · Volumetrik",  title: "Materi & Animasi: Berat Fisik vs Volumetrik (÷6.000) & Cargo Min 5 kg",   render: renderSlide5 },
+            { id: 6,  category: "🖥️ Aplikasi Asli #1",      title: "Panel Merchant & Checkout Ongkir Real-Time (Volumetrik & Cargo)",         render: renderSlide6 },
+            { id: 7,  category: "🎬 Animasi · AWB",         title: "Materi & Animasi: Booking Resi Otomatis (AWB) & Tracking Webhook",        render: renderSlide7 },
+            { id: 8,  category: "🖥️ Aplikasi Asli #2",      title: "Scanner Kurir, Mockup HP Pembeli, Rugi COD RTS & QC Fisik",               render: renderSlide8 },
+            { id: 9,  category: "🎬 Animasi · WA API",      title: "Materi & Animasi: Memangkas WISMO, ROI WA API & Deduplikasi Anti-Spam",   render: renderSlide9 },
+            { id: 10, category: "🖥️ Aplikasi Asli #3",      title: "WhatsApp & Email Notification Studio (Fallback 503 & Payload UU PDP)",    render: renderSlide10 },
+            { id: 11, category: "🎬 Animasi · Margin",      title: "Materi & Animasi: Aliran Laba Bersih & Jebakan Gratis Ongkir Penuh",      render: renderSlide11 },
+            { id: 12, category: "🖥️ Aplikasi Asli #4",      title: "Kalkulator Profit Subsidi Ongkir (Uji Kasus Rugi) & 3PL Fulfillment",     render: renderSlide12 },
+            { id: 13, category: "Babak 5 · Fallback",       title: "Strategi Fallback 3 Skenario Gangguan API Mitra (Simulasi 1-Klik)",       render: renderSlide13 },
+            { id: 14, category: "Babak 6 · Diskusi",        title: "Diskusi Kelas (Timer 2:00) & 3 Studi Kasus Keputusan Manajer",            render: renderSlide14 },
+            { id: 15, category: "Babak 6 · Kuis Kilat",     title: "Kuis Kilat Pertemuan 10 (5 Soal Volumetrik, RTS, WA API & UU PDP)",       render: renderSlide15 },
+            { id: 16, category: "Briefing LKM 10",          title: "Briefing Browser Lab LKM 10 (Tanpa XAMPP), No-Code & Jembatan M11",       render: renderSlide16 }
+        ];
+
+        function renderCurrentSlide() {
+            try {
+                const slide = SLIDES[currentSlideIndex];
+                const viewport = document.getElementById('slideViewport');
+                if (!viewport || !slide) return;
+                viewport.innerHTML = slide.render();
+
+                const pct = Math.round(((currentSlideIndex + 1) / TOTAL_SLIDES) * 100);
+                document.getElementById('topProgressBar').style.width = pct + '%';
+                document.getElementById('slideCounterBadge').textContent = (currentSlideIndex + 1) + ' / ' + TOTAL_SLIDES;
+                document.getElementById('mobileFooterCounter').textContent = (currentSlideIndex + 1) + ' / ' + TOTAL_SLIDES;
+                document.getElementById('slideCategoryPill').textContent = slide.category;
+                document.getElementById('headerSlideTitle').textContent = slide.title;
+
+                const prevBtn = document.getElementById('prevSlideBtn');
+                const nextBtn = document.getElementById('nextSlideBtn');
+                const nextBtnText = document.getElementById('nextBtnText');
+
+                prevBtn.disabled = currentSlideIndex === 0;
+                if (currentSlideIndex === TOTAL_SLIDES - 1) {
+                    nextBtnText.textContent = "Selesai";
+                    nextBtn.disabled = true;
+                } else {
+                    nextBtnText.textContent = "Selanjutnya";
+                    nextBtn.disabled = false;
+                }
+
+                renderDotsAndDrawer();
+            } catch (err) {
+                console.error('Gagal merender slide:', err);
+            }
+        }
+
+        function renderDotsAndDrawer() {
+            const dotsContainer = document.getElementById('slideDotsContainer');
+            let dotsHtml = '';
+            let drawerHtml = '';
+
+            for (let idx = 0; idx < SLIDES.length; idx++) {
+                const s = SLIDES[idx];
+                const isActive = idx === currentSlideIndex;
+                const isApp = s.category.indexOf('Aplikasi') !== -1;
+                const isAnim = s.category.indexOf('Animasi') !== -1;
+                const dotClass = isActive
+                    ? 'w-7 bg-teal-600 dark:bg-teal-400'
+                    : isApp
+                    ? 'w-2.5 bg-amber-500 hover:bg-amber-600'
+                    : isAnim
+                    ? 'w-2.5 bg-emerald-500 hover:bg-emerald-600'
+                    : 'w-2 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400';
+
+                dotsHtml += `<button type="button" onclick="goToSlide(${idx})" title="${escapeHtml(s.title)}" class="h-2 rounded-full transition-all ${dotClass}"></button>`;
+
+                const itemClass = isActive
+                    ? 'bg-teal-50 dark:bg-teal-950/70 text-teal-700 dark:text-teal-300 font-bold'
+                    : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300';
+                const badgeClass = isActive
+                    ? 'bg-teal-600 text-white'
+                    : isApp
+                    ? 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300'
+                    : isAnim
+                    ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500';
+
+                drawerHtml += `
+                    <button type="button" onclick="selectSlideFromDrawer(${idx})" class="w-full text-left p-2.5 rounded-xl transition flex items-start gap-2.5 ${itemClass}">
+                        <span class="w-6 h-6 rounded-lg text-xs font-extrabold flex items-center justify-center shrink-0 ${badgeClass}">${s.id}</span>
+                        <div class="min-w-0">
+                            <div class="text-[10px] uppercase tracking-wider opacity-75">${escapeHtml(s.category)}</div>
+                            <div class="text-xs truncate">${escapeHtml(s.title)}</div>
+                        </div>
+                    </button>
+                `;
+            }
+
+            if (dotsContainer) dotsContainer.innerHTML = dotsHtml;
+            const drawerList = document.getElementById('drawerSlideList');
+            if (drawerList) drawerList.innerHTML = drawerHtml;
+        }
+
+        function selectSlideFromDrawer(index) { goToSlide(index); toggleSlideDrawer(); }
+        function changeSlide(direction) { const nextIdx = currentSlideIndex + direction; if (nextIdx >= 0 && nextIdx < TOTAL_SLIDES) goToSlide(nextIdx); }
+        function goToSlide(index) {
+            if (index >= 0 && index < TOTAL_SLIDES) {
+                clearAllTimers();
+                oqRunningId = null;
+                currentSlideIndex = index;
+                renderCurrentSlide();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function toggleSlideDrawer() {
+            const drawer = document.getElementById('slideDrawer');
+            const backdrop = document.getElementById('slideDrawerBackdrop');
+            const isClosed = drawer.classList.contains('-translate-x-full');
+            if (isClosed) {
+                backdrop.classList.remove('hidden');
+                setTimeout(function () { backdrop.classList.remove('opacity-0'); }, 10);
+                drawer.classList.remove('-translate-x-full');
+            } else {
+                backdrop.classList.add('opacity-0');
+                drawer.classList.add('-translate-x-full');
+                setTimeout(function () { backdrop.classList.add('hidden'); }, 200);
+            }
+        }
+
+        /* =====================================================================
+           5. HANDLER ANIMASI, 4 SIMULATOR APLIKASI & TIMER ANTI-RELOAD
+           ===================================================================== */
+        function getJamNow() {
+            const d = new Date();
+            return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
+        }
+
+        function setAnimStep(stepVar, val) {
+            if (stepVar === 'anim5Step')  anim5Step = val;
+            if (stepVar === 'anim7Step')  anim7Step = val;
+            if (stepVar === 'anim9Step')  anim9Step = val;
+            if (stepVar === 'anim11Step') anim11Step = val;
+            renderCurrentSlide();
+        }
+
+        function toggleAnimTheory(key) {
+            animTheoryOpen[key] = !animTheoryOpen[key];
+            renderCurrentSlide();
+        }
+
+        // --- Simulator #2 (Slide 8): Scanner Kurir & RTS COD ---
+        function appLog2CreateAwb() {
+            if (appLog2.awb) return;
+            appLog2.awb = 'JNE-PDG-9001';
+            appLog2.stage = 1;
+            appLog2.isRts = false;
+            appLog2.qcDone = false;
+            if (appLog2.stokSP003 > 0) appLog2.stokSP003--;
+            appLog2.timeline = [{ title: 'BOOKED · Resi JNE-PDG-9001 terbit & label barcode dicetak', loc: 'Gudang Padang', time: getJamNow(), rts: false }];
+            appLog2.statusNote = 'Resi otomatis terbit & stok SP003 berkurang -1 (sisa ' + appLog2.stokSP003 + ' psg). Klik "2. Scan Kurir Berikutnya" untuk memantau Webhook Tracking!';
+            renderCurrentSlide();
+        }
+
+        function appLog2ScanNext() {
+            if (!appLog2.awb || appLog2.stage >= 4 || appLog2.isRts) return;
+            appLog2.stage++;
+            const map = {
+                2: { title: 'PICKUP · Paket dijemput & dipindai kurir Padang', loc: 'Agen Kurir Padang', note: 'Webhook PICKUP masuk → sistem siap memicu WA resi otomatis. Anda kini dapat menguji tombol #3 (Simulasi RTS COD) atau lanjut scan!' },
+                3: { title: 'IN_TRANSIT · Paket tiba di Hub Makassar & dibawa kurir lokal', loc: 'Hub Makassar', note: 'Layar pelacakan pembeli di HP ter-update otomatis (memangkas chat WISMO).' },
+                4: { title: 'DELIVERED · Paket diterima pembeli (Foto POD tersimpan)', loc: 'Makassar', note: '✅ Pengiriman selesai 100%! Webhook DELIVERED memicu pesan WA ulasan & repeat order.' }
+            };
+            const s = map[appLog2.stage];
+            if (s) {
+                appLog2.timeline.unshift({ title: s.title, loc: s.loc, time: getJamNow(), rts: false });
+                appLog2.statusNote = s.note;
+            }
+            renderCurrentSlide();
+        }
+
+        function appLog2TriggerRts() {
+            if (!appLog2.awb || appLog2.stage < 2 || appLog2.stage >= 4 || appLog2.isRts) return;
+            appLog2.isRts = true;
+            appLog2.timeline.unshift({ title: 'RTS (RETURN TO SENDER) · Penerima menolak COD — paket dikembalikan ke Padang', loc: 'Makassar', time: getJamNow(), rts: true });
+            appLog2.statusNote = '⚠️ Webhook RTS masuk! Perhatikan stok SP003 TETAP ' + appLog2.stokSP003 + ' psg (tidak boleh ditambah dulu selama paket masih di jalan). Klik tombol #4 setelah kardus tiba & lolos QC!';
+            renderCurrentSlide();
+        }
+
+        function appLog2QcReturn() {
+            if (!appLog2.isRts) return;
+            appLog2.isRts = false;
+            appLog2.qcDone = true;
+            appLog2.stage = 4;
+            appLog2.stokSP003++;
+            appLog2.timeline.unshift({ title: 'QC LULUS · Kardus utuh tiba di Padang → POST stok-masuk (RETUR-JNE-PDG-9001) +1', loc: 'Gudang Padang', time: getJamNow(), rts: false });
+            appLog2.statusNote = '✅ SOP Retur tuntas! Stok SP003 pulih aman ke ' + appLog2.stokSP003 + ' psg dengan referensi audit RETUR-JNE-PDG-9001.';
+            renderCurrentSlide();
+        }
+
+        function resetAppLog2() {
+            appLog2 = { awb: '', stage: 0, isRts: false, qcDone: false, stokSP003: 5, timeline: [], statusNote: 'Klik "1. Terbitkan Resi AWB" untuk memulai pelacakan paket SP003 ke Makassar!' };
+            renderCurrentSlide();
+        }
+
+        // --- Simulator #3 (Slide 10): WhatsApp & Email Notification Studio ---
+        function appLog3Send(ev) {
+            const jam = getJamNow();
+            if (appLog3.antiSpam && appLog3.sentEvents[ev]) {
+                appLog3.lastJson = JSON.stringify({
+                    status: 'SKIPPED_DEDUPLICATED',
+                    event: ev,
+                    order_id: 'ORD-P10-001',
+                    pesan: 'Anti-Spam aktif: event ' + ev + ' sudah pernah terkirim! Kiriman ganda ditahan demi mencegah blokir nomor WA.'
+                }, null, 2);
+                renderCurrentSlide();
+                return;
+            }
+            appLog3.sentEvents[ev] = true;
+            const templates = {
+                PAID: 'Halo Rina! Pembayaran pesanan ORD-P10-001 telah LUNAS. Tim gudang Padang sedang menyiapkan paket SP003 Anda.',
+                RESI_TERBIT: 'Kabar baik Rina! Paket ORD-P10-001 sudah diserahkan ke kurir dengan nomor resi JNE-PDG-9001.',
+                DELIVERED: 'Pesanan ORD-P10-001 (JNE-PDG-9001) telah DITERIMA! Terima kasih telah berbelanja di Toko Sepatu Nusantara.',
+                RTS: 'Perhatian Rina: Pengantaran JNE-PDG-9001 mengalami kendala/RTS. Tim CS kami akan menghubungi Anda.'
+            };
+            const txt = templates[ev] || templates.PAID;
+            appLog3.lastJson = JSON.stringify({
+                event: ev,
+                order_id: 'ORD-P10-001',
+                awb: 'JNE-PDG-9001',
+                channel_terpakai: appLog3.waOnline ? 'WHATSAPP_UTILITY (~Rp 300)' : 'WA_503 -> FALLBACK_EMAIL_SMTP',
+                uu_pdp_payload_terkirim: { nama: 'Rina M.', hp_masked: '0812-****-7890' },
+                uu_pdp_field_diblokir: ['password_hash', 'nik_ktp', 'nomor_rekening']
+            }, null, 2);
+
+            if (appLog3.waOnline) {
+                appLog3.waCount++;
+                appLog3.waMsgs.push({ time: jam, text: txt });
+            } else {
+                appLog3.emailCount++;
+                appLog3.emailMsgs.push({ time: jam, subject: '[Fallback SMTP] ' + ev + ' · ORD-P10-001', body: txt });
+            }
+            renderCurrentSlide();
+        }
+
+        function resetAppLog3() {
+            appLog3 = {
+                waOnline: true, antiSpam: true, showJson: false, sentEvents: {}, waCount: 0, emailCount: 0,
+                waMsgs: [{ time: '09:00', text: 'Halo! Ini WhatsApp resmi Toko Sepatu Nusantara. Klik tombol Event di kiri untuk menguji notifikasi otomatis!' }],
+                emailMsgs: [],
+                lastJson: '// Klik salah satu Event di sebelah kiri untuk mengintip Payload JSON & minimasi data UU PDP!'
+            };
+            renderCurrentSlide();
+        }
+
+        // --- Simulator #4 (Slide 12): Preset Otomatis Termasuk Uji Kasus Rugi (Gratis Penuh) ---
+        function appLog4Preset(harga, hpp, ongkir, mode) {
+            appLog4.harga = harga;
+            appLog4.hpp = hpp;
+            appLog4.ongkir = ongkir;
+            appLog4.mode = mode || 'cap';
+            renderCurrentSlide();
+        }
+
+        // --- Timer Diskusi Kelas (Slide 14) — DOM-Only Anti-Reload! ---
+        function toggleOqTimer(id) {
+            if (oqRunningId === id) {
+                clearAllTimers();
+                oqRunningId = null;
+                renderCurrentSlide();
+                return;
+            }
+            clearAllTimers();
+            if (oqTimerSec[id] <= 0) oqTimerSec[id] = 120;
+            oqRunningId = id;
+            renderCurrentSlide();
+
+            const iv = setInterval(function () {
+                if (oqTimerSec[id] > 0) {
+                    oqTimerSec[id]--;
+                    const el = document.getElementById('oq-timer-' + id);
+                    if (el) {
+                        if (oqTimerSec[id] === 0) {
+                            el.textContent = 'Selesai';
+                            clearAllTimers();
+                            oqRunningId = null;
+                            if (currentSlideIndex === 13) renderCurrentSlide();
+                        } else {
+                            const m = String(Math.floor(oqTimerSec[id] / 60));
+                            const s = String(oqTimerSec[id] % 60).padStart(2, '0');
+                            el.textContent = m + ':' + s;
+                        }
+                    }
+                }
+            }, 1000);
+            activeTimers.push(iv);
+        }
+
+        /* =====================================================================
+           6. HANDLER KAMUS, TEMA & KEYBOARD (TERMASUK SHORTCUT SPASI)
+           ===================================================================== */
+        function showTerm(key) {
+            const item = GLOSSARY_DB[key];
+            if (!item) return;
+            document.getElementById('termCategoryBadge').textContent = item.category;
+            document.getElementById('termTitle').textContent = item.title;
+            document.getElementById('termMainDesc').textContent = item.main;
+            document.getElementById('termDetailDesc').textContent = item.detail;
+            document.getElementById('termSourceName').textContent = "Sumber: " + item.source;
+            const modal = document.getElementById('termModalBackdrop');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeTermModal() { const m = document.getElementById('termModalBackdrop'); m.classList.add('hidden'); m.classList.remove('flex'); }
+        function openGlossaryIndex() { document.getElementById('glossarySearchInput').value = ''; renderGlossaryList(''); const m = document.getElementById('glossaryModalBackdrop'); m.classList.remove('hidden'); m.classList.add('flex'); }
+        function closeGlossaryIndex() { const m = document.getElementById('glossaryModalBackdrop'); m.classList.add('hidden'); m.classList.remove('flex'); }
+        function selectGlossaryTerm(key) { closeGlossaryIndex(); showTerm(key); }
+
+        function renderGlossaryList(query) {
+            const q = String(query || '').trim().toLowerCase();
+            const keys = Object.keys(GLOSSARY_DB);
+            const matched = keys.filter(function (k) {
+                const it = GLOSSARY_DB[k];
+                return !q || it.title.toLowerCase().indexOf(q) !== -1 || it.category.toLowerCase().indexOf(q) !== -1 || it.main.toLowerCase().indexOf(q) !== -1;
+            });
+            const container = document.getElementById('glossaryListGrid');
+            if (!container) return;
+            if (matched.length === 0) {
+                container.innerHTML = '<div class="col-span-2 text-center py-8 text-xs text-slate-500">Istilah tidak ditemukan.</div>';
+                return;
+            }
+            container.innerHTML = matched.map(function (k) {
+                const it = GLOSSARY_DB[k];
+                return `
+                    <button type="button" onclick="selectGlossaryTerm('${k}')" class="text-left p-4 rounded-2xl bg-slate-50 hover:bg-teal-50/60 dark:bg-slate-800/50 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 transition space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">${escapeHtml(it.category)}</span>
+                            <span class="text-[10px] text-slate-400">${escapeHtml(it.source)}</span>
+                        </div>
+                        <div class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(it.title)}</div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">${escapeHtml(it.main)}</p>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            htmlEl.classList.toggle('dark');
+            icon.className = htmlEl.classList.contains('dark') ? 'fa-solid fa-sun text-amber-400 text-sm' : 'fa-solid fa-moon text-sm';
+        }
+
+        document.addEventListener('keydown', function (e) {
+            const activeTag = document.activeElement && document.activeElement.tagName
+                ? document.activeElement.tagName.toLowerCase()
+                : '';
+            if (activeTag === 'input' || activeTag === 'textarea') return;
+            if (e.key === 'ArrowRight') changeSlide(1);
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+            if (e.key === 'Escape') {
+                closeTermModal();
+                closeGlossaryIndex();
+            }
+
+            // Shortcut tombol Spasi untuk melangkah maju pada 4 Slide Animasi (Slide 5, 7, 9, 11)
+            const modalOpen = !document.getElementById('termModalBackdrop').classList.contains('hidden') ||
+                              !document.getElementById('glossaryModalBackdrop').classList.contains('hidden');
+            if ((e.code === 'Space' || e.key === ' ') && !modalOpen) {
+                const animMap = { 4: 'anim5Step', 6: 'anim7Step', 8: 'anim9Step', 10: 'anim11Step' };
+                const stepVar = animMap[currentSlideIndex];
+                if (stepVar) {
+                    e.preventDefault();
+                    const curVal = stepVar === 'anim5Step' ? anim5Step : (stepVar === 'anim7Step' ? anim7Step : (stepVar === 'anim9Step' ? anim9Step : anim11Step));
+                    setAnimStep(stepVar, curVal < 3 ? curVal + 1 : 0);
+                }
+            }
+        });
+
+        window.onload = function () {
+            renderCurrentSlide();
+        };
+    </script>
+</body>
+</html>
