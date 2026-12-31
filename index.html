@@ -2401,7 +2401,7 @@
           state.fileIdx = 0;
           renderScreen();
         } else {
-          openPeekModal(entry, curFolder.name);
+          openMateriFileDirect(entry);
         }
       } else if (state.screen === 'publikasi') {
         const pubs = getFilteredPubs();
@@ -2759,7 +2759,7 @@
                 <div class="font-brc font-bold italic text-xs sm:text-sm text-white truncate">${f.title}</div>
                 <div class="text-[11px] text-blue-200/85 truncate mt-0.5">${f.folderTrail}</div>
               </div>
-              <span class="font-brc font-bold italic text-[10px] px-2.5 py-1 rounded-md bg-[#E86A28] text-white flex-shrink-0">INTIP</span>
+              <span class="font-brc font-bold italic text-[10px] px-2.5 py-1 rounded-md bg-[#E86A28] text-white flex-shrink-0">BUKA ↗</span>
             </button>`;
           }).join('')}</div>
         </div>` : ''}
@@ -3097,13 +3097,13 @@
                       ${marqueeHTML(isFolder ? `${entry.name}/` : entry.title)}
                     </div>
                     <div class="text-[11px] mt-0.5 font-medium truncate ${active ? 'text-[#2E53A8]/85' : 'text-blue-100/75'}">
-                      ${isFolder ? `Folder · ${childCount} item` : `${entry.ext.toUpperCase()} · ${entry.meta}`}
+                      ${isFolder ? `Folder · ${childCount} item` : `${isPinned ? '<span class="text-amber-400 font-bold">★</span> ' : ''}${entry.ext.toUpperCase()} · ${entry.meta}`}
                     </div>
                   </div>
                   <div class="flex items-center gap-2 flex-shrink-0">
                     ${isFolder
                       ? `<span class="font-brc font-bold text-xs ${active ? 'text-[#E86A28]' : 'text-blue-200/80'}">►</span>`
-                      : `<button type="button" data-pin-file="${entry.id}" title="Simpan / Pin Materi" class="w-8 h-8 rounded-lg flex items-center justify-center text-sm transition ${isPinned ? 'bg-amber-400/90 text-[#0B0F36]' : (active ? 'bg-[#151A48]/10 text-[#151A48]/70 hover:bg-amber-300' : 'bg-white/10 text-white/70 hover:bg-white/20')}">${isPinned ? '★' : '☆'}</button>`
+                      : `<button type="button" data-peek-idx="${idx}" title="Opsi Materi (Pin, Salin, QR)" aria-label="Opsi Materi" class="w-8 h-8 rounded-lg flex items-center justify-center text-base font-bold leading-none transition ${active ? 'bg-[#151A48]/10 text-[#151A48] hover:bg-[#151A48]/20' : 'bg-white/10 text-white/85 hover:bg-white/25'}">⋮</button>`
                     }
                   </div>
                 </div>
@@ -3120,7 +3120,7 @@
           <div class="brc-inner px-4 py-2 flex items-center justify-between gap-2.5">
             <div class="min-w-0 flex-1">
               <div class="font-brc font-bold italic text-xs sm:text-sm text-white truncate">${folder.name}</div>
-              <div class="text-[10px] text-blue-100/80 truncate">${entries.length} item · Tap file untuk Quick Peek</div>
+              <div class="text-[10px] text-blue-100/80 truncate">${entries.length} item · Tap buka · Tahan / ⋮ opsi</div>
             </div>
             <div class="flex items-center gap-1.5 flex-shrink-0">
               <button type="button" data-action="copy-folder-url" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-brc font-bold italic text-xs transition">Salin</button>
@@ -3656,6 +3656,12 @@
     }
 
     let peekPayload = null;
+
+    function openMateriFileDirect(fileObj) {
+      if (!fileObj || !fileObj.url) return;
+      sfxForward();
+      window.open(fileObj.url, '_blank', 'noopener,noreferrer');
+    }
 
     function openPeekModal(fileObj, folderLabel) {
       peekPayload = { file: fileObj, folderLabel: folderLabel || 'Materi Kuliah' };
@@ -4307,13 +4313,13 @@
       const pinnedChip = e.target.closest('[data-pinned-file]');
       if (pinnedChip) {
         const found = getAllFlatMateriFiles().find(f => f.id === pinnedChip.dataset.pinnedFile);
-        if (found) return openPeekModal(found, found.folderTrail);
+        if (found) return openMateriFileDirect(found);
       }
 
       const gFile = e.target.closest('[data-global-file]');
       if (gFile) {
         const found = getAllFlatMateriFiles().find(f => f.id === gFile.dataset.globalFile);
-        if (found) return openPeekModal(found, found.folderTrail);
+        if (found) return openMateriFileDirect(found);
       }
 
       const gPub = e.target.closest('[data-global-pub]');
@@ -4379,7 +4385,7 @@
       const searchFileRow = e.target.closest('[data-search-file-idx]');
       if (searchFileRow) {
         const found = getAllFlatMateriFiles().find(f => f.id === searchFileRow.dataset.fileId);
-        if (found) return openPeekModal(found, found.folderTrail);
+        if (found) return openMateriFileDirect(found);
       }
 
       const folderCard = e.target.closest('[data-folder-idx]');
@@ -4408,6 +4414,63 @@
         return renderScreen();
       }
     });
+
+    // Long-Press (Hold ~480ms) & Right-Click on Materi file cards -> Open Quick Peek / Opsi modal
+    (function setupMateriHoldMenu() {
+      const root = document.getElementById('phone-screen-content');
+      if (!root) return;
+      let holdX = 0, holdY = 0;
+
+      function resolveFileFromEl(target) {
+        if (!target || target.closest('[data-peek-idx], [data-pin-file]')) return null;
+        const row = target.closest('[data-file-idx]');
+        if (row) {
+          const cur = getCurrentMateriFolder();
+          const entry = cur && cur.children ? cur.children[Number(row.dataset.fileIdx)] : null;
+          if (entry && entry.type === 'file') return { file: entry, label: cur.name };
+          return null;
+        }
+        const gf = target.closest('[data-global-file], [data-pinned-file], [data-search-file-idx]');
+        if (gf) {
+          const id = gf.dataset.globalFile || gf.dataset.pinnedFile || gf.dataset.fileId;
+          const found = getAllFlatMateriFiles().find(f => f.id === id);
+          if (found) return { file: found, label: found.folderTrail };
+        }
+        return null;
+      }
+
+      root.addEventListener('pointerdown', (e) => {
+        if (e.button === 2) return;
+        const resolved = resolveFileFromEl(e.target);
+        if (!resolved) return;
+        holdX = e.clientX;
+        holdY = e.clientY;
+        cancelLongPress();
+        longPressTimer = setTimeout(() => {
+          longPressTimer = null;
+          haptic(18);
+          armClickSuppression(380);
+          openPeekModal(resolved.file, resolved.label);
+        }, 480);
+      }, { passive: true });
+
+      root.addEventListener('pointermove', (e) => {
+        if (!longPressTimer) return;
+        if (Math.hypot(e.clientX - holdX, e.clientY - holdY) > 10) cancelLongPress();
+      }, { passive: true });
+
+      ['pointerup', 'pointercancel', 'scroll'].forEach(ev => {
+        root.addEventListener(ev, cancelLongPress, { passive: true, capture: true });
+      });
+
+      root.addEventListener('contextmenu', (e) => {
+        const resolved = resolveFileFromEl(e.target);
+        if (!resolved) return;
+        e.preventDefault();
+        cancelLongPress();
+        openPeekModal(resolved.file, resolved.label);
+      });
+    })();
 
     // Profile Photo FileReader Handler
     document.getElementById('profile-photo-input').addEventListener('change', (e) => {
