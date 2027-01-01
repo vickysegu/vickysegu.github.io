@@ -4026,7 +4026,7 @@
         repoUrl: 'https://github.com/vickysegu/SLID3',
         summary: 'Android launcher satu tangan dengan Dial Scrub vertikal, Hero Stage 3D flip, Hub Peek notifikasi, dan sinkronisasi tema penuh.',
         stack: ['Kotlin / Compose', 'Kinetic UI', 'HTML5 Prototype'],
-        fallbackReadme: `# SLID3 — Kinetic Android Launcher\n\n**BY VISEGU** · [github.com/vickysegu](https://github.com/vickysegu)\n\nLauncher eksperimental satu tangan dengan navigasi cepat dan tampilan vektor presisi.\n\n## Fitur Utama\n- **One-Thumb Dial Scrub**: Geser langsung pada daftar aplikasi untuk navigasi cepat.\n- **Hero Stage 3D Flip**: Kartu stage interaktif dengan transisi 3D.\n- **Hub Peek & Notif Hub**: Pratinjau notifikasi instan dari tepi layar.\n- **Full-Element Theme Sync**: Sinkronisasi tema menyeluruh (*SLID3 VECTOR*, *ACID CYBER*, *AMOLED*).\n\n> *Catatan: Begitu link \`repoUrl\` diarahkan ke repositori publik GitHub yang aktif, seluruh \`README.md\` dan file proyek akan otomatis dimuat langsung dari GitHub.*`
+        fallbackReadme: `# SLID3: Kinetic Android Launcher\n\n**BY VISEGU** · [github.com/vickysegu](https://github.com/vickysegu)\n\nLauncher eksperimental satu tangan dengan navigasi cepat dan tampilan vektor presisi.\n\n## Fitur Utama\n- **One-Thumb Dial Scrub**: Geser langsung pada daftar aplikasi untuk navigasi cepat.\n- **Hero Stage 3D Flip**: Kartu stage interaktif dengan transisi 3D.\n- **Hub Peek & Notif Hub**: Pratinjau notifikasi instan dari tepi layar.\n- **Full-Element Theme Sync**: Sinkronisasi tema menyeluruh (*SLID3 VECTOR*, *ACID CYBER*, *AMOLED*).\n\n> *Catatan: Begitu link \`repoUrl\` diarahkan ke repositori publik GitHub yang aktif, seluruh \`README.md\` dan file proyek akan otomatis dimuat langsung dari GitHub.*`
       }
     ];
 
@@ -4120,7 +4120,7 @@
       const parsed = parseGithubRepo(proj.repoUrl);
       if (!parsed) return;
       const key = `${parsed.owner}/${parsed.repo}`;
-      const ssKey = `slid3_proj_repo_${key}_v1`;
+      const ssKey = `slid3_proj_repo_${key}_v2`;
       const TTL = 20 * 60 * 1000;
 
       if (!force && projState.cache[key] && (Date.now() - projState.cache[key].ts) < TTL) {
@@ -4143,12 +4143,13 @@
       projState.error = null;
       if (state.screen === 'proyek-detail') { state.transitionDir = 'none'; renderScreen(); }
 
-      const entry = { ts: Date.now(), meta: null, readme: null, dirs: {}, live: false };
+      const entry = { ts: Date.now(), meta: null, readme: null, releases: [], dirs: {}, live: false };
       try {
-        const [metaRes, readmeRes, rootRes] = await Promise.allSettled([
+        const [metaRes, readmeRes, rootRes, relRes] = await Promise.allSettled([
           fetch(`https://api.github.com/repos/${key}`),
           fetch(`https://api.github.com/repos/${key}/readme`),
-          fetch(`https://api.github.com/repos/${key}/contents`)
+          fetch(`https://api.github.com/repos/${key}/contents`),
+          fetch(`https://api.github.com/repos/${key}/releases?per_page=10`)
         ]);
         if (metaRes.status === 'fulfilled' && metaRes.value.ok) {
           entry.meta = await metaRes.value.json();
@@ -4164,11 +4165,15 @@
             entry.dirs[''] = cj.sort((a, b) => (a.type === b.type ? a.name.localeCompare(b.name) : (a.type === 'dir' ? -1 : 1)));
           }
         }
+        if (relRes.status === 'fulfilled' && relRes.value.ok) {
+          const rlist = await relRes.value.json();
+          if (Array.isArray(rlist)) entry.releases = rlist;
+        }
         if (!entry.live) {
-          projState.error = `Repositori ${key} belum ditemukan / masih privat — menampilkan ringkasan lokal.`;
+          projState.error = `Repositori ${key} belum ditemukan / masih privat (menampilkan ringkasan lokal).`;
         }
       } catch (e) {
-        projState.error = 'Tidak dapat terhubung ke GitHub API saat ini — menampilkan ringkasan lokal.';
+        projState.error = 'Tidak dapat terhubung ke GitHub API saat ini (menampilkan ringkasan lokal).';
       }
 
       projState.cache[key] = entry;
@@ -4226,7 +4231,7 @@
             const rawRes = await fetch(fj.download_url);
             if (rawRes.ok) projState.fileView.content = await rawRes.text();
           } else {
-            projState.fileView.content = '// File biner atau terlalu besar — buka langsung di GitHub.';
+            projState.fileView.content = '// File biner atau terlalu besar. Buka langsung di GitHub.';
           }
         } else {
           projState.fileView.content = '// Gagal memuat isi file dari GitHub.';
@@ -4283,10 +4288,68 @@
       const data = key ? projState.cache[key] : null;
       const meta = data && data.meta ? data.meta : null;
       const readmeText = (data && data.readme) ? data.readme : proj.fallbackReadme;
+      const releases = (data && Array.isArray(data.releases)) ? data.releases : [];
+      const latestRel = releases.length ? releases[0] : null;
       const curDirItems = (data && data.dirs && data.dirs[projState.path]) ? data.dirs[projState.path] : null;
 
       let bodyHtml = '';
-      if (projState.tab === 'readme') {
+      if (projState.tab === 'releases') {
+        bodyHtml = `
+          <div class="space-y-3">
+            ${projState.loading
+              ? `<div class="slid3-card rounded-2xl p-5 text-center text-xs font-mono text-[#C8FF2E]">Memuat daftar Releases dari GitHub...</div>`
+              : (releases.length
+                  ? releases.map((rel, rIdx) => {
+                      const pubDate = rel.published_at ? new Date(rel.published_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+                      const assets = Array.isArray(rel.assets) ? rel.assets : [];
+                      return `
+                        <div class="slid3-card rounded-2xl p-4">
+                          <div class="flex items-center justify-between gap-2 flex-wrap pb-2 mb-2 border-b border-white/15">
+                            <div class="flex items-center gap-2 min-w-0">
+                              <span class="px-2 py-0.5 rounded bg-[#1E46B8] border border-[#C8FF2E]/60 text-white font-mono font-bold text-[11px]">${escHtmlSimple(rel.tag_name || 'release')}</span>
+                              ${rIdx === 0 ? `<span class="px-1.5 py-0.5 rounded bg-[#C8FF2E] text-[#070A1D] font-brc font-bold text-[9px] tracking-wider">LATEST</span>` : ''}
+                              ${rel.prerelease ? `<span class="px-1.5 py-0.5 rounded bg-[#FF5A1F]/80 text-[#070A1D] font-brc font-bold text-[9px] tracking-wider">PRE</span>` : ''}
+                            </div>
+                            <span class="font-mono text-[10px] text-blue-200/75">${escHtmlSimple(pubDate)}</span>
+                          </div>
+                          <h4 class="font-brc font-bold italic text-base text-white">${escHtmlSimple(rel.name || rel.tag_name || 'Release')}</h4>
+                          ${rel.body ? `<div class="mt-1.5">${renderMarkdownLite(rel.body)}</div>` : ''}
+                          ${assets.length ? `
+                            <div class="mt-3 pt-2.5 border-t border-white/15 space-y-2">
+                              <div class="font-brc font-bold text-[10px] tracking-widest uppercase text-[#C8FF2E]">ASSETS (${assets.length})</div>
+                              ${assets.map(a => {
+                                const isApk = /\.apk$/i.test(a.name || '');
+                                const sizeMb = a.size ? `${(a.size / (1024 * 1024)).toFixed(2)} MB` : '';
+                                const dlCount = typeof a.download_count === 'number' ? `${a.download_count}x` : '';
+                                return `
+                                  <a href="${escHtmlSimple(a.browser_download_url || rel.html_url || proj.repoUrl)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl transition ${isApk ? 'bg-[#FF5A1F] hover:bg-[#C8FF2E] text-[#070A1D] font-bold shadow-[3px_3px_0_#070A1D]' : 'bg-[#090E2B]/85 hover:bg-[#1E46B8]/70 text-white border border-white/15'}">
+                                    <div class="min-w-0 flex items-center gap-2">
+                                      <span class="font-mono text-[10px] px-1.5 py-0.5 rounded ${isApk ? 'bg-[#070A1D] text-[#C8FF2E]' : 'bg-white/10 text-blue-100'}">${isApk ? 'APK' : 'FILE'}</span>
+                                      <span class="font-mono text-xs truncate">${escHtmlSimple(a.name || 'Download')}</span>
+                                    </div>
+                                    <span class="font-mono text-[10px] flex-shrink-0">${escHtmlSimple([sizeMb, dlCount].filter(Boolean).join(' · '))} ↓</span>
+                                  </a>
+                                `;
+                              }).join('')}
+                            </div>
+                          ` : `
+                            <div class="mt-3 pt-2 border-t border-white/10 flex justify-end">
+                              <a href="${escHtmlSimple(rel.html_url || proj.repoUrl + '/releases')}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-[#1E46B8] hover:bg-[#C8FF2E] hover:text-[#070A1D] text-white font-brc font-bold text-[11px] transition">LIHAT RELEASE ↗</a>
+                            </div>
+                          `}
+                        </div>
+                      `;
+                    }).join('')
+                  : `<div class="slid3-card rounded-2xl p-5 text-center space-y-2.5">
+                      <div class="font-brc font-bold text-xs tracking-wider uppercase text-[#C8FF2E]">BELUM ADA RELEASE TERPUBLIKASI</div>
+                      <div class="text-xs text-blue-100/80 leading-relaxed">Begitu berkas <span class="font-mono text-[#C8FF2E]">.apk</span> diunggah ke GitHub Releases pada <span class="font-mono text-white">${escHtmlSimple(key)}</span>, daftar versi, catatan rilis, ukuran file, dan tombol download langsung akan otomatis muncul di sini.</div>
+                      <a href="${proj.repoUrl}/releases" target="_blank" rel="noopener noreferrer" class="slid3-cta-btn inline-block px-3.5 py-1.5 rounded-lg font-brc font-bold text-xs">BUKA RELEASES GITHUB ↗</a>
+                    </div>`
+                )
+            }
+          </div>
+        `;
+      } else if (projState.tab === 'readme') {
         bodyHtml = `
           <div class="slid3-card rounded-2xl p-4">
             <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-white/15">
@@ -4368,15 +4431,17 @@
                 <span class="px-2 py-0.5 rounded bg-[#1E46B8]/70 text-white font-mono text-[10px]">★ ${meta ? meta.stargazers_count : '--'}</span>
                 <span class="px-2 py-0.5 rounded bg-[#1E46B8]/70 text-white font-mono text-[10px]">⑂ ${meta ? meta.forks_count : '--'}</span>
                 ${meta && meta.language ? `<span class="px-2 py-0.5 rounded bg-[#C8FF2E] text-[#070A1D] font-brc font-bold text-[10px]">${escHtmlSimple(meta.language)}</span>` : ''}
-                ${meta && meta.homepage ? `<a href="${meta.homepage}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-[#FF5A1F] text-[#070A1D] font-brc font-bold text-[10px]">DEMO ↗</a>` : ''}
+                ${latestRel ? `<button type="button" data-proj-tab="releases" class="px-2 py-0.5 rounded bg-[#FF5A1F] hover:bg-[#C8FF2E] text-[#070A1D] font-brc font-bold text-[10px] cursor-pointer">APK ${escHtmlSimple(latestRel.tag_name || '')} ↓</button>` : ''}
+                ${meta && meta.homepage ? `<a href="${meta.homepage}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-white font-brc font-bold text-[10px]">DEMO ↗</a>` : ''}
               </div>
               ${projState.error ? `<div class="mt-2 text-[10px] font-mono text-[#FF854F]">${escHtmlSimple(projState.error)}</div>` : ''}
             </div>
 
-            <!-- Inner Tabs: README.md / FILES -->
-            <div class="flex items-center gap-2">
-              <button type="button" data-proj-tab="readme" class="flex-1 py-2 rounded-xl font-brc font-bold text-xs tracking-wider border transition cursor-pointer ${projState.tab === 'readme' ? 'bg-[#C8FF2E] text-[#070A1D] border-[#C8FF2E]' : 'bg-[#0D1336] text-blue-100 border-white/15 hover:border-[#C8FF2E]/50'}">README.MD</button>
-              <button type="button" data-proj-tab="files" class="flex-1 py-2 rounded-xl font-brc font-bold text-xs tracking-wider border transition cursor-pointer ${projState.tab === 'files' ? 'bg-[#C8FF2E] text-[#070A1D] border-[#C8FF2E]' : 'bg-[#0D1336] text-blue-100 border-white/15 hover:border-[#C8FF2E]/50'}">FILE REPO</button>
+            <!-- Inner Tabs: README.md / RELEASES / FILES -->
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-proj-tab="readme" class="py-2 rounded-xl font-brc font-bold text-[11px] tracking-wider border transition cursor-pointer ${projState.tab === 'readme' ? 'bg-[#C8FF2E] text-[#070A1D] border-[#C8FF2E]' : 'bg-[#0D1336] text-blue-100 border-white/15 hover:border-[#C8FF2E]/50'}">README.MD</button>
+              <button type="button" data-proj-tab="releases" class="py-2 rounded-xl font-brc font-bold text-[11px] tracking-wider border transition cursor-pointer ${projState.tab === 'releases' ? 'bg-[#C8FF2E] text-[#070A1D] border-[#C8FF2E]' : 'bg-[#0D1336] text-blue-100 border-white/15 hover:border-[#C8FF2E]/50'}">RELEASES${releases.length ? ` (${releases.length})` : ''}</button>
+              <button type="button" data-proj-tab="files" class="py-2 rounded-xl font-brc font-bold text-[11px] tracking-wider border transition cursor-pointer ${projState.tab === 'files' ? 'bg-[#C8FF2E] text-[#070A1D] border-[#C8FF2E]' : 'bg-[#0D1336] text-blue-100 border-white/15 hover:border-[#C8FF2E]/50'}">FILE REPO</button>
             </div>
 
             ${bodyHtml}
